@@ -12,6 +12,28 @@ import heroPortrait from "../assets/hero-portrait.png";
 
 gsap.registerPlugin(ScrollTrigger);
 
+function scrollToId(id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  const startY = window.scrollY;
+  const targetY = target.getBoundingClientRect().top + startY;
+  const distance = targetY - startY;
+  const duration = 700;
+  const startTime = performance.now();
+
+  function easeOutCubic(t: number) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function step(now: number) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    window.scrollTo(0, startY + distance * easeOutCubic(progress));
+    if (progress < 1) requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+}
+
 const backgroundTools = [
   {
     name: "Figma",
@@ -131,6 +153,7 @@ export function Hero() {
   const photoRef = useRef<HTMLDivElement>(null);
   const firstNameRef = useRef<HTMLSpanElement>(null);
   const lastNameRef = useRef<HTMLSpanElement>(null);
+  const tiltRef = useRef<HTMLDivElement>(null);
   const workArrowRef = useRef<SVGSVGElement>(null);
   const workButtonFillRef = useRef<HTMLDivElement>(null);
   const contactButtonFillRef = useRef<HTMLDivElement>(null);
@@ -391,6 +414,41 @@ export function Hero() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [mouseX, mouseY]);
 
+  useEffect(() => {
+    const el = tiltRef.current;
+    if (!el) return;
+
+    const ry = { val: 0 };
+    const rx = { val: 0 };
+
+    const write = () => {
+      el.style.transform = `perspective(900px) rotateX(${rx.val}deg) rotateY(${ry.val}deg)`;
+    };
+
+    const ryTo = gsap.quickTo(ry, "val", { duration: 0.7, ease: "power3", onUpdate: write });
+    const rxTo = gsap.quickTo(rx, "val", { duration: 0.7, ease: "power3", onUpdate: write });
+
+    const onMove = (e: MouseEvent) => {
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const nx = (e.clientX - cx) / (window.innerWidth / 2);
+      const ny = (e.clientY - cy) / (window.innerHeight / 2);
+      ryTo(nx * 12);
+      rxTo(-ny * 8);
+    };
+
+    const onLeave = () => { ryTo(0); rxTo(0); };
+
+    window.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseleave", onLeave);
+
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
+
   return (
     <section ref={sectionRef} className="relative isolate min-h-screen flex items-center justify-center overflow-hidden px-4 sm:px-6 lg:px-12 py-16 sm:py-20">
       <div ref={backgroundLayerRef} className="absolute inset-0 z-[1] pointer-events-none">
@@ -468,7 +526,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex justify-center mb-8"
+          className="hidden sm:flex justify-center mb-8"
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 backdrop-blur-sm border border-white/10">
             <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
@@ -481,25 +539,27 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-center mb-12"
+          className="text-center mb-8"
         >
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="mb-6"
-            style={{
-              fontSize: 'clamp(3rem, 10vw, 8rem)',
-              fontWeight: 700,
-              lineHeight: 0.95,
-              letterSpacing: '-0.03em'
-            }}
-          >
-            <span ref={firstNameRef} className="block sm:inline text-white">DJ</span>{" "}
-            <span ref={lastNameRef} className="block sm:inline bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 text-transparent bg-clip-text">
-              Delos Santos
-            </span>
-          </motion.h1>
+          <div ref={tiltRef}>
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+              className="mb-6"
+              style={{
+                fontSize: 'clamp(3rem, 10vw, 8rem)',
+                fontWeight: 700,
+                lineHeight: 0.95,
+                letterSpacing: '-0.03em'
+              }}
+            >
+              <span ref={firstNameRef} className="block sm:inline text-white">DJ</span>{" "}
+              <span ref={lastNameRef} className="block sm:inline bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 text-transparent bg-clip-text">
+                Delos Santos
+              </span>
+            </motion.h1>
+          </div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -507,10 +567,10 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.7 }}
             className="max-w-3xl mx-auto space-y-4"
           >
-            <p className="text-2xl lg:text-3xl text-neutral-300 font-light">
+            <p className="text-lg lg:text-2xl xl:text-3xl text-neutral-300 font-light">
               Senior Product Designer (UX/UI) | Fintech • SaaS • AI-Powered Products | End-to-End Product Design
             </p>
-            <p className="text-lg lg:text-xl text-neutral-200 max-w-4xl mx-auto leading-relaxed">
+            <p className="text-base lg:text-lg xl:text-xl text-neutral-200 max-w-4xl mx-auto leading-relaxed">
               17+ years of experience designing clear, scalable product experiences across fintech, marketplaces, SaaS, and AI-assisted workflows.
               Turning complex requirements into intuitive, production-ready interfaces.
             </p>
@@ -525,8 +585,9 @@ export function Hero() {
           className="flex items-center justify-center gap-3 sm:gap-4"
         >
           <AnimatedHover className="rounded-full">
-            <a
-              href="#work"
+            <button
+              type="button"
+              onClick={() => scrollToId("work")}
               onPointerEnter={handleWorkButtonEnter}
               onPointerLeave={handleWorkButtonLeave}
               className="group relative block px-6 sm:px-8 py-3 sm:py-4 bg-white text-neutral-950 rounded-full overflow-hidden text-sm sm:text-base"
@@ -540,12 +601,13 @@ export function Hero() {
                 className="absolute inset-0 z-[1] origin-bottom bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400"
                 style={{ transform: "scaleY(0)" }}
               />
-            </a>
+            </button>
           </AnimatedHover>
-          
+
           <AnimatedHover className="rounded-full">
-            <a
-              href="#contact"
+            <button
+              type="button"
+              onClick={() => scrollToId("contact")}
               onPointerEnter={handleContactButtonEnter}
               onPointerLeave={handleContactButtonLeave}
               className="group relative block overflow-hidden px-6 sm:px-8 py-3 sm:py-4 rounded-full border border-white/20 text-white backdrop-blur-sm text-sm sm:text-base whitespace-nowrap"
@@ -558,7 +620,7 @@ export function Hero() {
                 className="absolute inset-0 z-[1] origin-bottom bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400"
                 style={{ transform: "scaleY(0)" }}
               />
-            </a>
+            </button>
           </AnimatedHover>
         </motion.div>
       </div>
@@ -568,7 +630,7 @@ export function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: 1.5 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:block"
       >
         <motion.div
           animate={{ y: [0, 10, 0] }}
