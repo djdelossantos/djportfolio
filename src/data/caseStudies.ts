@@ -1,585 +1,672 @@
-import { Search, Lightbulb, TestTube, Rocket } from "lucide-react";
-import dashboardImg from "../assets/dashboard.png";
-import walletImg from "../assets/wallet.png";
-import icoSetupImg from "../assets/ico-setup.png";
-import sendTokensImg from "../assets/send-tokens.png";
-import ccxLogo from "../assets/CapchainX_hero.png";
-import processFlowImg from "../assets/process-flow.png";
-import c2cStyleguideImg from "../assets/c2c-styleguide.png";
-import solution1Img from "../assets/solution-1.png";
-import solution2Img from "../assets/solution-2.png";
-import solution3Img from "../assets/solution-3.png";
-import solution4Img from "../assets/solution-4.png";
-import dribbbleUploadImg from "../assets/dribbble-upload.png";
-import invoisureDashboardImg from "../assets/invoisure-dashboard.jpg";
-import invoisureMerchantPortalImg from "../assets/invoisure-customer-management.png";
-import invoisureCustomerScreenImg from "../assets/invoisure-invoice.png";
-import invoisureEmailTemplateImg from "../assets/invoisure-email-template.png";
-import invoisureHeroImg from "../assets/Invoisure_hero.png";
-import heyUliLandingImg from "../assets/hey-uli-landing.png";
-import heyUliProductRegistrationChatImg from "../assets/hey-uli-product-registration-chat.png";
-import heyUliProductRegistrationSuccessImg from "../assets/hey-uli-product-registration-success.png";
-import heyUliServiceRequestChatImg from "../assets/hey-uli-service-request-chat.png";
-import heyUliServiceRequestSuccessImg from "../assets/hey-uli-service-request-success.png";
-import heyUliServiceCenterChatImg from "../assets/hey-uli-service-center-chat.png";
-import heyUliServiceCenterSuccessImg from "../assets/hey-uli-service-center-success.png";
+// Case-study content for the portfolio.
+//
+// Generated from the v2 Design Component build (see v2-dc/) — the copy here is
+// byte-identical to what those pages rendered. Edit THIS file from now on;
+// v2-dc/ is a frozen reference, not a source.
 
-export interface ProjectContext {
-  company: string;
-  duration: string;
-  team: string;
-  myRole: string;
+export interface MetaItem {
+  label: string;
+  value: string;
 }
 
-export interface ProcessImage {
-  url: string;
-  caption: string;
+export interface ApproachStep {
+  num: string;
   phase: string;
+  description: string;
+  details: string[];
+}
+
+/** Crop geometry carried over from the DC build's image-slot sidecar.
+ *  `ar` is the image's natural aspect ratio; `s`/`x`/`y` are the stored
+ *  zoom and percentage offsets. */
+export interface SlotFrame {
+  ar: number;
+  s: number;
+  x: number;
+  y: number;
+}
+
+export interface GalleryItem {
+  id: string;
+  src: string;
+  phase: string;
+  caption: string;
+  frame: SlotFrame;
+}
+
+export interface EvidenceItem {
+  signal: string;
+  description: string;
+}
+
+export interface Outcome {
+  metric: string;
+  description: string;
+}
+
+export interface Learning {
+  n: string;
+  text: string;
+}
+
+export interface SectionHead {
+  eyebrow: string;
+  heading: string;
+}
+
+/** A two-column narrative block (Problem / Challenge). `body` may contain <strong>. */
+export interface NarrativeColumn {
+  eyebrow: string;
+  heading: string;
+  lead: string;
+  body: string;
 }
 
 export interface CaseStudy {
-  title: string;
-  tagline: string;
-  context: ProjectContext;
-  problem: string;
-  challenge: string;
-  approach: {
-    phase: string;
-    description: string;
-    icon: any;
-    details: string[];
-  }[];
-  processImages: ProcessImage[];
-  evidence?: {
-    signal: string;
-    description: string;
-  }[];
-  aiBehaviorDecisions?: string[];
-  launchEvidence?: {
-    signal: string;
-    description: string;
-  }[];
-  keyInsight: string;
-  solution: string;
-  solutionImages: string[];
-  outcomes: {
-    metric: string;
-    description: string;
-  }[];
-  learnings: string[];
-  heroImage: string;
-  gradient: string;
   slug: string;
+  /** Display index used by the homepage tiles, e.g. "01 / 04". */
+  number: string;
+  title: string;
+  eyebrow: string;
+  tagline: string;
+  /** Hero tagline measure — differs per case study. */
+  taglineMaxWidth: string;
+  heroImage: { id: string; src: string; frame: SlotFrame };
+  meta: MetaItem[];
+  problem: NarrativeColumn;
+  challenge: NarrativeColumn;
+  approachHead: SectionHead;
+  approach: ApproachStep[];
+  galleryHead: SectionHead;
+  gallery: GalleryItem[];
+  evidenceLabel: string;
+  /** Present on the three case studies that render evidence as a card grid. */
+  evidenceHeading?: string;
+  evidence: EvidenceItem[];
+  /** Hey Uli only — the other case studies have no AI-behaviour column. */
+  aiDecisionsLabel?: string;
+  aiDecisions?: string[];
+  /** The quote's inline style — the type scale differs per case study. */
+  insight: { eyebrow: string; text: string; style: string };
+  solution: {
+    eyebrow: string;
+    heading: string;
+    /** Each paragraph carries its own inline style (type scale varies). */
+    paragraphs: { html: string; style: string }[];
+    wrapperMargin: string;
+    headingMargin: string;
+    listLabel?: string;
+  };
+  /** Hey Uli only — the escalation payload list. */
+  handoff?: string[];
+  outcomesHead: SectionHead;
+  outcomes: Outcome[];
+  learningsHead: SectionHead;
+  learnings: Learning[];
+  /** Slug of the next case study in the chain. */
+  nextSlug: string;
 }
-
-export const caseStudySections = [
-  { id: "case-study-problem", label: "The Problem" },
-  { id: "case-study-challenge", label: "The Challenge" },
-  { id: "case-study-approach", label: "My Approach" },
-  { id: "case-study-evidence", label: "Signals & Feedback" },
-  { id: "case-study-ai-decisions", label: "AI Decisions" },
-  { id: "case-study-launch-evidence", label: "Launch Evidence" },
-  { id: "case-study-insight", label: "Key Insight" },
-  { id: "case-study-solution", label: "The Solution" },
-  { id: "case-study-outcomes", label: "Impact & Outcomes" },
-  { id: "case-study-learnings", label: "What I Learned" },
-] as const;
 
 export const caseStudies: CaseStudy[] = [
   {
     slug: "hey-uli",
+    number: "01",
     title: "Hey Uli",
-    tagline: "Designing an AI-native support experience with intent detection, guided troubleshooting, and human escalation",
-    context: {
-      company: "Music Tribe",
-      duration: "4 months",
-      team: "Sole Product Designer, Uli Behringer, engineering team",
-      myRole: "Sole Product Designer, AI Experience Designer, Prototype Lead"
+    eyebrow: "№ 01, AI-NATIVE SUPPORT",
+    tagline: "Turning Music Tribe's support from static forms into a chat-first assistant, designed directly with founder Uli Behringer and launched to the public.",
+    taglineMaxWidth: "540px",
+    heroImage: { id: "heyuli-hero", src: "/assets/hey-uli-landing.png", frame: { ar: 2.074595, s: 1.4439235118499179, x: -0.19973413768182624, y: 6.124415491543296 } },
+    meta: [
+      { label: "COMPANY", value: "Music Tribe" },
+      { label: "DURATION", value: "4 months (concept to dev handoff)" },
+      { label: "TEAM", value: "Sole designer, working directly with founder Uli Behringer and engineering" },
+      { label: "MY ROLE", value: "AI Product Designer (AI-assisted workflows)" }
+    ],
+    problem: {
+      eyebrow: "THE PROBLEM",
+      heading: "Support started with the customer guessing",
+      lead: "Customers had to understand Music Tribe's internal support structure before they could get help, and every wrong turn cost the business time.",
+      body: "Music Tribe customers had to work through static forms and figure out how the company's support was organized before they could get help. A customer might need product registration, troubleshooting, a service center, billing help, or a real person, but it was on <strong>them</strong> to pick the right path and give enough detail. When information was missing or unclear, <strong>agents had to chase it down</strong>, which slowed every case, a cost that grew with the support volume of a global brand.",
     },
-    problem: "Music Tribe customers had to navigate static CRM forms and understand the company's internal support structure before they could get help. A customer might need product registration, troubleshooting, a service center, billing support, or human escalation, but the burden was on them to pick the right path and provide enough context. Missing or unclear information created extra follow-up work for support agents and slowed down resolution.",
-    challenge: "The design challenge was to turn Uli's vision of a digital customer-facing assistant into a real AI-native product experience. Hey Uli needed to feel conversational and personal, detect customer intent from natural language, guide users through support tasks, know when to stop and escalate, and hand human agents cleaner context without feeling like a generic chatbot bolted onto a form.",
+    challenge: {
+      eyebrow: "THE CHALLENGE",
+      heading: "Not a chatbot bolted onto a form",
+      lead: "I had to turn a founder's vision into a real product, not just bolt a chat widget onto the old form.",
+      body: "The job was to turn Uli's idea of a digital assistant into a product that actually worked. Hey Uli had to feel personal and conversational, understand what people meant from plain language, walk them through support tasks, <strong>know when to stop and hand off to a person</strong>, and give agents cleaner information, all without feeling like a generic bot stuck onto a form.",
+    },
+    approachHead: { eyebrow: "MY APPROACH & PROCESS", heading: "From a vision to a launch-ready product" },
     approach: [
       {
-        phase: "AI Product Framing",
-        description: "I translated the vision of a digital version of Uli into a product concept focused on AI-native CRM and support. The experience was positioned as the primary support portal, not a secondary floating chatbot.",
-        icon: Search,
+        num: "01",
+        phase: "Framing it as a real product, not a bolt-on",
+        description: "I turned the founder's vision of a digital Uli into a real product plan: the main way customers get support, not a chatbot floating on top of the old forms.",
         details: [
-          "Defined Hey Uli as a dedicated AI support experience for Music Tribe customers",
-          "Mapped key support intents: product registration, service request, troubleshooting, service center assistance, partner or billing concerns, and human escalation",
-          "Framed the product around natural customer input instead of forcing users to choose the correct support form",
-          "Used ChatGPT and Gemini to explore support scenarios, conversation structure, content variants, and edge cases"
-        ]
+          "Set up Hey Uli as Music Tribe's main support experience, not an add-on",
+          "Mapped the support requests that cost the most: registration, troubleshooting, service center, billing, and handoffs to a person",
+          "Changed the starting point so customers just describe the problem instead of picking the right form"
+        ],
       },
       {
-        phase: "Intent-First Conversation Design",
-        description: "I designed the assistant around intent detection and progressive data collection. Customers could describe what they needed in their own words, while the system collected structured information behind the scenes.",
-        icon: Lightbulb,
+        num: "02",
+        phase: "Designing it to read what customers mean",
+        description: "I built the assistant to figure out what the customer needs and gather details a little at a time, so people describe the problem in their own words while the system quietly collects what agents need.",
         details: [
-          "Designed conversational flows for product registration, guided troubleshooting, and service center assistance",
-          "Created quick replies, voice input, image attachment moments, and follow-up prompts for specific customer intents",
-          "Defined when the assistant should attempt resolution and when it should escalate to human support",
-          "Shaped success pages with reference IDs, warranty details, appointment information, next steps, and feedback options"
-        ]
+          "Designed flows for registration, step-by-step troubleshooting, and service center help",
+          "Added quick replies, voice, and photo input to make asking easier",
+          "Decided exactly when the assistant handles it and when it hands off to a person"
+        ],
       },
       {
-        phase: "AI-Assisted Prototyping",
-        description: "I used an AI-assisted workflow to move from concept to prototype quickly. Figma Make supported rapid product exploration, while ChatGPT, Gemini, and Nano Banana helped with research, content exploration, and visual asset direction.",
-        icon: TestTube,
+        num: "03",
+        phase: "Prototyping fast with AI tools",
+        description: "I used AI tools to get from idea to a working, testable prototype quickly, and gave the assistant a real personality instead of a generic bot voice.",
         details: [
-          "Built the prototype in Figma Make to test the end-to-end support experience",
-          "Used AI tools to explore assistant tone, support content patterns, visual directions, and scenario variations",
-          "Iterated the assistant from a generic human avatar toward a more Uli-like customer-facing personality",
-          "Created a personality direction that made the assistant pragmatic, direct, firm, sincere, and helpful"
-        ]
+          "Built the working prototype in Figma Make to test the full support journey",
+          "Used ChatGPT, Gemini, and Nano Banana for scenarios, content, and visual direction",
+          "Shaped a practical, direct, sincere personality modeled on Uli"
+        ],
       },
       {
-        phase: "Handoff & Launch",
-        description: "After multiple reviews with Uli, I refined the prototype and prepared it for engineering handoff. The product was later launched publicly on the Music Tribe website.",
-        icon: Rocket,
+        num: "04",
+        phase: "Handoff and public launch",
+        description: "After direct reviews with the founder, I refined the product and handed the final design to engineering in mid-March 2026. It launched publicly on the Music Tribe website the following month.",
         details: [
-          "Reviewed the prototype with Uli and refined the product based on feedback about personality, avatar direction, and experience positioning",
-          "Defined human escalation logic and agent-side context needs for cleaner ticket handoff",
-          "Documented customer-facing flows and internal support expectations for engineering",
-          "Delivered a launch-ready AI support concept that became a live public product by April 2026"
-        ]
+          "Defined when to hand off to a person and exactly what information agents get",
+          "Documented the customer flows and support rules for engineering",
+          "Delivered a launch-ready design that shipped to real customers after handoff"
+        ],
       }
     ],
-    processImages: [
+    galleryHead: { eyebrow: "KEY SCREENS", heading: "Intent-first flows, end to end" },
+    gallery: [
       {
-        url: heyUliProductRegistrationChatImg,
-        caption: "Intent detection turns a natural customer request into a guided product registration flow with auto-detection and structured confirmation.",
-        phase: "Product Registration"
+        id: "heyuli-g1",
+        src: "/assets/hey-uli-landing.png",
+        phase: "Landing",
+        caption: "An open, chat-first start, so customers describe their problem in plain words instead of picking a support category.",
+        frame: { ar: 2.074595, s: 1, x: 0, y: 0 },
       },
       {
-        url: heyUliServiceRequestChatImg,
-        caption: "The assistant asks targeted questions, distinguishes IoT from analog products, and begins troubleshooting before creating a support ticket.",
-        phase: "Guided Troubleshooting"
+        id: "heyuli-g2",
+        src: "/assets/slots/heyuli-g2.webp",
+        phase: "Guided Troubleshooting",
+        caption: "The assistant asks the right questions, tells smart products from basic ones, and tries to fix the issue before creating a ticket.",
+        frame: { ar: 2.077058, s: 1, x: 0, y: 0 },
       },
       {
-        url: heyUliServiceCenterChatImg,
-        caption: "Location-aware service center assistance helps customers move from asking for help to choosing an accredited repair option.",
-        phase: "Service Center Help"
+        id: "heyuli-g3",
+        src: "/assets/slots/heyuli-g3.webp",
+        phase: "Product Registration",
+        caption: "A plain request becomes a guided registration, with details filled in automatically and confirmed step by step.",
+        frame: { ar: 2.073427, s: 1, x: 0, y: 0 },
+      },
+      {
+        id: "heyuli-g4",
+        src: "/assets/slots/heyuli-g4.webp",
+        phase: "Resolution",
+        caption: "Confirmation pages wrap things up with reference numbers, warranty details, appointment info, next steps, and a way to give feedback.",
+        frame: { ar: 0.74199, s: 1.115922765893934, x: 0.008135675061265779, y: 70.52000144466706 },
       }
     ],
+    evidenceLabel: "SIGNALS & FEEDBACK",
     evidence: [
-      {
-        signal: "Stakeholder Feedback",
-        description: "Uli was happy with the outcome and wanted the experience to move live quickly, validating the product direction and launch readiness."
-      },
-      {
-        signal: "Design Response",
-        description: "After feedback that the assistant should feel like a digital version of Uli, I shifted the avatar direction and response tone toward a more pragmatic, firm, and sincere personality."
-      },
-      {
-        signal: "Research Input",
-        description: "Competitive research and AI-assisted scenario exploration helped define familiar support patterns, intent categories, escalation moments, and conversational guardrails."
-      }
+      { signal: "Backed by the founder", description: "Uli approved the direction and pushed to get it live quickly, a clear sign from the top that both the idea and the design were ready." },
+      { signal: "Built for agent efficiency", description: "The assistant handles common issues itself and gives agents cleaner information, so the cases that reach a person arrive ready to work, not cold." },
+      { signal: "Grounded in real patterns", description: "Research into other products and AI-built scenarios shaped the support categories, handoff points, and limits, instead of guessing at them." }
     ],
-    aiBehaviorDecisions: [
-      "Let customers start with natural language instead of choosing from internal support categories.",
-      "Detect support intent first, then collect only the fields needed for that specific workflow.",
-      "Use guided troubleshooting before creating a ticket when the issue can reasonably be diagnosed.",
-      "Escalate to a human agent when the issue is complex, unresolved, billing-related, partner-related, or outside the assistant's confidence.",
-      "Package the handoff with conversation history, issue classification, attempted troubleshooting, AI analysis, priority context, and suggested next steps."
+    aiDecisionsLabel: "DESIGNING THE AI'S BEHAVIOR",
+    aiDecisions: [
+      "Let customers start in their own words instead of picking from internal support categories.",
+      "Work out what the customer needs first, then ask only for the details that case requires.",
+      "Try step-by-step troubleshooting before creating a ticket when the issue can likely be solved.",
+      "Hand off to a person when the issue is complex, unresolved, about billing or partners, or beyond what the assistant is sure about.",
+      "Pass the person the full history, what the issue is, what was already tried, the AI's read on it, and suggested next steps."
     ],
-    launchEvidence: [
-      {
-        signal: "Publicly Launched Product",
-        description: "The concept moved beyond exploration into a public AI support product on the Music Tribe website by April 2026."
-      },
-      {
-        signal: "Executive-Stakeholder Reviewed",
-        description: "The prototype was reviewed with Uli and refined around assistant personality, escalation behavior, and customer-facing support positioning."
-      },
-      {
-        signal: "Engineering Handoff",
-        description: "I documented the customer-facing flows and agent-side context requirements so the experience could be implemented as a real support workflow."
-      }
+    insight: { eyebrow: "KEY INSIGHT", text: "Designing an AI product isn't about adding a chatbot to a screen. The real work is deciding how the AI <em style=\"font-style: normal; color: inherit;\">behaves</em>, when it solves the problem itself, when it stops, and when it hands off to a person, because that behavior is what cuts support tickets and makes agents faster.", style: "margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.2; letter-spacing: -0.01em;" },
+    solution: {
+      eyebrow: "THE SOLUTION",
+      heading: "A conversational support portal",
+      paragraphs: [
+        { html: "I designed Hey Uli as a chat-based support assistant that replaced manual forms with guided help. Customers start naturally through chat, voice, or a photo. Hey Uli works out whether they need product registration, troubleshooting, a service center, or a person, then asks only for what that case needs. For common issues it walks through troubleshooting before creating a ticket; for anything complex or about billing or partners, it hands off to a person, giving the agent a fully packaged case.", style: "margin: 0 0 26px; font-size: 17px; line-height: 1.65; color: #454039;" },
+      ],
+      wrapperMargin: "0 0 56px",
+      headingMargin: "0 0 24px",
+      listLabel: "WHAT THE AGENT RECEIVES ON ESCALATION",
+    },
+    handoff: [
+      "Full conversation history",
+      "Issue classification",
+      "Attempted troubleshooting",
+      "Priority context",
+      "AI analysis",
+      "Suggested responses"
     ],
-    keyInsight: "AI product design is not about adding a chatbot to an existing interface. The real design work is shaping how the AI behaves: how it detects intent, asks questions, attempts resolution, stops at the right moment, escalates responsibly, and supports the humans behind the workflow.",
-    solution: "I designed Hey Uli as a conversational AI support portal that replaced manual CRM forms with guided, intent-first support. Customers can start naturally through chat, voice, or image input. Hey Uli detects whether they need product registration, troubleshooting, service center assistance, or escalation, then asks only the information needed for that specific case. For common service issues, the assistant attempts guided troubleshooting before creating a ticket. For complex, billing, partner-related, or unresolved cases, Hey Uli escalates to a human agent with conversation history, attempted troubleshooting, issue classification, priority/SLA context, AI analysis, and suggested responses. The final experience made support feel more personal and adaptive while preparing internal teams with cleaner context.",
-    solutionImages: [
-      heyUliLandingImg,
-      heyUliProductRegistrationSuccessImg,
-      heyUliServiceRequestSuccessImg,
-      heyUliServiceCenterSuccessImg
-    ],
+    outcomesHead: { eyebrow: "IMPACT & OUTCOMES", heading: "What shipped" },
     outcomes: [
-      {
-        metric: "Live AI Support Product",
-        description: "Moved from Uli's vision to a designed, prototyped, stakeholder-approved, handed-off, and publicly launched AI support experience"
-      },
-      {
-        metric: "AI-Native CRM Direction",
-        description: "Reframed CRM support from static forms into conversational, intent-driven workflows aligned with Music Tribe's Industry 4.5/5.0 direction"
-      },
-      {
-        metric: "Better Human Escalation",
-        description: "Designed the assistant to pass support agents cleaner context, including conversation history, attempted troubleshooting, AI analysis, and suggested responses"
-      },
-      {
-        metric: "AI-Assisted Design Workflow",
-        description: "Used Figma Make, ChatGPT, Gemini, and Nano Banana to accelerate research, prototyping, content exploration, and visual direction"
-      }
+      { metric: "Shipped to public production", description: "Went from a founder's idea to a designed, prototyped, approved, and publicly launched support product on Music Tribe's site." },
+      { metric: "Forms became a conversation", description: "Turned static support forms into a guided conversation, in step with Music Tribe's Industry 4.5/5.0 direction." },
+      { metric: "Agents get cleaner handoffs", description: "Handoffs carry the full history, what was already tried, the AI's read, and suggested replies, cutting the back-and-forth that slows things down." },
+      { metric: "Effort shifted off the customer", description: "Guided support means customers no longer have to figure out how the company is organized before they can get help." }
     ],
+    learningsHead: { eyebrow: "WHAT I LEARNED", heading: "Reflections" },
     learnings: [
-      "AI experiences need clear behavioral boundaries. The assistant must know when to guide, when to resolve, and when to escalate.",
-      "Personality matters in AI products. Hey Uli needed to feel pragmatic, sincere, and direct, not like a generic support bot.",
-      "AI can improve both sides of support: the customer experience and the agent workflow behind it.",
-      "The strongest AI workflows combine natural conversation with structured data collection behind the scenes.",
-      "Designing with AI tools can speed up exploration, but the designer still has to shape judgment, trust, tone, and product behavior."
+      { n: "01", text: "The real design work in an AI product is its behavior: the assistant has to know when to guide, when to solve, and when to hand off, and those lines are what keep trust and cut cost." },
+      { n: "02", text: "Personality is a product decision. Hey Uli had to feel practical, sincere, and direct, not like a generic bot, for customers to trust it." },
+      { n: "03", text: "AI can improve both sides of support at once: a lighter customer experience and a faster agent workflow behind it." },
+      { n: "04", text: "AI tools speed up exploring ideas, but the designer still owns the judgment, trust, tone, and behavior that make it actually usable." }
     ],
-    heroImage: heyUliLandingImg,
-    gradient: "from-violet-500/20 to-fuchsia-500/20"
+    nextSlug: "free-musictribe",
   },
   {
     slug: "invoisure",
+    number: "02",
     title: "Invoisure",
-    tagline: "Unifying Merchant Operations Through Intelligent Workflow Design",
-    context: {
-      company: "Invoisure (Cloud-based SaaS Platform)",
-      duration: "2 years",
-      team: "1 Product Designer (me), CEO, 2 frontend developers, 2 backend developers",
-      myRole: "End-to-end Product Designer, UX Strategy Lead, Design System Owner"
+    eyebrow: "№ 02, SAAS PLATFORM DESIGN",
+    tagline: "A white-label operations platform that unifies billing, payments, inventory, and customers into one view, and closes the gap between invoicing and getting paid.",
+    taglineMaxWidth: "560px",
+    heroImage: { id: "invoisure-hero", src: "/assets/invoisure-hero.png", frame: { ar: 2.97048, s: 1, x: -5.574904884626316, y: 0 } },
+    meta: [
+      { label: "COMPANY", value: "Invoisure (Cloud-based SaaS)" },
+      { label: "DURATION", value: "2 years (discovery to delivered platform)" },
+      { label: "TEAM", value: "1 Product Designer (me), CEO, 2 frontend & 2 backend developers" },
+      { label: "MY ROLE", value: "End-to-end Product Designer, owning UX strategy and the design system" }
+    ],
+    problem: {
+      eyebrow: "THE PROBLEM",
+      heading: "Growing merchants, fragmented across tools",
+      lead: "Merchants ran expanding businesses on disconnected tools, and the gaps between them cost real money.",
+      body: "Billing, payment collection, inventory, and customer data each lived in a separate system. That meant invoices built by hand, payments <strong>missed or collected late</strong> from poor tracking, and hours lost consolidating data. With no central view of sales, stock, or finances, merchants couldn't act in real time, and the friction quietly capped their growth.",
     },
-    problem: "Merchants running expanding businesses dealt with operational fragmentation throughout their workflow. They used different tools for billing, payment collection, inventory management, and customer data, with each tool working separately. This separation led to operational challenges, such as creating invoices manually for both one-time and recurring payments, missed or delayed payment collection because of inadequate tracking, and extensive time spent consolidating data from various systems. Without a central view, merchants did not have real-time information about sales performance, inventory levels, and financial status. The outcome was inefficiency, mistakes, and restricted growth as their businesses expanded.",
-    challenge: "The main design challenge was combining complex, multi-layered merchant workflows, including billing, payments, inventory, customer management, and reporting, into a single unified system without losing flexibility or control. Merchants needed a platform that could manage various business models, such as one-time invoices, recurring billing, and product sales, while allowing for unique branding through white-labeling. I had to design for three distinct user groups at the same time: admins who manage system settings, merchants who operate daily tasks, and customers who receive invoices and make payments. The architecture needed to support customization while ensuring consistency, and the interface had to make intricate financial and operational data easy to use.",
+    challenge: {
+      eyebrow: "THE CHALLENGE",
+      heading: "One system, three audiences, no rigidity",
+      lead: "Unify billing, payments, inventory, and customers into one platform, for three different audiences, without making it rigid.",
+      body: "The system had to handle one-time invoices, recurring billing, and product sales while supporting <strong>white-label branding</strong>. I designed for three user groups at once, admins who configure the system, merchants who run daily operations, and customers who receive and pay invoices, so the architecture had to stay customizable and consistent while making intricate financial data easy to use.",
+    },
+    approachHead: { eyebrow: "MY APPROACH & PROCESS", heading: "From fragmented tools to a unified platform" },
     approach: [
       {
-        phase: "Discovery & Problem Definition",
-        description: "I began by mapping the fragmented merchant ecosystem to understand the root causes of operational inefficiency. The goal was to identify where manual processes, data silos, and tool-switching created the most friction.",
-        icon: Search,
+        num: "01",
+        phase: "Understanding the problem",
+        description: "I started by mapping how merchants actually work, to find where the time was really going: manual steps, data stuck in separate tools, and constant switching between systems.",
         details: [
-          "Conducted stakeholder interviews with CEO to understand business model and merchant pain points",
-          "Mapped existing merchant workflows across billing, inventory, payments, and customer management",
-          "Identified critical gaps: lack of centralized data, manual invoice generation, poor payment tracking visibility",
-          "Analyzed competing platforms to understand baseline expectations and differentiation opportunities",
-          "Defined three core user personas: System Admins, Merchants, and End Customers"
-        ]
+          "Mapped how merchants handle billing, inventory, payments, and customers today",
+          "Pinpointed the expensive gaps: scattered data, invoices built by hand, and no clear view of who has paid",
+          "Defined the three people the product serves: admins, merchants, and their customers"
+        ],
       },
       {
-        phase: "Strategy & Information Architecture",
-        description: "I organized the platform based on role-based access and clear workflows. The design had to allow for admin-level system setup, merchant-level operational control, and easy use for customers, all within a white-labeled environment.",
-        icon: Lightbulb,
+        num: "02",
+        phase: "Structuring the platform",
+        description: "I structured the platform around who does what: setup for admins, daily operations for merchants, and simple paying for customers, all under each merchant's own branding.",
         details: [
-          "Designed three-tier information architecture: Admin Panel, Merchant Portal, Customer-Facing Screens",
-          "Defined core workflows: invoice creation (one-time & recurring), payment collection, inventory tracking, reporting",
-          "Built notification strategy integrating email and SMS touchpoints for payment reminders and confirmations",
-          "Established white-labeling framework allowing brand customization without structural fragmentation",
-          "Prioritized features based on merchant operational frequency and impact on payment collection speed"
-        ]
+          "Split the product into three clear areas: an admin panel, a merchant portal, and customer screens",
+          "Built a branding system so each merchant could apply their own look without breaking the product",
+          "Ranked features by how often merchants use them and how much they speed up getting paid"
+        ],
       },
       {
-        phase: "Design System & Scalable Patterns",
-        description: "I created a comprehensive design system that balanced white-label flexibility with structural consistency. The system needed to support rapid development while ensuring usability across admin, merchant, and customer interfaces.",
-        icon: TestTube,
+        num: "03",
+        phase: "Building the design system",
+        description: "I built a design system that let each merchant apply their own branding while keeping the product consistent and fast to build across all three types of users.",
         details: [
-          "Built modular component library supporting theme customization for white-labeling",
-          "Designed reusable UI patterns for recurring actions: invoice generation, payment processing, report viewing",
-          "Created responsive layouts optimized for desktop-heavy merchant workflows and mobile customer payments",
-          "Designed email and SMS notification templates maintaining merchant branding while ensuring clarity",
-          "Established accessibility and usability standards across all user-facing touchpoints"
-        ]
+          "Built a reusable component library that adapts to each merchant's branding",
+          "Created repeatable patterns for making invoices, taking payments, and reporting",
+          "Designed layouts for merchants working on desktop and customers paying on mobile"
+        ],
       },
       {
-        phase: "Solution Delivery & Collaboration",
-        description: "I delivered complete design specifications for all platform layers and collaborated closely with development teams to protect implementation fidelity while responding to technical constraints. I also designed marketing materials to support product launch and merchant onboarding.",
-        icon: Rocket,
+        num: "04",
+        phase: "Delivery and working with devs",
+        description: "I handed developers complete, detailed designs for every part of the platform and worked with them to keep the build true to the design, plus a marketing site to support launch.",
         details: [
-          "Delivered high-fidelity mockups and interactive prototypes for admin, merchant, and customer portals",
-          "Created detailed design specifications and developer handover documentation",
-          "Designed marketing website communicating platform value and differentiation",
-          "Collaborated with frontend and backend developers to resolve technical constraints without compromising UX",
-          "Iterated based on owner feedback, competitive research, and engineering feasibility"
-        ]
+          "Delivered polished prototypes and specs for the admin, merchant, and customer portals",
+          "Designed a marketing site that explains what the platform does and why it's different",
+          "Worked with frontend and backend developers to solve technical limits without hurting the experience"
+        ],
       }
     ],
-    processImages: [],
+    galleryHead: { eyebrow: "KEY SCREENS", heading: "One platform, four connected surfaces" },
+    gallery: [
+      {
+        id: "invoisure-g1",
+        src: "/assets/slots/invoisure-g1.webp",
+        phase: "Merchant Dashboard",
+        caption: "Sales, cash flow, and operational health in one glance, no stitching numbers across tools.",
+        frame: { ar: 1.613605, s: 1, x: 0, y: 0 },
+      },
+      {
+        id: "invoisure-g2",
+        src: "/assets/invoisure-customer-management.png",
+        phase: "Customer Management",
+        caption: "Contacts, balances, and full ledger history on one record, the whole relationship at a glance.",
+        frame: { ar: 1.601806, s: 1, x: 0, y: 0 },
+      },
+      {
+        id: "invoisure-g3",
+        src: "/assets/invoisure-payment-invoicing.png",
+        phase: "Payment & Invoicing",
+        caption: "Issue, adjust, and resend invoices from one screen, line items, tax, and discounts handled in place.",
+        frame: { ar: 1.587237, s: 1, x: 0, y: 0 },
+      },
+      {
+        id: "invoisure-g4",
+        src: "/assets/invoisure-email-templates.png",
+        phase: "Email Templates",
+        caption: "One template, re-skinned to each merchant's brand, so receipts feel like the shop, not the software.",
+        frame: { ar: 1.465686, s: 1, x: 0, y: 0 },
+      }
+    ],
+    evidenceLabel: "SIGNALS & FEEDBACK",
+    evidenceHeading: "What the work surfaced",
     evidence: [
-      {
-        signal: "Stakeholder Feedback",
-        description: "The owner strongly supported the design direction, especially the Smart Insights concept for guiding merchant decisions."
-      },
-      {
-        signal: "Business Influence",
-        description: "The Smart Insights direction influenced the next product iteration, later continued by another team."
-      },
-      {
-        signal: "Constraint & Tradeoff",
-        description: "Engineering capacity made Smart Insights too large for the current build, so the concept was deferred while the platform shipped with clearer dashboards and reporting foundations."
-      }
+      { signal: "Owner buy-in", description: "The CEO backed the design direction and singled out the Smart Insights concept as the guidance layer he wanted merchants to have." },
+      { signal: "Design and dev, in sync", description: "Working side by side with the frontend and backend teams, I solved layout and data problems as they came up, so the shared platform held together without hurting the merchant experience." },
+      { signal: "An honest tradeoff", description: "Smart Insights was too big for the team's current capacity, so we shipped solid reporting first and another team picked it up later." }
     ],
-    keyInsight: "Combining things without making changes makes processes run more smoothly, but it can also damage brand identity. The hardest part of designing a multi-tenant SaaS is creating a system that feels unique to each user, where merchants can see how their business operates without losing the brand experience that makes their customer relationships special.",
-    solution: "I designed Invoisure as a white-label financial platform that streamlines daily operations without stripping away a merchant's unique brand. To cut down on manual work and speed up payment collection, the core experience connects four key areas. The Merchant Dashboard gives users instant visibility into their day-to-day operational health, while the Customer Management directory makes it easy to track client details and billing history at a glance. I also designed flexible Payment & Invoicing workflows for one-time and recurring billing to remove friction and get merchants paid faster. Finally, highly customizable Email Templates ensure every automated notification feels true to the merchant's distinct brand instead of looking like a generic software receipt.",
-    solutionImages: [
-      invoisureDashboardImg,
-      invoisureMerchantPortalImg,
-      invoisureCustomerScreenImg,
-      invoisureEmailTemplateImg
-    ],
+    insight: { eyebrow: "KEY INSIGHT", text: "Putting every merchant on the same system makes it efficient to run, but it can quietly strip away the brand each one has worked to build. The real challenge was making one shared platform still feel like it belonged to each merchant, so their customers always saw their business, never the software underneath.", style: "margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 50px); line-height: 1.18; letter-spacing: -0.01em;" },
+    solution: {
+      eyebrow: "THE SOLUTION",
+      heading: "A white-label operations platform",
+      paragraphs: [
+        { html: "I designed Invoisure as a platform that runs a merchant's daily operations, keeps their branding intact, and shortens the time between sending an invoice and getting paid. It connects four areas: the Merchant Dashboard shows how the business is doing at a glance, Customer Management keeps every client's details and billing history in one place, Payment &amp; Invoicing handles both one-time and recurring bills to get merchants paid faster, and Email Templates make every automated message look like it came from the merchant, not from generic software.", style: "margin: 0; font-size: 17px; line-height: 1.65; color: #454039;" },
+      ],
+      wrapperMargin: "0 0 32px",
+      headingMargin: "0 0 24px",
+    },
+    outcomesHead: { eyebrow: "IMPACT & OUTCOMES", heading: "What shipped" },
     outcomes: [
-      {
-        metric: "Unified Platform Delivered",
-        description: "Successfully launched admin panel, merchant portal, and customer-facing payment screens with white-labeling support"
-      },
-      {
-        metric: "Operational Efficiency Improved",
-        description: "Consolidated fragmented workflows into single platform, eliminating tool-switching and manual data consolidation"
-      },
-      {
-        metric: "Real-Time Merchant Insights",
-        description: "Delivered centralized reporting and audit trails, while setting the foundation for future Smart Insights once engineering capacity allowed"
-      },
-      {
-        metric: "Faster Payment Collection",
-        description: "Improved communication through automated email/SMS notifications and streamlined customer payment flows"
-      }
+      { metric: "Merchants get paid faster", description: "One-time and recurring invoicing plus automated email/SMS reminders shorten the gap between billing and collection, the platform's core business case." },
+      { metric: "Fragmented tools unified", description: "The admin panel, merchant portal, and customer payment screens shipped as one branded platform, so there's no more jumping between tools or piecing data together by hand." },
+      { metric: "One operational view", description: "A single dashboard that brings together sales, inventory, and finances that used to live in separate, disconnected tools." },
+      { metric: "Foundation for Smart Insights", description: "Central reporting and history shipped as the base for the smarter, suggestion-driven insights a later team built on." }
     ],
+    learningsHead: { eyebrow: "WHAT I LEARNED", heading: "Reflections" },
     learnings: [
-      "Automate the switch: Data migration is a massive hurdle. I'd build smart tools to parse legacy data and eliminate hours of manual entry.",
-      "Make onboarding adapt: Generic tutorials get skipped. I'd design dynamic setup flows that give contextual help based on a merchant's specific business type.",
-      "Live prototyping saves dev time: Instead of waiting for the next sprint, I'd use rapid-prototyping tools to tweak complex workflows with users live during testing.",
-      "Scale branding, protect UX: White-labeling is a delicate balance. I'd use automated theming so merchants can apply their identity without breaking the core interface.",
-      "From static data to next steps: Clean dashboards are just the baseline. The real win is shifting from historical reports to proactive insights users can act on instantly."
+      { n: "01", text: "Automate the switch: moving old data in is a huge hurdle. Next time I'd build tools that read a merchant's existing data automatically and save hours of manual entry." },
+      { n: "02", text: "Make onboarding adapt: one-size tutorials get skipped. I'd design setup that adjusts to each merchant's type of business and helps them right where they need it." },
+      { n: "03", text: "Testing live saves build time: instead of waiting for the next round of development, I'd adjust tricky workflows with users right there in the session." },
+      { n: "04", text: "Scale branding without breaking things: letting merchants apply their own look is a delicate balance. I'd automate the theming so their branding never breaks the core product." },
+      { n: "05", text: "From data to next steps: clean dashboards are just the start. The real win is moving from reports about the past to clear suggestions about what to do next." }
     ],
-    heroImage: invoisureHeroImg,
-    gradient: "from-violet-500/20 to-fuchsia-500/20"
+    nextSlug: "hey-uli",
   },
   {
     slug: "capchainx",
+    number: "03",
     title: "CapchainX",
-    tagline: "Designing Infrastructure for Legally-Backed Tokenized Equity (ICO Platform)",
-    context: {
-      company: "CapchainX (Blockchain Fintech Startup)",
-      duration: "1 year",
-      team: "1 UI/UX Designer (me), CEO, CTO, 2 frontend developers, 2 fullstack developers, 1 Business Analyst",
-      myRole: "End-to-end Product Designer, UX Strategy, Design System Owner, Marketing Website Design"
+    eyebrow: "№ 03, BLOCKCHAIN FINTECH",
+    tagline: "Designing the platform for legally-backed digital shares: a compliance-first way for companies to raise money on the blockchain, built on clarity and trust.",
+    taglineMaxWidth: "560px",
+    heroImage: { id: "capchainx-hero", src: "/assets/capchainx-hero.png", frame: { ar: 2.97048, s: 1, x: 0, y: 0 } },
+    meta: [
+      { label: "COMPANY", value: "CapchainX (Blockchain Fintech)" },
+      { label: "DURATION", value: "1 year (concept to public launch)" },
+      { label: "TEAM", value: "1 UI/UX Designer (me), CEO, CTO, 4 developers, 1 Business Analyst" },
+      { label: "MY ROLE", value: "End-to-end Product Designer, owning UX strategy and the design system" }
+    ],
+    problem: {
+      eyebrow: "THE PROBLEM",
+      heading: "Raising money was costly, complex, and unfamiliar",
+      lead: "Raising money the traditional way was expensive and complex, and the blockchain alternative had no credibility yet.",
+      body: "Small and mid-sized companies face big barriers raising money through a traditional IPO: heavy regulation, high costs, and limited access. Raising money on the blockchain (an ICO) was new but had <strong>little legitimacy, clarity, or trust</strong>. Companies needed a legal, structured way to turn their shares into blockchain tokens and raise money, but mixing crypto, fundraising, and equity left both companies and investors skeptical and confused.",
     },
-    problem: "Small to mid-sized companies face significant barriers when raising capital through traditional IPO processes; regulatory complexity, high costs, and limited accessibility. Meanwhile, blockchain-based fundraising (ICOs) was emerging but lacked legitimacy, clarity, and trust. Companies needed a compliant, structured way to tokenize equity and raise capital through blockchain, but the intersection of cryptocurrency, fundraising, and equity created massive skepticism and confusion for both companies and investors.",
-    challenge: "The core challenge was twofold: First, I needed to learn blockchain technology, ICO mechanics, and traditional IPO structures from scratch while designing the platform. Second, I had to design for extreme complexity; translating highly technical financial and blockchain concepts into something clear and navigable for users who were equally unfamiliar with the space. The product required building trust in an inherently skeptical domain while making the complex understandable without oversimplifying critical financial decisions.",
+    challenge: {
+      eyebrow: "THE CHALLENGE",
+      heading: "Learn the field, then make it clear",
+      lead: "I had to learn blockchain, ICOs, and IPOs from scratch, then make all of it clear to people just as new to it as I was.",
+      body: "The challenge had two parts. First, I had to learn blockchain, how ICOs work, and how traditional IPOs are structured, all while designing the platform. Second, I had to design for real complexity, turning dense financial and blockchain ideas into something clear and easy to follow for users who didn't know the space either. The product had to <strong>earn trust in a field full of doubt</strong>, and make hard things understandable without dumbing down decisions that involve real money.",
+    },
+    approachHead: { eyebrow: "MY APPROACH & PROCESS", heading: "Learning the domain while designing for trust" },
     approach: [
       {
+        num: "01",
         phase: "Learning & Discovery",
-        description: "Since blockchain and ICO mechanics were entirely new to me, I treated this as both a design and learning process. I studied the company's investor deck, conducted multiple working sessions with the CEO, and deeply researched how traditional IPO structures worked to understand their decentralized equivalent.",
-        icon: Search,
+        description: "Blockchain and ICOs were brand new to me, so I made learning part of the design: I studied the investor deck, ran working sessions with the CEO, and researched how traditional IPOs are structured.",
         details: [
-          "Studied blockchain technology and Ethereum-based token mechanics",
-          "Learned traditional IPO processes to understand tokenized equity equivalents",
-          "Conducted working sessions with CEO to understand legal structure and business model",
-          "Researched regulatory requirements and compliance frameworks for ICOs",
-          "Analyzed existing crypto platforms to identify trust gaps and design patterns"
-        ]
+          "Learned how blockchain and Ethereum-based tokens actually work",
+          "Learned how traditional IPOs work, to map them to their blockchain equivalents",
+          "Ran working sessions with the CEO on the legal structure and business model"
+        ],
       },
       {
+        num: "02",
         phase: "Trust & Clarity Strategy",
-        description: "In a high-risk financial domain, clarity is a prerequisite for trust. I focused on designing for legitimacy through transparency, education, and responsibility; avoiding crypto hype while emphasizing structured infrastructure and legal compliance.",
-        icon: Lightbulb,
+        description: "In a high-risk money product, clarity comes before trust. I designed for legitimacy through openness, education, and responsibility, steering clear of crypto hype and leaning on real structure and legal compliance.",
         details: [
-          "Required KYC process for all companies to reinforce legitimacy and compliance",
-          "Designed messaging that emphasized legal consultation and contractually-backed tokens",
-          "Created educational content explaining 'Crypto Equity' in plain language",
-          "Built progressive disclosure to reveal complex information in digestible steps",
-          "Avoided financial promises; focused on transparency through real-time fundraising timelines"
-        ]
+          "Required identity checks for every company to reinforce legitimacy and compliance",
+          "Explained 'crypto equity' in plain language right inside the product",
+          "Revealed complex information a step at a time, so it never overwhelmed"
+        ],
       },
       {
+        num: "03",
         phase: "Structured Flow Design",
-        description: "I broke down the ICO creation process into clear, guided steps with strategic guardrails to prevent misconfiguration. The design intentionally prioritized clarity over speed, treating each decision point as an opportunity for education rather than conversion optimization.",
-        icon: TestTube,
+        description: "I broke setting up an ICO into clear, guided steps with guardrails that stop mistakes, putting clarity ahead of speed and turning each decision into a chance to teach.",
         details: [
-          "Designed step-by-step ICO setup: token supply, equity percentage, pricing mechanism",
-          "Created contextual tooltips and validation to explain unfamiliar blockchain concepts",
-          "Built auction logic options (Constant, Exponential, Tiered pricing) with clear explanations",
-          "Implemented legal document upload and review process with status transparency",
-          "Designed monitoring dashboard showing token metrics, wallet balances, and fundraising progress"
-        ]
+          "Designed step-by-step ICO setup: how many tokens, how much equity, and how they're priced",
+          "Added in-context tips and checks to explain unfamiliar blockchain terms",
+          "Built legal document upload and review, with clear status at every step"
+        ],
       },
       {
-        phase: "MVP Launch & Validation",
-        description: "I delivered a complete MVP including product flows, design system, and marketing website. The CEO approved the design as development-ready for early adopters. The platform successfully launched publicly with functional ICO infrastructure.",
-        icon: Rocket,
+        num: "04",
+        phase: "First launch and what it taught",
+        description: "I delivered a complete first version: the product flows, a design system, and a marketing site. The CEO approved the design as ready to build for early adopters, and the platform launched publicly.",
         details: [
-          "Created end-to-end company onboarding (manual screening for legal validation)",
-          "Built ICO setup, legal review, and launch monitoring dashboards",
-          "Designed investor participation flow with real-time transaction states",
-          "Developed complete design system for consistency and scalability",
-          "Launched marketing website emphasizing credibility and compliance over hype"
-        ]
+          "Built the ICO setup, legal review, and launch-monitoring screens",
+          "Designed the investor flow, showing each transaction's status in real time",
+          "Launched a marketing site that led with credibility and compliance, not hype"
+        ],
       }
     ],
-    processImages: [],
+    galleryHead: { eyebrow: "KEY SCREENS", heading: "A guided ICO platform, end to end" },
+    gallery: [
+      {
+        id: "capchainx-g1",
+        src: "/assets/slots/capchainx-g1.webp",
+        phase: "Monitoring Dashboard",
+        caption: "Token numbers, wallet balances, and fundraising progress, all in one live view.",
+        frame: { ar: 1.713873, s: 1, x: 3.4682080924855474, y: 0 },
+      },
+      {
+        id: "capchainx-g2",
+        src: "/assets/slots/capchainx-g2.webp",
+        phase: "Wallet",
+        caption: "Clear transaction status and balances that make the blockchain side easy to read for newcomers.",
+        frame: { ar: 1.778111, s: 1, x: 5.472263868065963, y: 0 },
+      },
+      {
+        id: "capchainx-g3",
+        src: "/assets/slots/capchainx-g3.webp",
+        phase: "ICO Setup",
+        caption: "Step-by-step setup, tokens, equity, and pricing, with guardrails that stop costly mistakes.",
+        frame: { ar: 1.307607, s: 1, x: 0, y: 11.283783783783786 },
+      },
+      {
+        id: "capchainx-g4",
+        src: "/assets/slots/capchainx-g4.webp",
+        phase: "Send Tokens",
+        caption: "Investors take part with real-time feedback and a clear status on every transaction.",
+        frame: { ar: 1.903692, s: 1, x: 0, y: 0 },
+      }
+    ],
+    evidenceLabel: "SIGNALS & FEEDBACK",
+    evidenceHeading: "What the work surfaced",
     evidence: [
-      {
-        signal: "Stakeholder Feedback",
-        description: "The CEO approved the product direction because the design made a complex crypto-equity workflow easier for customers to understand."
-      },
-      {
-        signal: "Research Input",
-        description: "I studied blockchain, IPO structures, investor materials, compliance expectations, and competing crypto platforms to identify trust gaps and familiar patterns."
-      },
-      {
-        signal: "Launch Signal",
-        description: "The MVP launched publicly with complete ICO setup, legal review, investor participation, and marketing flows."
-      }
+      { signal: "Stakeholder Feedback", description: "The CEO approved the direction because the design made a complex crypto-equity process easier for customers to understand." },
+      { signal: "Research Input", description: "I studied blockchain, IPOs, investor materials, compliance rules, and rival platforms to find where trust broke down and which patterns felt familiar." },
+      { signal: "Launch Signal", description: "The first version launched publicly with full ICO setup, legal review, investor participation, and marketing in place." }
     ],
-    keyInsight: "Product readiness does not equal market readiness. In financial infrastructure products, trust-building and market education are as important as usability. A product can be technically ready and beautifully structured, yet still struggle without ecosystem trust, regulatory confidence, and public understanding. Infrastructure products must align with market maturity; not just feature completeness.",
-    solution: "I designed CapchainX as a compliance-first ICO platform that prioritized clarity, transparency, and trust over speed and hype. The platform guided companies through structured ICO setup with educational guardrails, required legal documentation review, and provided real-time fundraising transparency. Every design decision emphasized legitimacy: KYC requirements, plain-language explanations, contextual education, and avoiding speculative messaging. The result was a product that successfully launched and was operationally ready; but taught me that infrastructure adoption requires ecosystem-level trust beyond interface clarity.",
-    solutionImages: [
-      dashboardImg,
-      walletImg,
-      icoSetupImg,
-      sendTokensImg
-    ],
+    insight: { eyebrow: "KEY INSIGHT", text: "A product being ready isn't the same as the market being ready. With financial products, building trust and helping people understand matter just as much as an easy interface. A product can work perfectly and be beautifully built, and still struggle if the market doesn't trust it, regulators aren't confident, and the public doesn't understand it.", style: "margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 50px); line-height: 1.18; letter-spacing: -0.01em;" },
+    solution: {
+      eyebrow: "THE SOLUTION",
+      heading: "A compliance-first ICO platform",
+      paragraphs: [
+        { html: "I designed CapchainX as a compliance-first ICO platform that put clarity, openness, and trust ahead of speed and hype. It guided companies through a structured ICO setup with built-in guardrails, required legal documents to be reviewed, and showed fundraising progress in real time. Every decision leaned toward legitimacy: identity checks, plain-language explanations, help in context, and no speculative promises. The result launched and was ready to run, but it taught me that getting a product like this adopted takes trust across the whole market, not just a clear interface.", style: "margin: 0; font-size: 17px; line-height: 1.65; color: #454039;" },
+      ],
+      wrapperMargin: "0 0 32px",
+      headingMargin: "0 0 24px",
+    },
+    outcomesHead: { eyebrow: "IMPACT & OUTCOMES", heading: "What shipped" },
     outcomes: [
-      {
-        metric: "Successfully launched publicly",
-        description: "MVP delivered, CEO-approved, and launched publicly for early adopters"
-      },
-      {
-        metric: "Complete platform infrastructure built",
-        description: "End-to-end ICO creation, legal review, and investor participation flows operational"
-      },
-      {
-        metric: "Design system established",
-        description: "Comprehensive component library for product and marketing consistency"
-      },
-      {
-        metric: "Market adoption remained low",
-        description: "Product was ready, but ecosystem trust and public education were not yet mature enough"
-      }
+      { metric: "Successfully Launched Publicly", description: "First version delivered, CEO-approved, and launched publicly for early adopters." },
+      { metric: "A complete working platform", description: "ICO creation, legal review, and investor participation all working end to end." },
+      { metric: "Design System Established", description: "A full component library that kept the product and marketing consistent." },
+      { metric: "Market Adoption Remained Low", description: "The product was ready, but the market's trust and understanding of crypto equity weren't there yet." }
     ],
+    learningsHead: { eyebrow: "WHAT I LEARNED", heading: "Reflections" },
     learnings: [
-      "If rebuilding today, I would advocate for securing 1–2 flagship pilot companies before public launch to build visible credibility and proof of concept",
-      "Would introduce educational modules inside the platform to guide companies through 'What is an ICO?' and 'Is this right for your business?' rather than assuming understanding",
-      "Should have built interactive simulations to demonstrate token sale scenarios and possible outcomes before companies committed to launching",
-      "As a senior designer, I learned that financial infrastructure requires ecosystem alignment beyond UI/UX excellence; market maturity, regulatory confidence, and anchor success stories are as critical as usability",
-      "This project taught me the difference between solving operational problems (launching an ICO) and solving psychological problems (trusting tokenized equity); that distinction reshaped how I think about product-market fit"
+      { n: "01", text: "If I did this again, I'd line up one or two flagship companies to go first, before public launch, to show real proof and build credibility." },
+      { n: "02", text: "I'd add short lessons inside the product, like 'What is an ICO?' and 'Is this right for your business?', instead of assuming people already know." },
+      { n: "03", text: "I'd build interactive demos that show how a token sale might play out before a company commits to launching." },
+      { n: "04", text: "Financial products need more than good design: a ready market, confident regulators, and a few success stories matter as much as usability." },
+      { n: "05", text: "It taught me the difference between solving practical problems (launching an ICO) and human ones (getting people to trust crypto equity), and it changed how I think about whether a product truly fits its market." }
     ],
-    heroImage: ccxLogo,
-    gradient: "from-violet-500/20 to-fuchsia-500/20"
+    nextSlug: "invoisure",
   },
   {
     slug: "free-musictribe",
+    number: "04",
     title: "Free MusicTribe",
-    tagline: "Building a Trust-First C2C Marketplace for a Global Music Community",
-    context: {
-      company: "MusicTribe (Music Technology & Community)",
-      duration: "1.5 years",
-      team: "Cross-functional team across product, business, and technical teams",
-      myRole: "End-to-end UX/UI Designer, Design System Owner, Marketplace Research Lead"
+    eyebrow: "№ 04, TRUST-FIRST MARKETPLACE",
+    tagline: "A member-to-member gear marketplace that turned a global music community's conversations into real sales. When leadership cut payments partway through, I rebuilt the platform around identity and reputation, and it still shipped.",
+    taglineMaxWidth: "580px",
+    heroImage: { id: "freemt-hero", src: "/assets/free-musictribe-hero.png", frame: { ar: 1.333333, s: 1.152776820654521, x: 7.638841032726051, y: 3.034406936170786 } },
+    meta: [
+      { label: "COMPANY", value: "MusicTribe" },
+      { label: "DURATION", value: "~1.5 years (V1 to launch-approved)" },
+      { label: "TEAM", value: "Cross-functional team across product, business, and engineering" },
+      { label: "MY ROLE", value: "End-to-end UX/UI Designer, Design System Owner, Marketplace Research Lead" }
+    ],
+    problem: {
+      eyebrow: "THE PROBLEM",
+      heading: "A thriving community that stopped at conversation",
+      lead: "MusicTribe had a thriving community platform built for musicians to connect and interact, but it was never designed for commerce.",
+      body: "MusicTribe had a large global community of musicians and gear enthusiasts who talked, followed its brands, and shared knowledge every day. But whenever a member wanted to actually buy or sell gear, they left, taking the deal, and its value, to <strong>Reverb, eBay, and other outside platforms</strong>. The activity <strong>stopped at conversation</strong>, and the sales it created went to competitors. The goal was to take the community past talking into real buying and selling, and keep that activity, and its value, inside MusicTribe.",
     },
-    problem: "MusicTribe had an established global community where musicians and gear enthusiasts interacted with each other and with MusicTribe's brands. While active in discussions and brand engagement, there was no structured way for members to safely buy and sell music gear within the ecosystem. Community members faced a lack of trust when dealing with strangers, safety risks without proper safeguards, and high friction in peer-to-peer selling across external platforms. The platform needed to strengthen community engagement and extend the ecosystem beyond conversations into real transactions.",
-    challenge: "The most significant constraint was the absence of a built-in payment system. Without transactional protection or an integrated payment solution, securing transactions end-to-end was inherently difficult and required alternative trust mechanisms. The platform needed to establish trust between strangers while preventing abuse and scams—all without the safety net of payment-backed guarantees.",
+    challenge: {
+      eyebrow: "THE CHALLENGE",
+      heading: "Engineering trust after the payment system was pulled",
+      lead: "Mid-build, payments were pulled from scope, so I had to make strangers trust strangers with no financial safety net.",
+      body: "A member-to-member marketplace only works if strangers are willing to trust each other. The original design leaned on a <strong>built-in payment system</strong> to protect each deal, then payments were <strong>cut from scope</strong>. Without that protection, I had to rebuild the whole trust model around <strong>identity, openness, reputation, and a clear record of who did what</strong>, while still keeping out scams and abuse. Trust wasn't a feature to add later; it was the only thing that could make the marketplace work at all.",
+    },
+    approachHead: { eyebrow: "MY APPROACH & PROCESS", heading: "Designing trust into every step of the trade" },
     approach: [
       {
-        phase: "Research & Discovery",
-        description: "I used competitive research and stakeholder working sessions to understand how marketplaces create trust when transactions happen between strangers. The focus was identifying familiar safety patterns that could work without built-in payment protection.",
-        icon: Search,
+        num: "01",
+        phase: "Studying how marketplaces earn trust",
+        description: "I studied how proven marketplaces build trust between strangers, so I could adapt what already works instead of starting from scratch.",
         details: [
-          "Analyzed competitors like Reverb and eBay to understand trust mechanisms",
-          "Conducted feature comparison and prioritization exercises with stakeholders",
-          "Researched identity verification patterns from major social platforms",
-          "Mapped community expectations and technical limitations",
-          "Identified that trust needed to be established through identity, transparency, and traceability"
-        ]
+          "Studied Reverb and eBay to see which trust features actually get people to buy",
+          "Ran sessions with stakeholders to line up what we built with the business goals",
+          "Concluded trust had to come from identity, openness, and a clear record of activity"
+        ],
       },
       {
-        phase: "Trust Strategy Design",
-        description: "When the payment system was removed due to a management decision, I redesigned the trust model around identity, transparency, ratings, reporting, and traceable communication. The insight was that trust was more important than speed; without payment protection, the product had to make accountability visible.",
-        icon: Lightbulb,
+        num: "02",
+        phase: "Rebuilding the trust model after payments were cut",
+        description: "When management removed the payment system, I made a strategic call: replace deal-by-deal protection with visible accountability, since the product could no longer rely on payment guarantees.",
         details: [
-          "Designed multi-layered identity verification (email, mobile, Facebook)",
-          "Created distinction between casual users and verified sellers requiring Shop accounts",
-          "Introduced in-platform messaging for auditability and traceability",
-          "Implemented seller and buyer ratings and transaction history",
-          "Built safety mechanisms: feedback/reporting, IP blocking, planned audit trails"
-        ]
+          "Designed layered identity checks across email, mobile, and Facebook",
+          "Separated casual users from verified sellers with required Shop accounts",
+          "Added in-platform messaging, ratings, reporting, and blocking so activity stays on record"
+        ],
       },
       {
-        phase: "Information Architecture",
-        description: "I structured the selling flow as a step-by-step process to reduce cognitive load, and designed a centralized dashboard for both buyers and sellers. The architecture intentionally constrained ease of checkout to encourage confidence-building before transactions.",
-        icon: TestTube,
+        num: "03",
+        phase: "Designing friction on purpose",
+        description: "I made selling a guided, step-by-step flow and deliberately slowed checkout, because in a marketplace with no payments, confidence before a deal matters more than speed.",
         details: [
-          "Designed seller onboarding as gated process requiring Shop account creation",
-          "Created step-based listing flow: post details → product details → shipping → publish",
-          "Built location-aware discovery with categorization and algorithm-driven recommendations",
-          "Designed product detail pages with prominent trust signals (verification, ratings, history)",
-          "Integrated messaging as core architectural component for contextual, auditable discussions"
-        ]
+          "Required a Shop account before selling to raise seller quality",
+          "Built a step-by-step listing flow: post details, product details, shipping, publish",
+          "Put verification, ratings, and history front and center on every product page"
+        ],
       },
       {
-        phase: "Solution & System",
-        description: "I delivered the complete platform with all V1 features, including seller accounts, verification flows, offer-making system, and a dedicated design system. The platform was approved for public launch without deferrals.",
-        icon: Rocket,
+        num: "04",
+        phase: "Shipping a complete V1, with no deferrals",
+        description: "I delivered the full platform and a dedicated design system, and it was approved for public launch with nothing cut, unusual for a project this big.",
         details: [
-          "Created comprehensive buyer and seller dashboards with quick actions",
-          "Implemented bidding and offer system for flexible selling strategies",
-          "Designed News & Articles section and Help Center for self-service support",
-          "Built complete design system for consistency and scalability",
-          "Defined foundational error states and edge case handling for security"
-        ]
+          "Shipped buyer and seller dashboards, verification flows, and an offer/bidding system",
+          "Built a complete design system to keep a wide feature set consistent and easy to grow",
+          "Defined error states and edge cases to keep the platform solid at launch"
+        ],
       }
     ],
-    processImages: [
+    galleryHead: { eyebrow: "KEY SCREENS", heading: "A marketplace built around trust signals" },
+    gallery: [
       {
-        url: processFlowImg,
-        caption: "Initial process flow chart mapping user journeys, verification requirements, and trust mechanisms",
-        phase: "Process Flow"
+        id: "freemt-g1",
+        src: "/assets/slots/freemt-g1.webp",
+        phase: "Marketplace Home",
+        caption: "A browsing experience tuned to the community, showing gear, categories, and trusted sellers at a glance.",
+        frame: { ar: 1.780781, s: 1, x: 0, y: 0 },
       },
       {
-        url: c2cStyleguideImg,
-        caption: "Design system and component library built for Free MusicTribe; ensuring consistency and scalability across all marketplace features",
-        phase: "Design System"
+        id: "freemt-g2",
+        src: "/assets/slots/freemt-g2.webp",
+        phase: "Product Page",
+        caption: "Clear condition, history, and photos make each item easy to judge.",
+        frame: { ar: 1.749263, s: 1, x: 0, y: 0 },
+      },
+      {
+        id: "freemt-g3",
+        src: "/assets/slots/freemt-g3.webp",
+        phase: "Seller Profile",
+        caption: "Ratings, reviews, and verification signals let buyers judge who they are dealing with.",
+        frame: { ar: 1.749263, s: 1, x: 0, y: 0 },
+      },
+      {
+        id: "freemt-g4",
+        src: "/assets/slots/freemt-g4.webp",
+        phase: "Seller Dashboard",
+        caption: "A seller's home base for tracking active listings, earnings, and items sold, so managing a shop feels as light as making a single sale.",
+        frame: { ar: 1.749263, s: 1, x: 0, y: 0 },
       }
     ],
+    evidenceLabel: "SIGNALS & FEEDBACK",
+    evidenceHeading: "What the work surfaced",
     evidence: [
-      {
-        signal: "Stakeholder Feedback",
-        description: "Stakeholders approved the design direction and the product successfully launched publicly."
-      },
-      {
-        signal: "Constraint & Tradeoff",
-        description: "The original design included payments, but a business decision removed the payment system, forcing the experience to rely on stronger non-payment trust mechanisms."
-      },
-      {
-        signal: "Design Response",
-        description: "I studied marketplace trust patterns and designed safer seller onboarding, verification flows, ratings, reporting, and internal messaging to compensate for the missing payment layer."
-      }
+      { signal: "Shipped, not shelved", description: "Stakeholders approved the direction and the marketplace launched publicly with every adjusted V1 feature, a full product, not a pilot." },
+      { signal: "A business decision, absorbed", description: "When management pulled the payment system partway through, I rebuilt the trust model around non-payment methods instead of cutting the marketplace down." },
+      { signal: "Patterns over invention", description: "Studying Reverb, eBay, and social-platform verification let me adapt proven trust patterns to MusicTribe's community instead of guessing." }
     ],
-    keyInsight: "Trust is more important than speed. A marketplace can launch quickly, but without trust, it cannot sustain participation. Designing a marketplace is ultimately about building trust, not just product showcases.",
-    solution: "I designed Free MusicTribe with trust embedded at every layer: multi-step identity verification for users and mandatory Shop accounts for sellers, in-platform messaging for auditability, transparent seller ratings and history, and intentional friction that encouraged buyer-seller confidence-building before transactions. Rather than optimizing for instant checkout, the platform emulated face-to-face transactions in a digital environment—prioritizing trust over speed.",
-    solutionImages: [
-      solution1Img,
-      solution2Img,
-      solution3Img,
-      solution4Img
-    ],
+    insight: { eyebrow: "KEY INSIGHT", text: "In a marketplace, trust <em style=\"font-style: normal; color: inherit;\">is</em> the business. Every verification step and rating is what keeps people buying and selling inside your platform, instead of taking their deals somewhere else.", style: "margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.2; letter-spacing: -0.01em;" },
+    solution: {
+      eyebrow: "THE SOLUTION",
+      heading: "A marketplace that earns trust before it asks for checkout",
+      paragraphs: [
+        { html: "With no payment backstop, I replaced transactional protection with visible accountability at every layer.", style: "margin: 0 0 18px; font-size: 19px; line-height: 1.5; color: #192A51; font-weight: 600;" },
+        { html: "I designed Free MusicTribe so trust is built into every step. <strong>Multi-step identity checks</strong> and required <strong>Shop accounts</strong> for sellers raise the bar to list. <strong>In-platform messaging</strong> keeps every conversation on record, open <strong>ratings and history</strong> make reputation easy to read, and deliberate friction pushes buyers and sellers to build confidence before a deal. Instead of pushing for instant checkout, the platform recreates the reassurance of a face-to-face sale, the right trade-off for a community marketplace with no payment safety net.", style: "margin: 0; font-size: 16.5px; line-height: 1.6; color: #454039;" },
+      ],
+      wrapperMargin: "0 0 32px",
+      headingMargin: "0 0 20px",
+    },
+    outcomesHead: { eyebrow: "IMPACT & OUTCOMES", heading: "What shipped" },
     outcomes: [
-      {
-        metric: "Successfully launched to production",
-        description: "All adjusted V1 features shipped, received stakeholder approval, and launched publicly"
-      },
-      {
-        metric: "Stakeholder alignment achieved",
-        description: "Feature prioritization exercise aligned expectations despite no payment system"
-      },
-      {
-        metric: "Platform integrity maintained",
-        description: "Multi-layered verification and safety mechanisms created accountability"
-      },
-      {
-        metric: "Design system established",
-        description: "Ensured consistency and enabled rapid iteration for future features"
-      }
+      { metric: "Shipped to production, zero deferrals", description: "All adjusted V1 features launched publicly with stakeholder approval, a complete marketplace, not a trimmed pilot." },
+      { metric: "Community turned into a marketplace", description: "Gave a global community its first proper way to trade gear on the platform, keeping activity and value inside MusicTribe." },
+      { metric: "Trust rebuilt without payments", description: "Layered verification, ratings, and activity records replaced the removed payment safety net and kept the platform solid." },
+      { metric: "A design system built to scale", description: "A reusable system kept a broad feature set consistent and ready to grow." }
     ],
+    learningsHead: { eyebrow: "WHAT I LEARNED", heading: "Reflections" },
     learnings: [
-      "If I were to redesign without a payment system again, I'd decouple exploration from verification; let users browse freely, only require KYC at point of transaction to reduce early abandonment",
-      "Would invest more heavily in self-service enablement: guided onboarding tours, structured knowledge base, contextual tooltips; critical when operational support is limited",
-      "As a senior designer, I would have more strongly advocated for a built-in or third-party payment system and dedicated administrators/moderators as core infrastructure, not optional enhancements",
-      "I would optimize the KYC process to better filter out bad actors while reducing unnecessary friction for legitimate buyers and sellers",
-      "The lack of user support infrastructure significantly impacted adoption; without dedicated support personnel, users had limited assistance at critical moments that influence trust and engagement"
+      { n: "01", text: "Verification should happen at the deal, not the front door. I'd let people browse freely and only require ID checks when a deal is on the line, set up to keep out bad actors without getting in the way of real users." },
+      { n: "02", text: "When there aren't many support staff, helping users help themselves matters: guided onboarding, a real help center, and in-context tips. I'd invest in that earlier." },
+      { n: "03", text: "As a senior designer, I'd have pushed harder for a payment system and dedicated moderation as core parts of the product, not optional extras." },
+      { n: "04", text: "Too little support hurt adoption. Users didn't have help at the exact moments that make or break trust in a marketplace." }
     ],
-    heroImage: dribbbleUploadImg,
-    gradient: "from-violet-500/20 to-fuchsia-500/20"
-  }
+    nextSlug: "capchainx",
+  },
 ];
+
+export const caseStudyBySlug = new Map(caseStudies.map((c) => [c.slug, c]));
+
+export function nextCaseStudy(slug: string): CaseStudy {
+  const cur = caseStudyBySlug.get(slug);
+  if (!cur) throw new Error("unknown case study: " + slug);
+  const next = caseStudyBySlug.get(cur.nextSlug);
+  if (!next) throw new Error("unknown next case study: " + cur.nextSlug);
+  return next;
+}

@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Roboto+Slab:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #F5F1E8; overflow-x: clip; }
+    body { -webkit-font-smoothing: antialiased; }
+    ::selection { background: #1B1916; color: #F5F1E8; }
+    /* Lenis: disable native smooth-scroll so it doesn't fight the library */
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+    .lenis.lenis-stopped { overflow: hidden; }
+    .lenis.lenis-smooth iframe { pointer-events: none; }
+    @keyframes floatTool { 0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); } 50% { transform: translateY(-18px) rotate(var(--rot, 0deg)); } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bobble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(9px); } }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @media (max-width: 860px) {
+      section[data-screen-label="Hero"] { padding: 0 16px !important; }
+      [data-hero-grid] { grid-template-columns: 1fr !important; gap: 20px !important; padding: 0 !important; text-align: center; }
+      [data-hero-grid] p { justify-self: center !important; text-align: center !important; }
+      section[data-screen-label="Introduction"] { padding: 72px 24px !important; min-height: 0 !important; }
+      [data-intro-grid] { grid-template-columns: 1fr !important; gap: 56px !important; }
+      section[data-screen-label="Specialties"] { padding: 72px 24px !important; }
+      [data-spec-grid] { grid-template-columns: 1fr !important; gap: 40px !important; }
+      section[data-screen-label="Work"] { height: auto !important; overflow: visible !important; padding: 72px 0 0 !important; }
+      [data-work-track] { flex-direction: column !important; width: 100% !important; height: auto !important; }
+      [data-work-card] { width: 100% !important; height: auto !important; min-height: auto !important; border-left: none !important; }
+      [data-work-card] a { grid-template-columns: 1fr !important; gap: 28px !important; padding: 56px 24px !important; }
+      [data-work-card] a > div { order: 0 !important; }
+      section[data-screen-label="Voices"] { padding: 72px 24px !important; }
+      [data-voices-grid] { grid-template-columns: 1fr !important; gap: 24px !important; }
+      [data-voices-grid] blockquote { margin: 0 !important; transform: none !important; }
+      section[data-screen-label="Contact"] { padding: 64px 24px 32px !important; }
+      [data-contact-row] { justify-content: center !important; text-align: center !important; }
+      [data-contact-row] > div:last-child { align-items: center !important; }
+      [data-contact-row] > div:last-child > div { justify-content: center !important; }
+      nav[data-screen-label="Menu"] a { font-size: clamp(30px, 11vw, 52px) !important; }
+    }
+    @media (max-height: 820px) {
+      section[data-screen-label="Introduction"] { padding: 48px !important; }
+      section[data-screen-label="Introduction"] h2 { font-size: clamp(26px, 3vw, 40px) !important; line-height: 1.15 !important; }
+      section[data-screen-label="Introduction"] p[data-reveal="up"] { font-size: 17px !important; margin-top: 26px !important; }
+      [data-intro-grid] { gap: 48px !important; }
+      [data-intro-grid] [data-reveal="right"] { width: min(100%, 240px) !important; }
+    }
+    @media (max-width: 520px) {
+      section[data-screen-label="Hero"] h1 { font-size: clamp(40px, 13vw, 64px) !important; }
+    }
+  </style>
+</helmet>
+
+<div style="background: #F5F1E8; color: #192A51; font-family: 'Roboto Slab', serif; min-height: 100vh;">
+
+  <div aria-hidden="true" style="position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; pointer-events: none;"><div ref="{{ progressRef }}" style="height: 100%; width: 100%; background: var(--accent, #2683C6); transform: scaleX(0); transform-origin: 0 50%;"></div></div>
+
+  <!-- ============ HERO, grid paper, giant stacked name, mouse parallax ============ -->
+  <section id="top" data-screen-label="Hero" data-nav-theme="light" ref="{{ heroRef }}" style="position: relative; z-index: 2; box-sizing: border-box; min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #FEFEF6; background-image: repeating-linear-gradient(0deg, rgba(27,25,22,0.03) 0, rgba(27,25,22,0.03) 4px, transparent 4px, transparent 40px), repeating-linear-gradient(90deg, rgba(27,25,22,0.03) 0, rgba(27,25,22,0.03) 4px, transparent 4px, transparent 40px);">
+    <img src="assets/star-sm.svg" alt="" aria-hidden="true" style="position: absolute; top: 15%; left: 50%; transform: translateX(-50%); width: 26px; height: auto; animation: bobble 2.6s 0.2s ease-in-out infinite;" />
+    <img src="assets/star-md.svg" alt="" aria-hidden="true" style="position: absolute; top: 26%; right: 9%; width: 46px; height: auto; animation: bobble 3.4s ease-in-out infinite;" />
+    <img src="assets/star-lg.svg" alt="" aria-hidden="true" style="position: absolute; bottom: 12%; left: 8%; width: 64px; height: auto; animation: bobble 4.1s 0.4s ease-in-out infinite;" />
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 32px;">
+      <div data-hero-grid style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; padding: 0 48px; width: 100%; max-width: 1500px;">
+        <p style="justify-self: end; font-size: 15px; font-weight: 500; margin: 0; text-align: right; animation: riseIn 0.9s 0.5s ease both;">Senior Product Designer<br><span style="color: #8A8274;">17+ years in practice</span></p>
+        <div style="animation: riseIn 0.9s 0.15s ease both;">
+          <h1 style="margin: 0; text-align: center; font-family: 'Caprasimo', serif; font-weight: 400; text-transform: uppercase; font-size: clamp(64px, 9.5vw, 150px); line-height: 0.92; letter-spacing: -0.02em; color: var(--accent, #2683C6);"><sc-for list="{{ nameLetters }}" as="l" hint-placeholder-count="14"><sc-if value="{{ l.isBreak }}" hint-placeholder-val="{{ false }}"><br /></sc-if><sc-if value="{{ l.isChar }}" hint-placeholder-val="{{ true }}"><span ref="{{ l.ref }}" style="display: inline-block; will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);">{{ l.char }}</span></sc-if></sc-for></h1>
+        </div>
+        <p style="justify-self: start; font-size: 15px; font-weight: 500; margin: 0; animation: riseIn 0.9s 0.65s ease both;">Based in<br>the Philippines <span style="color: #8A8274;">🇵🇭</span></p>
+      </div>
+      <sc-if value="{{ showAvailability }}" hint-placeholder-val="{{ true }}">
+        <div style="width: 150px; height: 150px; animation: riseIn 0.9s 0.75s ease both;">
+          <img src="assets/open-badge-ring.svg" alt="Open to opportunities" style="width: 100%; height: 100%; animation: spin 14s linear infinite;" />
+        </div>
+      </sc-if>
+    </div>
+  </section>
+
+  <!-- ============ INTRODUCTION, scroll-lit statement + polaroid portrait desk ============ -->
+  <section data-screen-label="Introduction" data-nav-theme="dark" ref="{{ introRevealRef }}" style="position: relative; z-index: 1; box-sizing: border-box; min-height: 100vh; display: flex; align-items: center; background: #1B1916; color: #F5F1E8; padding: 96px 48px; overflow: hidden; border-top: 4px solid var(--accent, #2683C6);">
+    <div ref="{{ dotsRef }}" aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(245,241,232,0.09) 1.2px, transparent 1.2px); background-size: 16px 16px; pointer-events: none; -webkit-mask-image: radial-gradient(circle 260px at var(--mx, -500px) var(--my, -500px), #000 0%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0.35) 100%); mask-image: radial-gradient(circle 260px at var(--mx, -500px) var(--my, -500px), #000 0%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0.35) 100%);"></div>
+    <div data-intro-grid style="max-width: 1320px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 88px; align-items: center;">
+      <div>
+        <p data-reveal="left" style="margin: 0 0 32px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: var(--accent, #2683C6); font-weight: 600;">HELLO, I'M DJ</p>
+        <h2 ref="{{ statementRef }}" style="position: relative; margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 56px); line-height: 1.2; letter-spacing: -0.01em;">
+          <sc-for list="{{ words }}" as="w" hint-placeholder-count="12"><span style="color: {{ w.color }}; font-weight: {{ w.weight }}; transition: color 0.35s ease;">{{ w.text }} </span></sc-for>
+        </h2>
+        <p data-reveal="up" style="margin: 40px 0 0; max-width: 560px; font-size: 21px; line-height: 1.6; color: rgba(245,241,232,0.8);">I started designing my first pixel back in 2009, and these days I lead AI-native product design. Along the way, I've made it my job to take complicated things and make them feel simple.</p>
+      </div>
+      <div data-reveal="right" style="position: relative; justify-self: center; min-width: 0; width: min(100%, 320px);">
+        <sc-if value="{{ floatTools }}" hint-placeholder-val="{{ true }}">
+          <div data-parallax="70" style="position: absolute; left: -30px; top: -20px; z-index: 2; will-change: transform;"><img src="assets/tool-figma.png" alt="" aria-hidden="true" style="width: 72px; --rot: -12deg; animation: floatTool 6s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"></div>
+          <div data-parallax="-90" style="position: absolute; right: -30px; bottom: 44px; z-index: 2; will-change: transform;"><img src="assets/tool-claude.png" alt="" aria-hidden="true" style="width: 74px; --rot: 9deg; animation: floatTool 7.2s 0.5s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"></div>
+          <div data-parallax="50" style="position: absolute; left: -24px; bottom: -6px; z-index: 2; will-change: transform;"><img src="assets/tool-illustrator.png" alt="" aria-hidden="true" style="width: 68px; --rot: 8deg; animation: floatTool 6.6s 0.9s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"></div>
+          <div data-parallax="-60" style="position: absolute; right: -24px; top: -24px; z-index: 2; will-change: transform;"><img src="assets/tool-chatgpt.png" alt="" aria-hidden="true" style="width: 70px; --rot: -8deg; animation: floatTool 7.8s 1.3s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"></div>
+        </sc-if>
+        <div style="position: relative; width: 74%; margin: 0 auto; box-sizing: border-box; background: #F5F1E8; padding: 12px 12px 74px; transform: rotate(3deg); box-shadow: 0 30px 60px rgba(0,0,0,0.5); transition: transform 0.4s ease, box-shadow 0.4s ease;" style-hover="transform: rotate(0deg) scale(1.02); box-shadow: 0 40px 80px rgba(0,0,0,0.6)">
+          <div aria-hidden="true" style="position: absolute; top: -16px; left: 50%; margin-left: -52px; width: 104px; height: 30px; background: rgba(38,131,198,0.55); transform: rotate(-3deg); backdrop-filter: blur(1px);"></div>
+          <img src="assets/hero-portrait.png" alt="Dan Joseph Delos Santos" style="display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: top;">
+          <p style="position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Caprasimo', serif; font-size: 17px; color: #192A51;">Dan Joseph Delos Santos</p>
+        </div>
+        <span data-reveal="pop" data-reveal-delay="250" style="position: absolute; left: -54px; top: 22%; background: var(--accent, #2683C6); color: #F5F1E8; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; transform: rotate(-8deg); box-shadow: 0 10px 24px rgba(0,0,0,0.4); transition: transform 0.3s ease;" style-hover="transform: rotate(0deg) scale(1.1)">Fintech</span>
+        <span data-reveal="pop" data-reveal-delay="400" style="position: absolute; right: -44px; top: 8%; background: var(--accent, #2683C6); color: #F5F1E8; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; transform: rotate(6deg); box-shadow: 0 10px 24px rgba(0,0,0,0.4); transition: transform 0.3s ease;" style-hover="transform: rotate(0deg) scale(1.1)">SaaS</span>
+        <span data-reveal="pop" data-reveal-delay="550" style="position: absolute; left: 50%; bottom: -26px; margin-left: -92px; background: var(--accent, #2683C6); color: #F5F1E8; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; transform: rotate(-3deg); box-shadow: 0 10px 24px rgba(0,0,0,0.4); transition: transform 0.3s ease;" style-hover="transform: rotate(0deg) scale(1.1)">AI-Powered Products</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CURATED WORK, quadrant grid ============ -->
+  <section id="work" data-screen-label="Work" data-nav-theme="light" data-cover style="position: relative; z-index: 2; margin-top: 0; box-sizing: border-box; display: block; height: 100vh; overflow: hidden; padding: 0; background: #F5F1E8; border-top: 1px solid rgba(27,25,22,0.2);">
+    <div data-work-track style="display: flex; height: 100vh; align-items: stretch; width: max-content; will-change: transform;">
+
+      <!-- LEAD PANEL -- heading -->
+      <div style="flex: 0 0 auto; width: min(58vw, 640px); height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 0 64px; background: #F5F1E8; color: #1B1916;">
+        <span style="font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.2em; color: #2683C6;">SELECTED WORK</span>
+        <h2 style="margin: 16px 0 20px; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(40px, 5vw, 80px); letter-spacing: -0.02em; line-height: 0.95;">Curated Projects</h2>
+        <p style="margin: 0; max-width: 420px; font-size: 16px; color: #5C564B; line-height: 1.55;">Four case studies across AI support, SaaS operations, fintech, and community marketplaces, each one shipped. Scroll to move sideways through them.</p>
+        <span style="margin-top: 28px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; color: #8A8274;">SCROLL &rarr;</span>
+      </div>
+
+      <!-- CARD 01 -- Hey Uli -->
+      <div data-work-card style="position: relative; flex: 0 0 auto; width: min(82vw, 1080px); height: 100vh; display: flex; align-items: center; overflow: hidden; background: #1B1916; color: #F5F1E8; border-left: 1px solid rgba(245,241,232,0.14);">
+        <div data-work-card-inner style="width: 100%; will-change: transform; transform-origin: center top;">
+          <a href="Case Hey Uli.dc.html" style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 72px 48px; text-decoration: none; color: inherit;">
+            <div>
+              <span style="font-family: 'Roboto Slab', serif; font-size: 14px; letter-spacing: 0.2em; color: #2683C6;">01 / 04</span>
+              <h3 style="margin: 14px 0 0; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(40px, 5.4vw, 84px); line-height: 0.95; letter-spacing: -0.02em;">Hey Uli</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px;">
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">AI-Native Support</span>
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">Intent Detection</span>
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">Conversational UX</span>
+              </div>
+              <p style="margin: 24px 0 0; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.06em; color: #A79E8E;">Role: Sole Product Designer</p>
+              <span style="display: inline-flex; align-items: center; gap: 10px; margin-top: 32px; padding: 14px 26px; border-radius: 999px; background: #F5F1E8; color: #1B1916; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; transition: transform 0.3s ease, box-shadow 0.3s ease;" style-hover="transform: translateX(6px); box-shadow: 0 12px 28px rgba(0,0,0,0.35)">Open Case <span style="font-size: 15px;">&rarr;</span></span>
+            </div>
+            <div>
+              <img src="assets/hey-uli-landing.png" alt="Hey Uli" style="width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; border-radius: 16px; border: 2px solid #F5F1E8; box-shadow: 0 30px 60px rgba(0,0,0,0.35); transform: rotate(-1.2deg);">
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- CARD 02 -- Invoisure -->
+      <div data-work-card style="position: relative; flex: 0 0 auto; width: min(82vw, 1080px); height: 100vh; display: flex; align-items: center; overflow: hidden; background: #F5F1E8; color: #1B1916; border-left: 1px solid rgba(27,25,22,0.16);">
+        <div data-work-card-inner style="width: 100%; will-change: transform; transform-origin: center top;">
+          <a href="Case Invoisure.dc.html" style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 56px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 72px 48px; text-decoration: none; color: inherit;">
+            <div style="order: 2;">
+              <span style="font-family: 'Roboto Slab', serif; font-size: 14px; letter-spacing: 0.2em; color: #2683C6;">02 / 04</span>
+              <h3 style="margin: 14px 0 0; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(40px, 5.4vw, 84px); line-height: 0.95; letter-spacing: -0.02em;">Invoisure</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px;">
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(27,25,22,0.28); border-radius: 999px;">Multi-tenant SaaS</span>
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(27,25,22,0.28); border-radius: 999px;">Design System</span>
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(27,25,22,0.28); border-radius: 999px;">White-label</span>
+              </div>
+              <p style="margin: 24px 0 0; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.06em; color: #5C564B;">Role: End-to-end Product Designer</p>
+              <span style="display: inline-flex; align-items: center; gap: 10px; margin-top: 32px; padding: 14px 26px; border-radius: 999px; background: #1B1916; color: #F5F1E8; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; transition: transform 0.3s ease, box-shadow 0.3s ease;" style-hover="transform: translateX(6px); box-shadow: 0 12px 28px rgba(0,0,0,0.25)">Open Case <span style="font-size: 15px;">&rarr;</span></span>
+            </div>
+            <div style="order: 1;">
+              <img src="assets/invoisure-hero.png" alt="Invoisure" style="width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; border-radius: 16px; border: 2px solid #1B1916; box-shadow: 0 30px 60px rgba(0,0,0,0.22); transform: rotate(1.2deg);">
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- CARD 03 -- CapchainX -->
+      <div data-work-card style="position: relative; flex: 0 0 auto; width: min(82vw, 1080px); height: 100vh; display: flex; align-items: center; overflow: hidden; background: #192A51; color: #F5F1E8; border-left: 1px solid rgba(245,241,232,0.14);">
+        <div data-work-card-inner style="width: 100%; will-change: transform; transform-origin: center top;">
+          <a href="Case CapchainX.dc.html" style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 72px 48px; text-decoration: none; color: inherit;">
+            <div>
+              <span style="font-family: 'Roboto Slab', serif; font-size: 14px; letter-spacing: 0.2em; color: #7FB4DE;">03 / 04</span>
+              <h3 style="margin: 14px 0 0; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(40px, 5.4vw, 84px); line-height: 0.95; letter-spacing: -0.02em;">CapchainX</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px;">
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">Fintech</span>
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">Blockchain / ICO</span>
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">Compliance-first</span>
+              </div>
+              <p style="margin: 24px 0 0; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.06em; color: #A9B4CC;">Role: End-to-end Product Designer</p>
+              <span style="display: inline-flex; align-items: center; gap: 10px; margin-top: 32px; padding: 14px 26px; border-radius: 999px; background: #F5F1E8; color: #192A51; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; transition: transform 0.3s ease, box-shadow 0.3s ease;" style-hover="transform: translateX(6px); box-shadow: 0 12px 28px rgba(0,0,0,0.35)">Open Case <span style="font-size: 15px;">&rarr;</span></span>
+            </div>
+            <div>
+              <img src="assets/capchainx-hero.png" alt="CapchainX" style="width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; border-radius: 16px; border: 2px solid #F5F1E8; box-shadow: 0 30px 60px rgba(0,0,0,0.4); transform: rotate(-1.2deg);">
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- CARD 04 -- Free MusicTribe -->
+      <div data-work-card style="position: relative; flex: 0 0 auto; width: min(82vw, 1080px); height: 100vh; display: flex; align-items: center; overflow: hidden; background: #262019; color: #F5F1E8; border-left: 1px solid rgba(245,241,232,0.14);">
+        <div data-work-card-inner style="width: 100%; will-change: transform; transform-origin: center top;">
+          <a href="Case Free MusicTribe.dc.html" style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 56px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 72px 48px; text-decoration: none; color: inherit;">
+            <div style="order: 2;">
+              <span style="font-family: 'Roboto Slab', serif; font-size: 14px; letter-spacing: 0.2em; color: #2683C6;">04 / 04</span>
+              <h3 style="margin: 14px 0 0; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(40px, 5.4vw, 84px); line-height: 0.95; letter-spacing: -0.02em;">Free MusicTribe</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px;">
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">C2C Marketplace</span>
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">Trust &amp; Identity</span>
+                <span style="font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 14px; border: 1px solid rgba(245,241,232,0.32); border-radius: 999px;">Design System</span>
+              </div>
+              <p style="margin: 24px 0 0; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.06em; color: #A79E8E;">Role: Product Designer</p>
+              <span style="display: inline-flex; align-items: center; gap: 10px; margin-top: 32px; padding: 14px 26px; border-radius: 999px; background: #F5F1E8; color: #262019; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; transition: transform 0.3s ease, box-shadow 0.3s ease;" style-hover="transform: translateX(6px); box-shadow: 0 12px 28px rgba(0,0,0,0.35)">Open Case <span style="font-size: 15px;">&rarr;</span></span>
+            </div>
+            <div style="order: 1;">
+              <img src="assets/free-musictribe-hero.png" alt="Free MusicTribe" style="width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; border-radius: 16px; border: 2px solid #F5F1E8; box-shadow: 0 30px 60px rgba(0,0,0,0.4); transform: rotate(1.2deg);">
+            </div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE, scroll-velocity ticker ============ -->
+  <div aria-hidden="true" style="position: relative; overflow: hidden; background: #192A51; color: #F5F1E8; border-top: 2px solid #1B1916; border-bottom: 2px solid #1B1916; padding: 22px 0;">
+    <div ref="{{ marqueeRef }}" style="display: flex; width: max-content; gap: 48px; will-change: transform;">
+      <span style="display: flex; gap: 48px; align-items: center; font-family: 'Caprasimo', serif; text-transform: uppercase; font-size: clamp(24px, 3vw, 44px); letter-spacing: -0.01em; white-space: nowrap;">AI Experiences<span style="color: var(--accent, #2683C6);">✦</span>SaaS Workflows<span style="color: var(--accent, #2683C6);">✦</span>Fintech Platforms<span style="color: var(--accent, #2683C6);">✦</span>Marketplaces<span style="color: var(--accent, #2683C6);">✦</span></span>
+      <span style="display: flex; gap: 48px; align-items: center; font-family: 'Caprasimo', serif; text-transform: uppercase; font-size: clamp(24px, 3vw, 44px); letter-spacing: -0.01em; white-space: nowrap;">AI Experiences<span style="color: var(--accent, #2683C6);">✦</span>SaaS Workflows<span style="color: var(--accent, #2683C6);">✦</span>Fintech Platforms<span style="color: var(--accent, #2683C6);">✦</span>Marketplaces<span style="color: var(--accent, #2683C6);">✦</span></span>
+    </div>
+  </div>
+
+  <!-- ============ VOICES, staggered testimonial cards ============ -->
+  <section id="voices" data-screen-label="Voices" data-nav-theme="dark" style="box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; background: #1B1916; color: #F5F1E8; padding: 96px 48px;">
+    <div style="max-width: 1280px; margin: 0 auto; width: 100%;">
+      <h2 data-reveal="up" style="margin: 0 0 72px; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(44px, 5.5vw, 84px); letter-spacing: -0.02em; line-height: 1; text-align: center;">In their <span style="color: var(--accent, #2683C6);">words</span></h2>
+      <div data-voices-grid style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; align-items: start;">
+        <blockquote data-reveal="up" style="margin: 0; background: #F5F1E8; color: #192A51; border-radius: 20px; padding: 36px 32px; transform: rotate(-1.5deg); display: flex; flex-direction: column; gap: 24px; transition: transform 0.35s ease, box-shadow 0.35s ease;" style-hover="transform: rotate(0deg) translateY(-10px); box-shadow: 0 24px 48px rgba(0,0,0,0.4)">
+          <p style="margin: 0; font-size: 17px; line-height: 1.55; font-weight: 500;">“A truly creative and out-of-the-box thinker, the go-to person whenever you want something fresh. He translates ideas into innovative, impactful solutions that often exceed expectations.”</p>
+          <footer>
+            <p style="margin: 0; font-weight: 700; font-size: 15px;">Jen Tan</p>
+            <p style="margin: 4px 0 0; font-family: 'Roboto Slab', serif; font-size: 10px; letter-spacing: 0.08em; color: #8A8274;">SENIOR CREATIVE DIRECTOR, MUSIC TRIBE</p>
+          </footer>
+        </blockquote>
+        <blockquote data-reveal="up" data-reveal-delay="150" style="margin: 48px 0 0; background: #F5F1E8; color: #192A51; border-radius: 20px; padding: 36px 32px; transform: rotate(1.2deg); display: flex; flex-direction: column; gap: 24px; transition: transform 0.35s ease, box-shadow 0.35s ease;" style-hover="transform: rotate(0deg) translateY(-10px); box-shadow: 0 24px 48px rgba(0,0,0,0.4)">
+          <p style="margin: 0; font-size: 17px; line-height: 1.55; font-weight: 500;">“He consistently brings a collaborative spirit and represented our team in global meetings. His ability to communicate across regions has been a real asset.”</p>
+          <footer>
+            <p style="margin: 0; font-weight: 700; font-size: 15px;">Dawn de Guzman</p>
+            <p style="margin: 4px 0 0; font-family: 'Roboto Slab', serif; font-size: 10px; letter-spacing: 0.08em; color: #8A8274;">CREATIVE OPERATIONS LEAD, MUSIC TRIBE</p>
+          </footer>
+        </blockquote>
+        <blockquote data-reveal="up" data-reveal-delay="300" style="margin: 0; background: #F5F1E8; color: #192A51; border-radius: 20px; padding: 36px 32px; transform: rotate(-0.8deg); display: flex; flex-direction: column; gap: 24px; transition: transform 0.35s ease, box-shadow 0.35s ease;" style-hover="transform: rotate(0deg) translateY(-10px); box-shadow: 0 24px 48px rgba(0,0,0,0.4)">
+          <p style="margin: 0; font-size: 17px; line-height: 1.55; font-weight: 500;">“An exceptional designer, mentor, and colleague. He has an incredible sense of design and can transform a simple idea into a fully functional prototype.”</p>
+          <footer>
+            <p style="margin: 0; font-weight: 700; font-size: 15px;">Jane Acosta</p>
+            <p style="margin: 4px 0 0; font-family: 'Roboto Slab', serif; font-size: 10px; letter-spacing: 0.08em; color: #8A8274;">SENIOR UI/UX DESIGNER, CASHJAR</p>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINALE, accent, parallax watermark name, contact ============ -->
+  <section id="contact" data-screen-label="Contact" data-nav-theme="dark" style="position: relative; box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; background: var(--accent, #2683C6); overflow: hidden; padding: 96px 48px 40px; background-image: radial-gradient(rgba(27,25,22,0.1) 1.2px, transparent 1.2px); background-size: 22px 22px;">
+    <div aria-hidden="true" data-parallax="60" style="position: absolute; top: 0; left: 0; right: 0; height: 42%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; text-align: center; pointer-events: none; will-change: transform;">
+      <p style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; text-transform: uppercase; font-size: clamp(44px, 8vw, 150px); line-height: 0.92; letter-spacing: -0.02em; color: rgba(27,25,22,0.13);">DJ Delos<br>Santos</p>
+    </div>
+    <div style="position: relative; max-width: 1280px; margin: 0 auto; width: 100%;">
+      <div data-reveal="up" data-contact-row style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; flex-wrap: wrap;">
+        <div>
+          <p style="margin: 0 0 8px; font-size: 20px; font-weight: 500; color: #F5F1E8;">Let's build something</p>
+          <h2 style="margin: 0; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(40px, 5vw, 76px); line-height: 1; letter-spacing: -0.02em; color: #192A51;">Clear and<br>human</h2>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 16px;">
+          <p style="margin: 0; font-family: 'Roboto Slab', serif; font-size: 11px; letter-spacing: 0.14em; color: #F5F1E8;">REACH OUT</p>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end;">
+            <a href="mailto:djdelossantos@gmail.com" style="display: inline-block; background: #1B1916; color: #F5F1E8; border-radius: 999px; padding: 12px 22px; font-size: 14px; font-weight: 600; text-decoration: none; transition: transform 0.25s ease, box-shadow 0.25s ease;" style-hover="transform: translateY(-4px) rotate(-2deg); box-shadow: 0 14px 28px rgba(27,25,22,0.35)">Email ↗</a>
+            <a href="https://www.linkedin.com/in/djdelossantos" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #1B1916; color: #F5F1E8; border-radius: 999px; padding: 12px 22px; font-size: 14px; font-weight: 600; text-decoration: none; transition: transform 0.25s ease, box-shadow 0.25s ease;" style-hover="transform: translateY(-4px); box-shadow: 0 14px 28px rgba(27,25,22,0.35)">LinkedIn ↗</a>
+            <a href="https://calendly.com/djdelossantos" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #1B1916; color: #F5F1E8; border-radius: 999px; padding: 12px 22px; font-size: 14px; font-weight: 600; text-decoration: none; transition: transform 0.25s ease, box-shadow 0.25s ease;" style-hover="transform: translateY(-4px) rotate(2deg); box-shadow: 0 14px 28px rgba(27,25,22,0.35)">Book a call ↗</a>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(27,25,22,0.3); font-family: 'Roboto Slab', serif; font-size: 10px; letter-spacing: 0.1em; color: rgba(27,25,22,0.75);">
+        <span>BASED IN THE PHILIPPINES, FULL-TIME, REMOTE, OR RELOCATION</span>
+        <span>© 2026 DJ DELOS SANTOS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Minimal two-line menu toggle + full-screen overlay ============ -->
+  <nav data-screen-label="Menu">
+    <!-- Full-screen dark overlay, reveals/hides with an animated curved swipe (SVG path). -->
+    <div ref="{{ overlayRef }}" style="position: fixed; inset: 0; z-index: 80; pointer-events: none;">
+      <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; display: block;">
+        <path ref="{{ overlayPathRef }}" d="M 100 0 Q 100 50 100 100 L 100 100 L 100 0 Z" fill="#171512"></path>
+      </svg>
+      <div ref="{{ menuLinksRef }}" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; opacity: 0; visibility: hidden; transform: translateY(22px); transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);">
+        <a href="#top" onClick="{{ closeMenu }}" onMouseEnter="{{ menuLinkOver }}" onMouseLeave="{{ menuLinkOut }}" style="color: #F5F1E8; text-decoration: none; font-family: 'Caprasimo', serif; text-transform: uppercase; letter-spacing: -0.01em; font-size: clamp(40px, 7vw, 92px); line-height: 1.12; transition: color 0.3s ease, transform 0.3s ease;" style-hover="transform: translateX(10px)">Home</a>
+        <a href="#work" onClick="{{ closeMenu }}" onMouseEnter="{{ menuLinkOver }}" onMouseLeave="{{ menuLinkOut }}" style="color: #F5F1E8; text-decoration: none; font-family: 'Caprasimo', serif; text-transform: uppercase; letter-spacing: -0.01em; font-size: clamp(40px, 7vw, 92px); line-height: 1.12; transition: color 0.3s ease, transform 0.3s ease;" style-hover="transform: translateX(10px)">Work</a>
+        <a href="#voices" onClick="{{ closeMenu }}" onMouseEnter="{{ menuLinkOver }}" onMouseLeave="{{ menuLinkOut }}" style="color: #F5F1E8; text-decoration: none; font-family: 'Caprasimo', serif; text-transform: uppercase; letter-spacing: -0.01em; font-size: clamp(40px, 7vw, 92px); line-height: 1.12; transition: color 0.3s ease, transform 0.3s ease;" style-hover="transform: translateX(10px)">Voices</a>
+        <a href="#contact" onClick="{{ closeMenu }}" onMouseEnter="{{ menuLinkOver }}" onMouseLeave="{{ menuLinkOut }}" style="color: #F5F1E8; text-decoration: none; font-family: 'Caprasimo', serif; text-transform: uppercase; letter-spacing: -0.01em; font-size: clamp(40px, 7vw, 92px); line-height: 1.12; transition: color 0.3s ease, transform 0.3s ease;" style-hover="transform: translateX(10px)">Contact</a>
+      </div>
+    </div>
+    <!-- Two-line icon button, morphs to an X when open. Sits above the overlay. -->
+    <button type="button" onClick="{{ toggleMenu }}" aria-label="Menu" style="position: fixed; top: 26px; right: 30px; z-index: 90; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: none; cursor: pointer;">
+      <span style="position: relative; display: block; width: 32px; height: 14px;">
+        <svg width="32" height="14" viewBox="0 0 32 14" style="display: block; overflow: visible;">
+          <line ref="{{ barTopRef }}" x1="0" y1="3" x2="32" y2="3" stroke="#192A51" stroke-width="2" stroke-linecap="square" style="transform-origin: 16px 3px; transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1), stroke 0.3s ease; transform: {{ barTop }};" />
+          <line ref="{{ barBotRef }}" x1="0" y1="11" x2="32" y2="11" stroke="#192A51" stroke-width="2" stroke-linecap="square" style="transform-origin: 16px 11px; transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1), stroke 0.3s ease; transform: {{ barBot }};" />
+        </svg>
+      </span>
+    </button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;accent&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#2683C6&quot;, &quot;options&quot;: [&quot;#2683C6&quot;, &quot;#9A3B22&quot;, &quot;#1E5A4E&quot;], &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Theme&quot;},
+  &quot;floatTools&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Statement&quot;},
+  &quot;showAvailability&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Header&quot;}
+}">
+class Component extends DCLogic {
+  state = { spec: 0, litCount: 0, menuOpen: false };
+
+  statementWords = "Seventeen years of turning complex fintech, SaaS, and AI products into clear, human experiences that actually ship.".split(" ");
+  accentWords = new Set(["fintech,", "SaaS,", "AI"]);
+  specLabels = ["HEY ULI, MUSIC TRIBE", "INVOISURE, SAAS PLATFORM", "CAPCHAINX, FINTECH", "FREE MUSICTRIBE, MARKETPLACE"];
+
+  applyVars() {
+    document.documentElement.style.setProperty("--accent", this.props.accent ?? "#2683C6");
+  }
+
+  initReveals() {
+    const els = document.querySelectorAll("[data-reveal]");
+    const hiddenFor = (type, orig) => {
+      if (type === "left") return (orig ? orig + " " : "") + "translateX(-70px)";
+      if (type === "right") return (orig ? orig + " " : "") + "translateX(70px)";
+      if (type === "pop") return (orig ? orig + " " : "") + "scale(0.5) translateY(24px)";
+      return (orig ? orig + " " : "") + "translateY(70px)";
+    };
+    this._io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        const delay = parseInt(el.dataset.revealDelay || "0", 10);
+        const origTransform = el.dataset._origTransform || "";
+        const origTransition = el.dataset._origTransition || "";
+        el.style.transition = `opacity 0.8s ease ${delay}ms, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        el.style.opacity = "1";
+        el.style.transform = origTransform;
+        setTimeout(() => { el.style.transition = origTransition; }, 900 + delay);
+        this._io.unobserve(el);
+      }
+    }, { threshold: 0.15 });
+    els.forEach((el) => {
+      el.dataset._origTransform = el.style.transform || "";
+      el.dataset._origTransition = el.style.transition || "";
+      el.style.transition = "none";
+      el.style.opacity = "0";
+      el.style.transform = hiddenFor(el.dataset.reveal, el.style.transform || "");
+      this._io.observe(el);
+    });
+  }
+
+  getNameLetters() {
+    if (!this._letterEls) this._letterEls = [];
+    const line1 = "DJ Delos".split("");
+    const line2 = "Santos".split("");
+    const letters = [];
+    let i = 0;
+    for (const char of line1) { letters.push({ key: i, char: char === " " ? "\u00A0" : char, isChar: true, isBreak: false, ref: this._letterRef(i) }); i++; }
+    letters.push({ key: i, isChar: false, isBreak: true, char: "" }); i++;
+    for (const char of line2) { letters.push({ key: i, char, isChar: true, isBreak: false, ref: this._letterRef(i) }); i++; }
+    return letters;
+  }
+
+  _letterRef(i) {
+    return (node) => { this._letterEls[i] = node; };
+  }
+
+  initParallax() {
+    this._parallaxEls = [...document.querySelectorAll("[data-parallax]")].map((el) => ({
+      el, amp: parseFloat(el.dataset.parallax), sec: el.closest("section"),
+      base: el.dataset._origTransform || el.style.transform || ""
+    }));
+    let ticking = false;
+    this._onParallax = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const vh = window.innerHeight;
+        for (const { el, amp, sec, base } of this._parallaxEls) {
+          if (!sec) continue;
+          const r = sec.getBoundingClientRect();
+          if (r.bottom < -150 || r.top > vh + 150) continue;
+          const prog = (r.top + r.height / 2 - vh / 2) / (vh + r.height) * 2; // ~ -1..1
+          el.style.transform = `translateY(${(prog * amp).toFixed(1)}px)` + (base ? " " + base : "");
+        }
+      });
+    };
+    window.addEventListener("scroll", this._onParallax, { passive: true });
+    this._onParallax();
+  }
+
+  initScrollFlavor() {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Deterministic scroll-position effects, driven by the scroll event (and on init)
+    // so they stay correct even when rAF is throttled in a backgrounded preview tab.
+    this._onFlavorScroll = () => {
+      const y = window.scrollY;
+      const vh = window.innerHeight;
+      this._flavorVel += ((y - this._flavorLast) - this._flavorVel) * 0.4;
+      this._flavorLast = y;
+
+      if (this._progressEl) {
+        const max = Math.max(1, document.documentElement.scrollHeight - vh);
+        this._progressEl.style.transform = `scaleX(${Math.min(1, y / max).toFixed(4)})`;
+      }
+    };
+    this._flavorLast = window.scrollY; this._flavorVel = 0;
+    window.addEventListener("scroll", this._onFlavorScroll, { passive: true });
+    this._onFlavorScroll();
+
+    // Marquee idle drift + velocity, rAF is fine here (purely decorative; invisible when backgrounded).
+    let x = 0;
+    const half = () => (this._marqueeEl ? this._marqueeEl.scrollWidth / 2 : 0);
+    const tick = () => {
+      if (this._marqueeEl && !reduce) {
+        const w = half();
+        x -= 0.6 + this._flavorVel * 0.35;
+        if (w) { if (x <= -w) x += w; if (x > 0) x -= w; }
+        this._marqueeEl.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+        this._flavorVel *= 0.9;
+      }
+      this._flavorRaf = requestAnimationFrame(tick);
+    };
+    this._flavorRaf = requestAnimationFrame(tick);
+  }
+
+  initSmoothScroll() {
+    // Respect users who prefer no motion.
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const start = () => {
+      if (this._lenis || !window.Lenis) return;
+
+      // Heavy, "gravity" premium glide (hellohello.is style).
+      const lenis = new window.Lenis({
+        duration: 1.4,                                          // long, weighty glide to a slow stop
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // exponential ease-out
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 1.6,
+      });
+      this._lenis = lenis;
+
+      // Preferred path: GSAP's ticker drives Lenis, and Lenis drives ScrollTrigger.
+      // One clock for the smooth scroll and the scroll-linked pin/scrub.
+      const wireGsap = () => {
+        if (!window.gsap || !window.ScrollTrigger) return false;
+        if (!this._gsapWired) {         // register + attach the shared ticker exactly once
+          this._gsapWired = true;
+          window.gsap.registerPlugin(window.ScrollTrigger);
+          lenis.on("scroll", window.ScrollTrigger.update);
+          this._gsapTick = (time) => { if (this._lenis) this._lenis.raf(time * 1000); };
+          window.gsap.ticker.add(this._gsapTick);
+          window.gsap.ticker.lagSmoothing(0);
+        }
+        return this.initScrollTrigger();   // false until the hero ref exists -> keep retrying
+      };
+
+      if (!wireGsap()) {
+        // GSAP not ready yet (or failed): drive Lenis ourselves, and retry the
+        // ScrollTrigger wiring for a short while in case the CDN is still loading.
+        const raf = (time) => {
+          if (!this._lenis || this._gsapTick) return;
+          this._lenis.raf(time);
+          this._rafId = requestAnimationFrame(raf);
+        };
+        this._rafId = requestAnimationFrame(raf);
+        let tries = 0;
+        this._stWait = setInterval(() => {
+          if (wireGsap()) { clearInterval(this._stWait); this._stWait = null; }
+          else if (++tries > 100) { clearInterval(this._stWait); this._stWait = null; }
+        }, 50);
+      }
+    };
+
+    // The CDN script may still be loading, start as soon as Lenis is available.
+    if (window.Lenis) {
+      start();
+    } else {
+      let tries = 0;
+      this._lenisWait = setInterval(() => {
+        if (window.Lenis) { clearInterval(this._lenisWait); this._lenisWait = null; start(); }
+        else if (++tries > 100) { clearInterval(this._lenisWait); this._lenisWait = null; }
+      }, 50);
+    }
+  }
+
+  _pathFor(phase, p) {
+    const W = 100, H = 100, amp = 32;
+    if (phase === "open") {
+      // Cover from the right: curved left leading edge sweeps left.
+      const edge = W * (1 - p);
+      const bulge = amp * Math.sin(p * Math.PI);
+      return `M ${edge} 0 Q ${edge - bulge} ${H / 2} ${edge} ${H} L ${W} ${H} L ${W} 0 Z`;
+    }
+    // Uncover to the left: curved right trailing edge sweeps out.
+    const redge = W * (1 - p);
+    const bulge = amp * Math.sin(p * Math.PI);
+    return `M 0 0 L ${redge} 0 Q ${redge + bulge} ${H / 2} ${redge} ${H} L 0 ${H} Z`;
+  }
+
+  _tweenPath(phase, cb) {
+    cancelAnimationFrame(this._menuRaf);
+    const path = this._overlayPathEl;
+    if (!path) { if (cb) cb(); return; }
+    const dur = 760;
+    const t0 = performance.now();
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / dur);
+      path.setAttribute("d", this._pathFor(phase, easeOut(t)));
+      if (t < 1) { this._menuRaf = requestAnimationFrame(step); }
+      else if (cb) cb();
+    };
+    this._menuRaf = requestAnimationFrame(step);
+  }
+
+  openMenuAnim() {
+    this._overlayActive = true;
+    if (this._overlayEl) this._overlayEl.style.pointerEvents = "auto";
+    this._tweenPath("open", null);
+    clearTimeout(this._linksT);
+    this._linksT = setTimeout(() => {
+      const l = this._menuLinksEl;
+      if (l) { l.style.visibility = "visible"; l.style.opacity = "1"; l.style.transform = "translateY(0)"; }
+    }, 280);
+  }
+
+  closeMenuAnim() {
+    clearTimeout(this._linksT);
+    const l = this._menuLinksEl;
+    if (l) { l.style.opacity = "0"; l.style.transform = "translateY(22px)"; }
+    this._tweenPath("close", () => {
+      if (this._overlayEl) this._overlayEl.style.pointerEvents = "none";
+      if (l) l.style.visibility = "hidden";
+      this._overlayActive = false;
+      this.updateNavIcon();
+    });
+  }
+
+  updateNavIcon() {
+    if (!this._barTopEl && !this._barBotEl) return;
+    // When the menu overlay is open, the icon sits on a dark background -> light.
+    let theme = "light";
+    if (this.state.menuOpen || this._overlayActive) {
+      theme = "dark";
+    } else {
+      // Probe the section painted directly under the icon (respects z-index/stacking).
+      const px = window.innerWidth - 58;
+      const py = 54;
+      const stack = document.elementsFromPoint(px, py) || [];
+      for (const el of stack) {
+        if (this._navEl && this._navEl.contains(el)) continue; // skip the icon itself
+        const themed = el.closest && el.closest("[data-nav-theme]");
+        if (themed) { theme = themed.getAttribute("data-nav-theme"); break; }
+      }
+    }
+    const color = theme === "dark" ? "#FEFEF6" : "#192A51";
+    if (this._barTopEl) this._barTopEl.setAttribute("stroke", color);
+    if (this._barBotEl) this._barBotEl.setAttribute("stroke", color);
+  }
+
+  componentDidMount() {
+    this.applyVars();
+    this._prevMenuOpen = this.state.menuOpen;
+    this._navEl = document.querySelector('nav[data-screen-label="Menu"]');
+    this._statementEl = null;
+    this._heroEl = null;
+    this._heroNameEl = null;
+
+    this._onScroll = () => {
+      // Highlight + section pin are owned by GSAP ScrollTrigger (initScrollTrigger).
+      this.updateNavIcon();
+    };
+    window.addEventListener("scroll", this._onScroll, { passive: true });
+    this._onScroll();
+
+    // Proximity scale on the hero name, each letter grows a little as the cursor nears it.
+    const proxRadius = 190;   // px falloff distance
+    const maxBoost = 0.32;    // extra scale at the cursor's exact position (1.0 -> 1.32)
+    this._onMouseMove = (e) => {
+      const hero = this._heroEl;
+      const letters = this._letterEls;
+      if (!hero || !letters) return;
+      const rect = hero.getBoundingClientRect();
+      if (rect.bottom < 0) return;
+      const mx = e.clientX, my = e.clientY;
+      letters.forEach((el) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const dist = Math.hypot(mx - cx, my - cy);
+        const t = Math.max(0, 1 - dist / proxRadius);
+        const eased = t * t;   // sharper falloff so only nearby letters react
+        el.style.transform = `scale(${(1 + maxBoost * eased).toFixed(3)})`;
+      });
+    };
+    window.addEventListener("mousemove", this._onMouseMove, { passive: true });
+
+    // Flashlight reveal: the dot grid is hidden except in a circle around the cursor.
+    this._onDotsMove = (e) => {
+      const dots = this._dotsEl;
+      const sec = this._introEl;
+      if (!dots || !sec) return;
+      const r = sec.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return; // only when in view
+      dots.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
+      dots.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
+    };
+    window.addEventListener("mousemove", this._onDotsMove, { passive: true });
+
+    // Defer so streamed DOM is fully in place
+    setTimeout(() => { this.initReveals(); this.initParallax(); this.initSmoothScroll(); this.initScrollFlavor(); }, 60);
+  }
+
+  componentDidUpdate() {
+    this.applyVars();
+    // Run the curve-swipe when the menu open state changes (track prev on instance , 
+    // this runtime doesn't pass a prevState argument).
+    if (this._prevMenuOpen !== this.state.menuOpen) {
+      this._prevMenuOpen = this.state.menuOpen;
+      this.state.menuOpen ? this.openMenuAnim() : this.closeMenuAnim();
+    }
+    // Lock background scroll while the full-screen menu is open.
+    if (this._lenis) { this.state.menuOpen ? this._lenis.stop() : this._lenis.start(); }
+    this.updateNavIcon();
+  }
+  // Scrub the statement's word-by-word highlight against scroll, over the one
+  // viewport that follows the hero (the phase where the Introduction is pinned).
+  // Driven by ScrollTrigger + Lenis, so it stays locked to the smooth-scroll clock
+  // and no longer depends on hand-rolled viewport-height math.
+  // Pin the Introduction and scrub its word-by-word highlight across the pinned
+  // window. A true GSAP ScrollTrigger pin (not CSS sticky) so it is unaffected by
+  // the overflow-x:clip ancestor and works at any viewport height.
+  initScrollTrigger() {
+    if (this._stInit || !window.gsap || !window.ScrollTrigger) return false;
+    const intro = this._introEl;
+    if (!intro) return false;   // section ref not mounted yet: let the caller keep retrying
+    this._stInit = true;
+    const total = this.statementWords.length;
+    const setLit = (p) => {
+      const litCount = Math.round(Math.max(0, Math.min(1, p)) * total);
+      if (litCount !== this.state.litCount) this.setState({ litCount });
+    };
+    const mm = window.gsap.matchMedia();
+    // Desktop / tablet: pin the section, hold it, and light the statement across
+    // one extra viewport of scroll before releasing to the next section.
+    mm.add("(min-width: 861px)", () => {
+      const st = window.ScrollTrigger.create({
+        trigger: intro,
+        start: "top top",
+        end: "+=120%",
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
+        onUpdate: (self) => setLit(self.progress),
+      });
+      const cardTriggers = this.buildWorkStack();
+      return () => { st.kill(); cardTriggers.forEach((t) => t.kill()); };
+    });
+    // Mobile: the stacked layout is taller than the viewport, so don't pin; just
+    // light the words as the section scrolls through.
+    mm.add("(max-width: 860px)", () => {
+      const st = window.ScrollTrigger.create({
+        trigger: intro,
+        start: "top 75%",
+        end: "bottom 55%",
+        onUpdate: (self) => setLit(self.progress),
+      });
+      return () => st.kill();
+    });
+    this._mm = mm;
+    window.ScrollTrigger.refresh();
+    return true;
+  }
+
+  // Roshan-style "work-scroll-section": pin the section and translate the card
+  // track horizontally as the user scrolls vertically. Cards move sideways through
+  // the viewport. Only runs ≥861px; on mobile the track flows as a vertical column.
+  buildWorkStack() {
+    const track = document.querySelector("[data-work-track]");
+    const section = document.getElementById("work");
+    if (!track || !section) return [];
+    const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    const tween = window.gsap.to(track, {
+      x: () => -distance(),
+      ease: "none",
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: () => "+=" + distance(),
+        pin: true,
+        scrub: 0.5,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+    return tween.scrollTrigger ? [tween.scrollTrigger] : [];
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener("scroll", this._onScroll);
+    window.removeEventListener("mousemove", this._onMouseMove);
+    if (this._onDotsMove) window.removeEventListener("mousemove", this._onDotsMove);
+    if (this._onParallax) window.removeEventListener("scroll", this._onParallax);
+    if (this._flavorRaf) cancelAnimationFrame(this._flavorRaf);
+    if (this._onFlavorScroll) window.removeEventListener("scroll", this._onFlavorScroll);
+    if (this._lenisWait) clearInterval(this._lenisWait);
+    if (this._stWait) clearInterval(this._stWait);
+    if (this._mm) { this._mm.kill(); this._mm = null; }
+    if (this._gsapTick && window.gsap) { window.gsap.ticker.remove(this._gsapTick); this._gsapTick = null; }
+    if (this._rafId) cancelAnimationFrame(this._rafId);
+    if (this._lenis) { this._lenis.destroy(); this._lenis = null; }
+    if (this._io) this._io.disconnect();
+  }
+
+  renderVals() {
+    const spec = this.state.spec;
+    const words = this.statementWords.map((text, i) => ({
+      text,
+      color: i < this.state.litCount
+        ? (this.accentWords.has(text) ? "var(--accent, #2683C6)" : "#F5F1E8")
+        : "rgba(245,241,232,0.22)",
+      weight: 400
+    }));
+    const specColor = (i) => (i === spec ? "#192A51" : "#CCC5B6");
+    const specOp = (i) => (i === spec ? 1 : 0);
+    return {
+      words,
+      statementRef: (node) => { this._statementEl = node; },
+      heroRef: (node) => { this._heroEl = node; },
+      introRevealRef: (node) => { this._introEl = node; },
+      nameLetters: this.getNameLetters(),
+      showAvailability: this.props.showAvailability ?? true,
+      floatTools: this.props.floatTools ?? true,
+      menuOpen: this.state.menuOpen,
+      barTop: this.state.menuOpen ? "translateY(4px) rotate(45deg)" : "translateY(0px) rotate(0deg)",
+      barBot: this.state.menuOpen ? "translateY(-4px) rotate(-45deg)" : "translateY(0px) rotate(0deg)",
+      barTopRef: (node) => { this._barTopEl = node; },
+      barBotRef: (node) => { this._barBotEl = node; },
+      dotsRef: (node) => { this._dotsEl = node; },
+      marqueeRef: (node) => { this._marqueeEl = node; },
+      progressRef: (node) => { this._progressEl = node; },
+      overlayRef: (node) => { this._overlayEl = node; },
+      overlayPathRef: (node) => { this._overlayPathEl = node; },
+      menuLinksRef: (node) => { this._menuLinksEl = node; },
+      toggleMenu: () => this.setState(s => ({ menuOpen: !s.menuOpen })),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      menuLinkOver: (e) => { e.currentTarget.style.color = "#2683C6"; },
+      menuLinkOut: (e) => { e.currentTarget.style.color = "#F5F1E8"; },
+      setSpec0: () => this.setState({ spec: 0 }),
+      setSpec1: () => this.setState({ spec: 1 }),
+      setSpec2: () => this.setState({ spec: 2 }),
+      setSpec3: () => this.setState({ spec: 3 }),
+      spec0Color: specColor(0), spec1Color: specColor(1), spec2Color: specColor(2), spec3Color: specColor(3),
+      specOp0: specOp(0), specOp1: specOp(1), specOp2: specOp(2), specOp3: specOp(3),
+      specLabel: this.specLabels[spec]
+    };
+  }
+}
+</script>
+</body>
+</html>

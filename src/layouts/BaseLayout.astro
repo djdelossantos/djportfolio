@@ -1,0 +1,74 @@
+---
+export interface Props {
+  title: string;
+  description?: string;
+  /** Page background — the homepage is cream, case studies are near-black. */
+  background: string;
+  selectionBg: string;
+  selectionColor: string;
+}
+
+const {
+  title,
+  description = "Senior Product Designer with 17+ years turning complex fintech, SaaS, and AI products into clear, human experiences.",
+  background,
+  selectionBg,
+  selectionColor,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Roboto+Slab:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style define:vars={{ background, selectionBg, selectionColor }}>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--background);
+        overflow-x: clip;
+      }
+      body {
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        background: var(--selectionBg);
+        color: var(--selectionColor);
+      }
+
+      /* Lenis: disable native smooth-scroll so it doesn't fight the library. */
+      html.lenis,
+      html.lenis body {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+      .lenis.lenis-stopped {
+        overflow: hidden;
+      }
+      .lenis.lenis-smooth iframe {
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

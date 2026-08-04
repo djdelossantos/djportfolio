@@ -9,3 +9,16 @@ yarn-error.log*
 pnpm-debug.log*
 .vite-dev*.log
 *.local
+
+# Astro
+dist/
+.astro/
+
+# Source archive of the v2 design hand-off — 24MB, superseded by v2-dc/
+*.zip
+
+# Claude Design working artifacts kept out of history: reference frames and
+# raw uploads are tool scratch, and the images that mattered were extracted
+# to public/assets/slots/.
+v2-dc/ref-frames/
+v2-dc/uploads/

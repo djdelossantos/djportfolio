@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; background: #F7F3EC; }
+    body { -webkit-font-smoothing: antialiased; }
+    ::selection { background: #191613; color: #F7F3EC; }
+    html { scroll-behavior: smooth; }
+  </style>
+</helmet>
+
+<div style="background: #F7F3EC; color: #191613; font-family: 'Instrument Sans', sans-serif; min-height: 100vh;">
+
+  <!-- Masthead -->
+  <header data-screen-label="Masthead" style="position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; background: rgba(247,243,236,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(25,22,19,0.15);">
+    <a href="#top" style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 22px; color: #191613; text-decoration: none;">DJ Delos Santos</a>
+    <nav style="display: flex; align-items: center; gap: 28px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em;">
+      <a href="#work" style="color: #191613; text-decoration: none;" style-hover="color: var(--accent, #9A3B22)">WORK</a>
+      <a href="#voices" style="color: #191613; text-decoration: none;" style-hover="color: var(--accent, #9A3B22)">VOICES</a>
+      <a href="#contact" style="color: #191613; text-decoration: none;" style-hover="color: var(--accent, #9A3B22)">CONTACT</a>
+      <sc-if value="{{ showAvailability }}" hint-placeholder-val="{{ true }}">
+        <span style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(25,22,19,0.25); border-radius: 999px; padding: 6px 12px; color: #191613;">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent, #9A3B22); display: inline-block;"></span>
+          OPEN TO WORK
+        </span>
+      </sc-if>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section id="top" data-screen-label="Hero" style="padding: 96px 40px 88px; border-bottom: 1px solid rgba(25,22,19,0.15);">
+    <div style="max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 300px; gap: 72px; align-items: end;">
+      <div>
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #6E675E; margin: 0 0 36px;">SENIOR PRODUCT DESIGNER, FINTECH · SAAS · AI-POWERED PRODUCTS</p>
+        <h1 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(52px, 6.4vw, 104px); line-height: 1.02; letter-spacing: -0.01em; margin: 0 0 40px; text-wrap: balance;">Seventeen years of turning complex products into <em style="color: var(--accent, #9A3B22);">clear, human experiences</em>.</h1>
+        <p style="font-size: 19px; line-height: 1.6; color: #454039; max-width: 620px; margin: 0 0 44px;">I design scalable product experiences across fintech, marketplaces, SaaS, and AI-assisted workflows, turning complex requirements into intuitive, production-ready interfaces.</p>
+        <div style="display: flex; gap: 36px; align-items: center;">
+          <a href="#work" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.1em; color: #191613; text-decoration: none; border-bottom: 1px solid #191613; padding-bottom: 4px;" style-hover="color: var(--accent, #9A3B22); border-bottom-color: var(--accent, #9A3B22)">READ THE WORK ↓</a>
+          <a href="#contact" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.1em; color: #6E675E; text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 4px;" style-hover="color: var(--accent, #9A3B22); border-bottom-color: var(--accent, #9A3B22)">GET IN TOUCH →</a>
+        </div>
+      </div>
+      <figure style="margin: 0;">
+        <div style="border: 1px solid rgba(25,22,19,0.25); padding: 10px; background: #FDFBF7;">
+          <img src="assets/hero-portrait.png" alt="Portrait of Dan Joseph Delos Santos" style="display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; filter: var(--img-filter, none);">
+        </div>
+        <figcaption style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #6E675E; margin-top: 10px;">FIG. 01, DAN JOSEPH DELOS SANTOS, PH</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Work index -->
+  <section id="work" data-screen-label="Work" style="padding: 88px 40px 40px;">
+    <div style="max-width: 1280px; margin: 0 auto;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #191613; padding-bottom: 20px; margin-bottom: 0;">
+        <h2 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(40px, 4.4vw, 68px); margin: 0;">Selected Work</h2>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #6E675E;">CH. 01, FOUR CASE STUDIES</span>
+      </div>
+
+      <!-- Entry 01 -->
+      <article style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 64px 0; border-bottom: 1px solid rgba(25,22,19,0.15); align-items: center;">
+        <div>
+          <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: var(--accent, #9A3B22); margin: 0 0 16px;">№ 01, AI-NATIVE SUPPORT</p>
+          <h3 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 44px; margin: 0 0 14px;">Hey Uli</h3>
+          <p style="font-size: 17px; line-height: 1.55; color: #454039; margin: 0 0 28px; max-width: 480px;">An AI-native support experience with intent detection, guided troubleshooting, and human escalation, launched publicly by Music Tribe.</p>
+          <div style="font-size: 14px; border-top: 1px solid rgba(25,22,19,0.15);">
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid rgba(25,22,19,0.12);"><span style="color: #6E675E;">Company</span><span style="text-align: right;">Music Tribe</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid rgba(25,22,19,0.12);"><span style="color: #6E675E;">Duration</span><span style="text-align: right;">4 months</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0;"><span style="color: #6E675E;">Role</span><span style="text-align: right; max-width: 65%;">Sole Product Designer · AI Experience Designer · Prototype Lead</span></div>
+          </div>
+          <a href="#case-hey-uli" style="display: inline-block; margin-top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.1em; color: #191613; text-decoration: none; border-bottom: 1px solid #191613; padding-bottom: 4px;" style-hover="color: var(--accent, #9A3B22); border-bottom-color: var(--accent, #9A3B22)">READ CASE STUDY →</a>
+        </div>
+        <figure style="margin: 0;">
+          <div style="border: 1px solid rgba(25,22,19,0.25); padding: 12px; background: #FDFBF7;">
+            <img src="assets/hey-uli-landing.png" alt="Hey Uli landing screen" style="display: block; width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; filter: var(--img-filter, none);">
+          </div>
+          <figcaption style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #6E675E; margin-top: 10px;">PLATE 01, HEY ULI, LIVE AI SUPPORT PRODUCT</figcaption>
+        </figure>
+      </article>
+
+      <!-- Entry 02 -->
+      <article style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 64px 0; border-bottom: 1px solid rgba(25,22,19,0.15); align-items: center;">
+        <figure style="margin: 0; order: 1;">
+          <div style="border: 1px solid rgba(25,22,19,0.25); padding: 12px; background: #FDFBF7;">
+            <img src="assets/invoisure-hero.png" alt="Invoisure platform" style="display: block; width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; filter: var(--img-filter, none);">
+          </div>
+          <figcaption style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #6E675E; margin-top: 10px;">PLATE 02, INVOISURE, UNIFIED MERCHANT PLATFORM</figcaption>
+        </figure>
+        <div style="order: 2;">
+          <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: var(--accent, #9A3B22); margin: 0 0 16px;">№ 02, SAAS WORKFLOWS</p>
+          <h3 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 44px; margin: 0 0 14px;">Invoisure</h3>
+          <p style="font-size: 17px; line-height: 1.55; color: #454039; margin: 0 0 28px; max-width: 480px;">Unifying merchant operations through intelligent workflow design, real-time insights and faster payment collection on one platform.</p>
+          <div style="font-size: 14px; border-top: 1px solid rgba(25,22,19,0.15);">
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid rgba(25,22,19,0.12);"><span style="color: #6E675E;">Company</span><span style="text-align: right;">Invoisure, Cloud SaaS</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid rgba(25,22,19,0.12);"><span style="color: #6E675E;">Duration</span><span style="text-align: right;">2 years</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0;"><span style="color: #6E675E;">Role</span><span style="text-align: right; max-width: 65%;">End-to-end Product Designer · UX Strategy Lead · Design System Owner</span></div>
+          </div>
+          <a href="#case-invoisure" style="display: inline-block; margin-top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.1em; color: #191613; text-decoration: none; border-bottom: 1px solid #191613; padding-bottom: 4px;" style-hover="color: var(--accent, #9A3B22); border-bottom-color: var(--accent, #9A3B22)">READ CASE STUDY →</a>
+        </div>
+      </article>
+
+      <!-- Entry 03 -->
+      <article style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 64px 0; border-bottom: 1px solid rgba(25,22,19,0.15); align-items: center;">
+        <div>
+          <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: var(--accent, #9A3B22); margin: 0 0 16px;">№ 03, BLOCKCHAIN FINTECH</p>
+          <h3 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 44px; margin: 0 0 14px;">CapchainX</h3>
+          <p style="font-size: 17px; line-height: 1.55; color: #454039; margin: 0 0 28px; max-width: 480px;">Designing infrastructure for legally-backed tokenized equity, a complete ICO platform launched publicly with its own design system.</p>
+          <div style="font-size: 14px; border-top: 1px solid rgba(25,22,19,0.15);">
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid rgba(25,22,19,0.12);"><span style="color: #6E675E;">Company</span><span style="text-align: right;">CapchainX, Fintech Startup</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid rgba(25,22,19,0.12);"><span style="color: #6E675E;">Duration</span><span style="text-align: right;">1 year</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0;"><span style="color: #6E675E;">Role</span><span style="text-align: right; max-width: 65%;">End-to-end Product Designer · UX Strategy · Design System Owner</span></div>
+          </div>
+          <a href="#case-capchainx" style="display: inline-block; margin-top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.1em; color: #191613; text-decoration: none; border-bottom: 1px solid #191613; padding-bottom: 4px;" style-hover="color: var(--accent, #9A3B22); border-bottom-color: var(--accent, #9A3B22)">READ CASE STUDY →</a>
+        </div>
+        <figure style="margin: 0;">
+          <div style="border: 1px solid rgba(25,22,19,0.25); padding: 12px; background: #FDFBF7;">
+            <img src="assets/capchainx-hero.png" alt="CapchainX platform" style="display: block; width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; filter: var(--img-filter, none);">
+          </div>
+          <figcaption style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #6E675E; margin-top: 10px;">PLATE 03, CAPCHAINX, TOKENIZED EQUITY PLATFORM</figcaption>
+        </figure>
+      </article>
+
+      <!-- Entry 04 -->
+      <article style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 64px 0; align-items: center;">
+        <figure style="margin: 0; order: 1;">
+          <div style="border: 1px solid rgba(25,22,19,0.25); padding: 12px; background: #FDFBF7;">
+            <img src="assets/free-musictribe-hero.png" alt="Free MusicTribe marketplace" style="display: block; width: 100%; aspect-ratio: 16/11; object-fit: cover; object-position: top; filter: var(--img-filter, none);">
+          </div>
+          <figcaption style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #6E675E; margin-top: 10px;">PLATE 04, FREE MUSICTRIBE, C2C MARKETPLACE</figcaption>
+        </figure>
+        <div style="order: 2;">
+          <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: var(--accent, #9A3B22); margin: 0 0 16px;">№ 04, C2C MARKETPLACE</p>
+          <h3 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 44px; margin: 0 0 14px;">Free MusicTribe</h3>
+          <p style="font-size: 17px; line-height: 1.55; color: #454039; margin: 0 0 28px; max-width: 480px;">Building a trust-first C2C marketplace for a global music community, launched to production with platform integrity intact.</p>
+          <div style="font-size: 14px; border-top: 1px solid rgba(25,22,19,0.15);">
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid rgba(25,22,19,0.12);"><span style="color: #6E675E;">Company</span><span style="text-align: right;">MusicTribe</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid rgba(25,22,19,0.12);"><span style="color: #6E675E;">Duration</span><span style="text-align: right;">1.5 years</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0;"><span style="color: #6E675E;">Role</span><span style="text-align: right; max-width: 65%;">End-to-end UX/UI Designer · Design System Owner · Marketplace Research Lead</span></div>
+          </div>
+          <a href="#case-free-musictribe" style="display: inline-block; margin-top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.1em; color: #191613; text-decoration: none; border-bottom: 1px solid #191613; padding-bottom: 4px;" style-hover="color: var(--accent, #9A3B22); border-bottom-color: var(--accent, #9A3B22)">READ CASE STUDY →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Philosophy -->
+  <section data-screen-label="Philosophy" style="padding: 112px 40px; border-top: 1px solid #191613; border-bottom: 1px solid rgba(25,22,19,0.15); background: #FDFBF7;">
+    <div style="max-width: 900px; margin: 0 auto; text-align: center;">
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #6E675E; margin: 0 0 32px;">A NOTE ON PRACTICE</p>
+      <p style="font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.3; margin: 0; text-wrap: balance;">“Great design is often invisible. It's not about making people notice the product, it's about helping them feel <span style="color: var(--accent, #9A3B22);">understood, guided, and in control</span>.”</p>
+    </div>
+  </section>
+
+  <!-- Voices -->
+  <section id="voices" data-screen-label="Voices" style="padding: 88px 40px;">
+    <div style="max-width: 1280px; margin: 0 auto;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #191613; padding-bottom: 20px; margin-bottom: 56px;">
+        <h2 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(40px, 4.4vw, 68px); margin: 0;">In Their Words</h2>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #6E675E;">CH. 02, VOICES</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px;">
+        <blockquote style="margin: 0; display: flex; flex-direction: column; gap: 24px;">
+          <p style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 21px; line-height: 1.45; margin: 0;">“A truly creative and out-of-the-box thinker, the go-to person whenever you want something fresh. He translates ideas into innovative, impactful solutions that often exceed expectations.”</p>
+          <footer style="border-top: 1px solid rgba(25,22,19,0.15); padding-top: 14px;">
+            <p style="margin: 0; font-weight: 600; font-size: 15px;">Jen Tan</p>
+            <p style="margin: 4px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: #6E675E;">SENIOR CREATIVE DIRECTOR, MUSIC TRIBE</p>
+          </footer>
+        </blockquote>
+        <blockquote style="margin: 0; display: flex; flex-direction: column; gap: 24px;">
+          <p style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 21px; line-height: 1.45; margin: 0;">“He consistently brings a collaborative spirit and represented our team in global meetings. His ability to communicate across regions has been a real asset.”</p>
+          <footer style="border-top: 1px solid rgba(25,22,19,0.15); padding-top: 14px;">
+            <p style="margin: 0; font-weight: 600; font-size: 15px;">Dawn de Guzman</p>
+            <p style="margin: 4px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: #6E675E;">CREATIVE OPERATIONS LEAD, MUSIC TRIBE</p>
+          </footer>
+        </blockquote>
+        <blockquote style="margin: 0; display: flex; flex-direction: column; gap: 24px;">
+          <p style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 21px; line-height: 1.45; margin: 0;">“An exceptional designer, mentor, and colleague. He has an incredible sense of design and can transform a simple idea into a fully functional prototype.”</p>
+          <footer style="border-top: 1px solid rgba(25,22,19,0.15); padding-top: 14px;">
+            <p style="margin: 0; font-weight: 600; font-size: 15px;">Jane Acosta</p>
+            <p style="margin: 4px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: #6E675E;">SENIOR UI/UX DESIGNER, CASHJAR</p>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" data-screen-label="Contact" style="padding: 104px 40px 56px; border-top: 1px solid #191613; background: #191613; color: #F7F3EC;">
+    <div style="max-width: 1280px; margin: 0 auto;">
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: rgba(247,243,236,0.55); margin: 0 0 28px;">CH. 03, CORRESPONDENCE</p>
+      <h2 style="font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(56px, 8vw, 120px); line-height: 1; margin: 0 0 64px;">Let's <em style="color: var(--accent-light, #D97757);">talk</em>.</h2>
+      <div style="display: flex; flex-direction: column; border-top: 1px solid rgba(247,243,236,0.25);">
+        <a href="mailto:djdelossantos@gmail.com" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 26px 8px; border-bottom: 1px solid rgba(247,243,236,0.25); color: #F7F3EC; text-decoration: none;" style-hover="background: rgba(247,243,236,0.06)">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: rgba(247,243,236,0.55);">EMAIL</span>
+          <span style="font-family: 'Instrument Serif', serif; font-size: clamp(20px, 2.6vw, 32px);">djdelossantos@gmail.com&nbsp;&nbsp;→</span>
+        </a>
+        <a href="https://www.linkedin.com/in/djdelossantos" target="_blank" rel="noopener noreferrer" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 26px 8px; border-bottom: 1px solid rgba(247,243,236,0.25); color: #F7F3EC; text-decoration: none;" style-hover="background: rgba(247,243,236,0.06)">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: rgba(247,243,236,0.55);">LINKEDIN</span>
+          <span style="font-family: 'Instrument Serif', serif; font-size: clamp(20px, 2.6vw, 32px);">/in/djdelossantos&nbsp;&nbsp;→</span>
+        </a>
+        <a href="https://calendly.com/djdelossantos" target="_blank" rel="noopener noreferrer" style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 26px 8px; border-bottom: 1px solid rgba(247,243,236,0.25); color: #F7F3EC; text-decoration: none;" style-hover="background: rgba(247,243,236,0.06)">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: rgba(247,243,236,0.55);">CALENDLY</span>
+          <span style="font-family: 'Instrument Serif', serif; font-size: clamp(20px, 2.6vw, 32px);">Book a 30-minute chat&nbsp;&nbsp;→</span>
+        </a>
+      </div>
+      <div style="display: flex; justify-content: space-between; gap: 24px; margin-top: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: rgba(247,243,236,0.5);">
+        <span>BASED IN THE PHILIPPINES, AVAILABLE FOR FULL-TIME, REMOTE ROLES, AND RELOCATION</span>
+        <span>© 2026 DJ DELOS SANTOS</span>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;accent&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#9A3B22&quot;, &quot;options&quot;: [&quot;#9A3B22&quot;, &quot;#1E5A4E&quot;, &quot;#31456F&quot;], &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Theme&quot;},
+  &quot;inkImages&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Theme&quot;},
+  &quot;showAvailability&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Header&quot;}
+}">
+class Component extends DCLogic {
+  applyVars() {
+    const root = document.documentElement;
+    const accent = this.props.accent ?? "#9A3B22";
+    root.style.setProperty("--accent", accent);
+    // lighter companion for use on the dark footer
+    root.style.setProperty("--accent-light", this.props.accent ? accent : "#D97757");
+    root.style.setProperty("--img-filter", (this.props.inkImages ?? false) ? "grayscale(1) contrast(1.05)" : "none");
+  }
+  componentDidMount() { this.applyVars(); }
+  componentDidUpdate() { this.applyVars(); }
+  renderVals() {
+    return { showAvailability: this.props.showAvailability ?? true };
+  }
+}
+</script>
+</body>
+</html>

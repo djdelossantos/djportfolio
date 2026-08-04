@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Roboto+Slab:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="./image-slot.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #1B1916; }
+    body { -webkit-font-smoothing: antialiased; }
+    ::selection { background: #2683C6; color: #F5F1E8; }
+    a { color: #2683C6; }
+    a:hover { color: #4d9bd4; }
+    @keyframes cuRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 860px) {
+      [data-cu-pad] { padding-left: 24px !important; padding-right: 24px !important; }
+      [data-cu-hero] { grid-template-columns: 1fr !important; gap: 40px !important; }
+      [data-cu-meta] { grid-template-columns: 1fr 1fr !important; }
+      [data-cu-two] { grid-template-columns: 1fr !important; gap: 40px !important; }
+      [data-cu-gallery] { grid-template-columns: 1fr !important; }
+      [data-cu-approach] { grid-template-columns: 1fr !important; }
+      [data-cu-outcomes] { grid-template-columns: 1fr 1fr !important; }
+    }
+    @media (max-width: 520px) {
+      [data-cu-meta] { grid-template-columns: 1fr !important; }
+      [data-cu-outcomes] { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</helmet>
+
+<div style="background: #1B1916; color: #F5F1E8; font-family: 'Roboto Slab', serif; overflow-x: clip;">
+
+  <div aria-hidden="true" style="position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; pointer-events: none;"><div ref="{{ progressRef }}" style="height: 100%; width: 100%; background: #2683C6; transform: scaleX(0); transform-origin: 0 50%;"></div></div>
+
+  <header data-cu-pad style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: rgba(27,25,22,0.82); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(245,241,232,0.12);">
+    <a href="index.html" style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; color: #F5F1E8; text-decoration: none; text-transform: uppercase;" style-hover="color: #2683C6">← Curated Work</a>
+    <span style="font-family: 'Caprasimo', serif; font-size: 18px; letter-spacing: -0.01em;">DJ Delos Santos</span>
+  </header>
+
+  <!-- HERO -->
+  <section data-cu-pad style="padding: 88px 48px 72px; border-bottom: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-hero style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 72px; align-items: end;">
+        <div>
+          <p style="margin: 0 0 22px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: #2683C6; font-weight: 600;">№ 02, SAAS PLATFORM DESIGN</p>
+          <h1 style="margin: 0 0 24px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(52px, 8vw, 116px); line-height: 0.92; letter-spacing: -0.02em;">Invoisure</h1>
+          <p style="margin: 0; max-width: 560px; font-size: 20px; line-height: 1.5; color: rgba(245,241,232,0.82);">A white-label operations platform that unifies billing, payments, inventory, and customers into one view, and closes the gap between invoicing and getting paid.</p>
+        </div>
+        <div style="position: relative;">
+          <div style="border: 2px solid #F5F1E8; border-radius: 16px; overflow: hidden; box-shadow: 14px 14px 0 rgba(38,131,198,0.9);">
+            <div style="position: relative; width: 100%; aspect-ratio: 16/11;">
+              <image-slot id="invoisure-hero" shape="rect" fit="cover" src="assets/invoisure-hero.png" placeholder="Drop the Invoisure hero screen"></image-slot>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-cu-meta style="margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(245,241,232,0.14); border: 1px solid rgba(245,241,232,0.14);">
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">COMPANY</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">Invoisure (Cloud-based SaaS)</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">DURATION</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">2 years (discovery to delivered platform)</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">TEAM</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">1 Product Designer (me), CEO, 2 frontend &amp; 2 backend developers</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">MY ROLE</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">End-to-end Product Designer, owning UX strategy and the design system</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM + CHALLENGE -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-two style="display: grid; grid-template-columns: 1fr 1fr; gap: 72px;">
+        <div data-cu-reveal>
+          <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE PROBLEM</p>
+          <h2 style="margin: 0 0 20px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -0.01em;">Growing merchants, fragmented across tools</h2>
+          <p style="margin: 0 0 16px; font-size: 18px; line-height: 1.5; color: #192A51; font-weight: 600;">Merchants ran expanding businesses on disconnected tools, and the gaps between them cost real money.</p>
+          <p style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #454039;">Billing, payment collection, inventory, and customer data each lived in a separate system. That meant invoices built by hand, payments <strong>missed or collected late</strong> from poor tracking, and hours lost consolidating data. With no central view of sales, stock, or finances, merchants couldn't act in real time, and the friction quietly capped their growth.</p>
+        </div>
+        <div data-cu-reveal>
+          <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE CHALLENGE</p>
+          <h2 style="margin: 0 0 20px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -0.01em;">One system, three audiences, no rigidity</h2>
+          <p style="margin: 0 0 16px; font-size: 18px; line-height: 1.5; color: #192A51; font-weight: 600;">Unify billing, payments, inventory, and customers into one platform, for three different audiences, without making it rigid.</p>
+          <p style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #454039;">The system had to handle one-time invoices, recurring billing, and product sales while supporting <strong>white-label branding</strong>. I designed for three user groups at once, admins who configure the system, merchants who run daily operations, and customers who receive and pay invoices, so the architecture had to stay customizable and consistent while making intricate financial data easy to use.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section data-cu-pad style="padding: 96px 48px; background: #FDFBF7; color: #192A51; border-top: 1px solid rgba(25,22,19,0.14);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 64px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">MY APPROACH &amp; PROCESS</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1.02; letter-spacing: -0.02em;">From fragmented tools to a unified platform</h2>
+      </div>
+      <div data-cu-approach style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+        <sc-for list="{{ approach }}" as="step" hint-placeholder-count="4">
+          <div data-cu-reveal style="background: #FFFFFF; border: 1px solid rgba(25,22,19,0.14); border-radius: 18px; padding: 36px 34px;">
+            <div style="display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px;">
+              <span style="font-family: 'Caprasimo', serif; font-size: 22px; color: #2683C6;">{{ step.num }}</span>
+              <h3 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: 25px; line-height: 1.1; letter-spacing: -0.01em;">{{ step.phase }}</h3>
+            </div>
+            <p style="margin: 0 0 22px; font-size: 15.5px; line-height: 1.6; color: #454039;">{{ step.description }}</p>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px;">
+              <sc-for list="{{ step.details }}" as="d" hint-placeholder-count="4">
+                <li style="position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.5; color: #5C564B;"><span style="position: absolute; left: 0; top: 1px; color: #2683C6;">→</span>{{ d }}</li>
+              </sc-for>
+            </ul>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY SCREENS GALLERY -->
+  <section data-cu-pad style="padding: 96px 48px; background: #1B1916; color: #F5F1E8;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="max-width: 640px; margin: 0 0 56px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #2683C6; font-weight: 600;">KEY SCREENS</p>
+        <h2 style="margin: 0 0 14px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">One platform, four connected surfaces</h2>
+        <p style="margin: 0; font-size: 15px; color: rgba(245,241,232,0.6); line-height: 1.55;">Drop your screens into any frame below, each one saves in place.</p>
+      </div>
+      <div data-cu-gallery style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+        <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="4">
+          <figure data-cu-reveal style="margin: 0;">
+            <div style="border: 2px solid rgba(245,241,232,0.85); border-radius: 14px; overflow: hidden; background: #12110F;">
+              <div style="position: relative; width: 100%; aspect-ratio: 16/10;">
+                <image-slot id="{{ g.id }}" shape="rect" fit="cover" src="{{ g.src }}" placeholder="{{ g.placeholder }}"></image-slot>
+              </div>
+            </div>
+            <figcaption style="margin-top: 14px; font-size: 14px; line-height: 1.5; color: rgba(245,241,232,0.65);"><span style="color: #2683C6; font-weight: 600;">{{ g.phase }}, </span>{{ g.caption }}</figcaption>
+          </figure>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNALS & FEEDBACK -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 48px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">SIGNALS &amp; FEEDBACK</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: -0.02em;">What the work surfaced</h2>
+      </div>
+      <div data-cu-outcomes style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <sc-for list="{{ evidence }}" as="e" hint-placeholder-count="3">
+          <div data-cu-reveal style="background: #FFFFFF; border: 1px solid rgba(25,22,19,0.14); border-left: 3px solid #2683C6; border-radius: 14px; padding: 30px 28px;">
+            <p style="margin: 0 0 12px; font-family: 'Caprasimo', serif; font-size: 20px; line-height: 1.1;">{{ e.signal }}</p>
+            <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5C564B;">{{ e.description }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY INSIGHT -->
+  <section data-cu-pad style="padding: 120px 48px; background: #192A51; color: #F5F1E8;">
+    <div data-cu-reveal style="max-width: 1220px; margin: 0 auto; text-align: center;">
+      <p style="margin: 0 0 32px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: #7FB4DE; font-weight: 600;">KEY INSIGHT</p>
+      <p style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 50px); line-height: 1.18; letter-spacing: -0.01em;">Putting every merchant on the same system makes it efficient to run, but it can quietly strip away the brand each one has worked to build. The real challenge was making one shared platform still feel like it belonged to each merchant, so their customers always saw their business, never the software underneath.</p>
+    </div>
+  </section>
+
+  <!-- SOLUTION -->
+  <section data-cu-pad style="padding: 96px 48px; background: #FDFBF7; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 32px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE SOLUTION</p>
+        <h2 style="margin: 0 0 24px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">A white-label operations platform</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.65; color: #454039;">I designed Invoisure as a platform that runs a merchant's daily operations, keeps their branding intact, and shortens the time between sending an invoice and getting paid. It connects four areas: the Merchant Dashboard shows how the business is doing at a glance, Customer Management keeps every client's details and billing history in one place, Payment &amp; Invoicing handles both one-time and recurring bills to get merchants paid faster, and Email Templates make every automated message look like it came from the merchant, not from generic software.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTCOMES -->
+  <section data-cu-pad style="padding: 96px 48px; background: #1B1916; color: #F5F1E8; border-top: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 56px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #2683C6; font-weight: 600;">IMPACT &amp; OUTCOMES</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">What shipped</h2>
+      </div>
+      <div data-cu-outcomes style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;">
+        <sc-for list="{{ outcomes }}" as="o" hint-placeholder-count="4">
+          <div data-cu-reveal style="background: rgba(245,241,232,0.04); border: 1px solid rgba(245,241,232,0.14); border-radius: 16px; padding: 32px 26px;">
+            <p style="margin: 0 0 14px; font-family: 'Caprasimo', serif; font-size: 21px; line-height: 1.1; color: #F5F1E8;">{{ o.metric }}</p>
+            <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(245,241,232,0.6);">{{ o.description }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNINGS -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 48px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">WHAT I LEARNED</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">Reflections</h2>
+      </div>
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px;">
+        <sc-for list="{{ learnings }}" as="l" hint-placeholder-count="5">
+          <li data-cu-reveal style="display: flex; gap: 24px; padding: 24px 0; border-top: 1px solid rgba(25,22,19,0.15); align-items: baseline;">
+            <span style="font-family: 'Caprasimo', serif; font-size: 22px; color: #2683C6; min-width: 40px;">{{ l.n }}</span>
+            <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #454039;">{{ l.text }}</p>
+          </li>
+        </sc-for>
+      </ol>
+    </div>
+  </section>
+
+  <!-- NEXT / BACK -->
+  <section data-cu-pad style="padding: 80px 48px 96px; background: #1B1916; color: #F5F1E8; border-top: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;">
+      <a href="index.html" style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #F5F1E8; text-decoration: none;" style-hover="color: #2683C6">← All projects</a>
+      <a href="Case Hey Uli.dc.html" style="display: inline-flex; align-items: baseline; gap: 16px; text-decoration: none; color: #F5F1E8;" style-hover="color: #2683C6">
+        <span style="font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">NEXT PROJECT</span>
+        <span style="font-family: 'Caprasimo', serif; font-size: clamp(28px, 4vw, 48px);">Hey Uli →</span>
+      </a>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      progressRef: (n) => { this._progressEl = n; },
+      approach: [
+        { num: "01", phase: "Understanding the problem", description: "I started by mapping how merchants actually work, to find where the time was really going: manual steps, data stuck in separate tools, and constant switching between systems.", details: [
+          "Mapped how merchants handle billing, inventory, payments, and customers today",
+          "Pinpointed the expensive gaps: scattered data, invoices built by hand, and no clear view of who has paid",
+          "Defined the three people the product serves: admins, merchants, and their customers" ] },
+        { num: "02", phase: "Structuring the platform", description: "I structured the platform around who does what: setup for admins, daily operations for merchants, and simple paying for customers, all under each merchant's own branding.", details: [
+          "Split the product into three clear areas: an admin panel, a merchant portal, and customer screens",
+          "Built a branding system so each merchant could apply their own look without breaking the product",
+          "Ranked features by how often merchants use them and how much they speed up getting paid" ] },
+        { num: "03", phase: "Building the design system", description: "I built a design system that let each merchant apply their own branding while keeping the product consistent and fast to build across all three types of users.", details: [
+          "Built a reusable component library that adapts to each merchant's branding",
+          "Created repeatable patterns for making invoices, taking payments, and reporting",
+          "Designed layouts for merchants working on desktop and customers paying on mobile" ] },
+        { num: "04", phase: "Delivery and working with devs", description: "I handed developers complete, detailed designs for every part of the platform and worked with them to keep the build true to the design, plus a marketing site to support launch.", details: [
+          "Delivered polished prototypes and specs for the admin, merchant, and customer portals",
+          "Designed a marketing site that explains what the platform does and why it's different",
+          "Worked with frontend and backend developers to solve technical limits without hurting the experience" ] }
+      ],
+      gallery: [
+        { id: "invoisure-g1", src: "assets/invoisure-hero.png", phase: "Merchant Dashboard", placeholder: "Drop the merchant dashboard", caption: "Sales, cash flow, and operational health in one glance, no stitching numbers across tools." },
+        { id: "invoisure-g2", src: "assets/invoisure-customer-management.png", phase: "Customer Management", placeholder: "Drop the customer management screen", caption: "Contacts, balances, and full ledger history on one record, the whole relationship at a glance." },
+        { id: "invoisure-g3", src: "assets/invoisure-payment-invoicing.png", phase: "Payment & Invoicing", placeholder: "Drop the invoice / payment screen", caption: "Issue, adjust, and resend invoices from one screen, line items, tax, and discounts handled in place." },
+        { id: "invoisure-g4", src: "assets/invoisure-email-templates.png", phase: "Email Templates", placeholder: "Drop the email template screen", caption: "One template, re-skinned to each merchant's brand, so receipts feel like the shop, not the software." }
+      ],
+      evidence: [
+        { signal: "Owner buy-in", description: "The CEO backed the design direction and singled out the Smart Insights concept as the guidance layer he wanted merchants to have." },
+        { signal: "Design and dev, in sync", description: "Working side by side with the frontend and backend teams, I solved layout and data problems as they came up, so the shared platform held together without hurting the merchant experience." },
+        { signal: "An honest tradeoff", description: "Smart Insights was too big for the team's current capacity, so we shipped solid reporting first and another team picked it up later." }
+      ],
+      outcomes: [
+        { metric: "Merchants get paid faster", description: "One-time and recurring invoicing plus automated email/SMS reminders shorten the gap between billing and collection, the platform's core business case." },
+        { metric: "Fragmented tools unified", description: "The admin panel, merchant portal, and customer payment screens shipped as one branded platform, so there's no more jumping between tools or piecing data together by hand." },
+        { metric: "One operational view", description: "A single dashboard that brings together sales, inventory, and finances that used to live in separate, disconnected tools." },
+        { metric: "Foundation for Smart Insights", description: "Central reporting and history shipped as the base for the smarter, suggestion-driven insights a later team built on." }
+      ],
+      learnings: [
+        { n: "01", text: "Automate the switch: moving old data in is a huge hurdle. Next time I'd build tools that read a merchant's existing data automatically and save hours of manual entry." },
+        { n: "02", text: "Make onboarding adapt: one-size tutorials get skipped. I'd design setup that adjusts to each merchant's type of business and helps them right where they need it." },
+        { n: "03", text: "Testing live saves build time: instead of waiting for the next round of development, I'd adjust tricky workflows with users right there in the session." },
+        { n: "04", text: "Scale branding without breaking things: letting merchants apply their own look is a delicate balance. I'd automate the theming so their branding never breaks the core product." },
+        { n: "05", text: "From data to next steps: clean dashboards are just the start. The real win is moving from reports about the past to clear suggestions about what to do next." }
+      ]
+    };
+  }
+
+  componentDidMount() {
+    this._onScroll = () => {
+      if (this._progressEl) {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        this._progressEl.style.transform = `scaleX(${Math.min(1, window.scrollY / max).toFixed(4)})`;
+      }
+    };
+    window.addEventListener("scroll", this._onScroll, { passive: true });
+    this._onScroll();
+
+    setTimeout(() => {
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const els = document.querySelectorAll("[data-cu-reveal]");
+      if (reduce) return;
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.style.animation = "cuRise 0.7s cubic-bezier(0.22,1,0.36,1) both";
+          io.unobserve(e.target);
+        }
+      }, { threshold: 0.12 });
+      els.forEach((el) => { el.style.opacity = "0"; io.observe(el); });
+    }, 60);
+  }
+
+  componentWillUnmount() {
+    if (this._onScroll) window.removeEventListener("scroll", this._onScroll);
+  }
+}
+</script>
+</body>
+</html>

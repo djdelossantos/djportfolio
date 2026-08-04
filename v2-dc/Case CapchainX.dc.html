@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Roboto+Slab:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="./image-slot.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #1B1916; }
+    body { -webkit-font-smoothing: antialiased; }
+    ::selection { background: #2683C6; color: #F5F1E8; }
+    a { color: #2683C6; }
+    a:hover { color: #4d9bd4; }
+    @keyframes cuRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 860px) {
+      [data-cu-pad] { padding-left: 24px !important; padding-right: 24px !important; }
+      [data-cu-hero] { grid-template-columns: 1fr !important; gap: 40px !important; }
+      [data-cu-meta] { grid-template-columns: 1fr 1fr !important; }
+      [data-cu-two] { grid-template-columns: 1fr !important; gap: 40px !important; }
+      [data-cu-gallery] { grid-template-columns: 1fr !important; }
+      [data-cu-approach] { grid-template-columns: 1fr !important; }
+      [data-cu-outcomes] { grid-template-columns: 1fr 1fr !important; }
+    }
+    @media (max-width: 520px) {
+      [data-cu-meta] { grid-template-columns: 1fr !important; }
+      [data-cu-outcomes] { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</helmet>
+
+<div style="background: #1B1916; color: #F5F1E8; font-family: 'Roboto Slab', serif; overflow-x: clip;">
+
+  <div aria-hidden="true" style="position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; pointer-events: none;"><div ref="{{ progressRef }}" style="height: 100%; width: 100%; background: #2683C6; transform: scaleX(0); transform-origin: 0 50%;"></div></div>
+
+  <header data-cu-pad style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: rgba(27,25,22,0.82); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(245,241,232,0.12);">
+    <a href="index.html" style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; color: #F5F1E8; text-decoration: none; text-transform: uppercase;" style-hover="color: #2683C6">← Curated Work</a>
+    <span style="font-family: 'Caprasimo', serif; font-size: 18px; letter-spacing: -0.01em;">DJ Delos Santos</span>
+  </header>
+
+  <!-- HERO -->
+  <section data-cu-pad style="padding: 88px 48px 72px; border-bottom: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-hero style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 72px; align-items: end;">
+        <div>
+          <p style="margin: 0 0 22px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: #2683C6; font-weight: 600;">№ 03, BLOCKCHAIN FINTECH</p>
+          <h1 style="margin: 0 0 24px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(52px, 8vw, 116px); line-height: 0.92; letter-spacing: -0.02em;">CapchainX</h1>
+          <p style="margin: 0; max-width: 560px; font-size: 20px; line-height: 1.5; color: rgba(245,241,232,0.82);">Designing the platform for legally-backed digital shares: a compliance-first way for companies to raise money on the blockchain, built on clarity and trust.</p>
+        </div>
+        <div style="position: relative;">
+          <div style="border: 2px solid #F5F1E8; border-radius: 16px; overflow: hidden; box-shadow: 14px 14px 0 rgba(38,131,198,0.9);">
+            <div style="position: relative; width: 100%; aspect-ratio: 16/11;">
+              <image-slot id="capchainx-hero" shape="rect" fit="cover" src="assets/capchainx-hero.png" placeholder="Drop the CapchainX hero screen"></image-slot>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-cu-meta style="margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(245,241,232,0.14); border: 1px solid rgba(245,241,232,0.14);">
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">COMPANY</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">CapchainX (Blockchain Fintech)</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">DURATION</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">1 year (concept to public launch)</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">TEAM</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">1 UI/UX Designer (me), CEO, CTO, 4 developers, 1 Business Analyst</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">MY ROLE</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">End-to-end Product Designer, owning UX strategy and the design system</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM + CHALLENGE -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-two style="display: grid; grid-template-columns: 1fr 1fr; gap: 72px;">
+        <div data-cu-reveal>
+          <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE PROBLEM</p>
+          <h2 style="margin: 0 0 20px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -0.01em;">Raising money was costly, complex, and unfamiliar</h2>
+          <p style="margin: 0 0 16px; font-size: 18px; line-height: 1.5; color: #192A51; font-weight: 600;">Raising money the traditional way was expensive and complex, and the blockchain alternative had no credibility yet.</p>
+          <p style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #454039;">Small and mid-sized companies face big barriers raising money through a traditional IPO: heavy regulation, high costs, and limited access. Raising money on the blockchain (an ICO) was new but had <strong>little legitimacy, clarity, or trust</strong>. Companies needed a legal, structured way to turn their shares into blockchain tokens and raise money, but mixing crypto, fundraising, and equity left both companies and investors skeptical and confused.</p>
+        </div>
+        <div data-cu-reveal>
+          <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE CHALLENGE</p>
+          <h2 style="margin: 0 0 20px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -0.01em;">Learn the field, then make it clear</h2>
+          <p style="margin: 0 0 16px; font-size: 18px; line-height: 1.5; color: #192A51; font-weight: 600;">I had to learn blockchain, ICOs, and IPOs from scratch, then make all of it clear to people just as new to it as I was.</p>
+          <p style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #454039;">The challenge had two parts. First, I had to learn blockchain, how ICOs work, and how traditional IPOs are structured, all while designing the platform. Second, I had to design for real complexity, turning dense financial and blockchain ideas into something clear and easy to follow for users who didn't know the space either. The product had to <strong>earn trust in a field full of doubt</strong>, and make hard things understandable without dumbing down decisions that involve real money.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section data-cu-pad style="padding: 96px 48px; background: #FDFBF7; color: #192A51; border-top: 1px solid rgba(25,22,19,0.14);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 64px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">MY APPROACH &amp; PROCESS</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1.02; letter-spacing: -0.02em;">Learning the domain while designing for trust</h2>
+      </div>
+      <div data-cu-approach style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+        <sc-for list="{{ approach }}" as="step" hint-placeholder-count="4">
+          <div data-cu-reveal style="background: #FFFFFF; border: 1px solid rgba(25,22,19,0.14); border-radius: 18px; padding: 36px 34px;">
+            <div style="display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px;">
+              <span style="font-family: 'Caprasimo', serif; font-size: 22px; color: #2683C6;">{{ step.num }}</span>
+              <h3 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: 25px; line-height: 1.1; letter-spacing: -0.01em;">{{ step.phase }}</h3>
+            </div>
+            <p style="margin: 0 0 22px; font-size: 15.5px; line-height: 1.6; color: #454039;">{{ step.description }}</p>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px;">
+              <sc-for list="{{ step.details }}" as="d" hint-placeholder-count="4">
+                <li style="position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.5; color: #5C564B;"><span style="position: absolute; left: 0; top: 1px; color: #2683C6;">→</span>{{ d }}</li>
+              </sc-for>
+            </ul>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY SCREENS GALLERY -->
+  <section data-cu-pad style="padding: 96px 48px; background: #1B1916; color: #F5F1E8;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="max-width: 640px; margin: 0 0 56px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #2683C6; font-weight: 600;">KEY SCREENS</p>
+        <h2 style="margin: 0 0 14px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">A guided ICO platform, end to end</h2>
+        <p style="margin: 0; font-size: 15px; color: rgba(245,241,232,0.6); line-height: 1.55;">Drop your screens into any frame below, each one saves in place.</p>
+      </div>
+      <div data-cu-gallery style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+        <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="4">
+          <figure data-cu-reveal style="margin: 0;">
+            <div style="border: 2px solid rgba(245,241,232,0.85); border-radius: 14px; overflow: hidden; background: #12110F;">
+              <div style="position: relative; width: 100%; aspect-ratio: 16/10;">
+                <image-slot id="{{ g.id }}" shape="rect" fit="cover" src="{{ g.src }}" placeholder="{{ g.placeholder }}"></image-slot>
+              </div>
+            </div>
+            <figcaption style="margin-top: 14px; font-size: 14px; line-height: 1.5; color: rgba(245,241,232,0.65);"><span style="color: #2683C6; font-weight: 600;">{{ g.phase }}, </span>{{ g.caption }}</figcaption>
+          </figure>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNALS & FEEDBACK -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 48px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">SIGNALS &amp; FEEDBACK</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: -0.02em;">What the work surfaced</h2>
+      </div>
+      <div data-cu-outcomes style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <sc-for list="{{ evidence }}" as="e" hint-placeholder-count="3">
+          <div data-cu-reveal style="background: #FFFFFF; border: 1px solid rgba(25,22,19,0.14); border-left: 3px solid #2683C6; border-radius: 14px; padding: 30px 28px;">
+            <p style="margin: 0 0 12px; font-family: 'Caprasimo', serif; font-size: 20px; line-height: 1.1;">{{ e.signal }}</p>
+            <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5C564B;">{{ e.description }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY INSIGHT -->
+  <section data-cu-pad style="padding: 120px 48px; background: #192A51; color: #F5F1E8;">
+    <div data-cu-reveal style="max-width: 1220px; margin: 0 auto; text-align: center;">
+      <p style="margin: 0 0 32px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: #7FB4DE; font-weight: 600;">KEY INSIGHT</p>
+      <p style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 50px); line-height: 1.18; letter-spacing: -0.01em;">A product being ready isn't the same as the market being ready. With financial products, building trust and helping people understand matter just as much as an easy interface. A product can work perfectly and be beautifully built, and still struggle if the market doesn't trust it, regulators aren't confident, and the public doesn't understand it.</p>
+    </div>
+  </section>
+
+  <!-- SOLUTION -->
+  <section data-cu-pad style="padding: 96px 48px; background: #FDFBF7; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 32px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE SOLUTION</p>
+        <h2 style="margin: 0 0 24px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">A compliance-first ICO platform</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.65; color: #454039;">I designed CapchainX as a compliance-first ICO platform that put clarity, openness, and trust ahead of speed and hype. It guided companies through a structured ICO setup with built-in guardrails, required legal documents to be reviewed, and showed fundraising progress in real time. Every decision leaned toward legitimacy: identity checks, plain-language explanations, help in context, and no speculative promises. The result launched and was ready to run, but it taught me that getting a product like this adopted takes trust across the whole market, not just a clear interface.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTCOMES -->
+  <section data-cu-pad style="padding: 96px 48px; background: #1B1916; color: #F5F1E8; border-top: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 56px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #2683C6; font-weight: 600;">IMPACT &amp; OUTCOMES</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">What shipped</h2>
+      </div>
+      <div data-cu-outcomes style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;">
+        <sc-for list="{{ outcomes }}" as="o" hint-placeholder-count="4">
+          <div data-cu-reveal style="background: rgba(245,241,232,0.04); border: 1px solid rgba(245,241,232,0.14); border-radius: 16px; padding: 32px 26px;">
+            <p style="margin: 0 0 14px; font-family: 'Caprasimo', serif; font-size: 21px; line-height: 1.1; color: #F5F1E8;">{{ o.metric }}</p>
+            <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(245,241,232,0.6);">{{ o.description }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNINGS -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 48px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">WHAT I LEARNED</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">Reflections</h2>
+      </div>
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px;">
+        <sc-for list="{{ learnings }}" as="l" hint-placeholder-count="5">
+          <li data-cu-reveal style="display: flex; gap: 24px; padding: 24px 0; border-top: 1px solid rgba(25,22,19,0.15); align-items: baseline;">
+            <span style="font-family: 'Caprasimo', serif; font-size: 22px; color: #2683C6; min-width: 40px;">{{ l.n }}</span>
+            <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #454039;">{{ l.text }}</p>
+          </li>
+        </sc-for>
+      </ol>
+    </div>
+  </section>
+
+  <!-- NEXT / BACK -->
+  <section data-cu-pad style="padding: 80px 48px 96px; background: #1B1916; color: #F5F1E8; border-top: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;">
+      <a href="index.html" style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #F5F1E8; text-decoration: none;" style-hover="color: #2683C6">← All projects</a>
+      <a href="Case Invoisure.dc.html" style="display: inline-flex; align-items: baseline; gap: 16px; text-decoration: none; color: #F5F1E8;" style-hover="color: #2683C6">
+        <span style="font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">NEXT PROJECT</span>
+        <span style="font-family: 'Caprasimo', serif; font-size: clamp(28px, 4vw, 48px);">Invoisure →</span>
+      </a>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      progressRef: (n) => { this._progressEl = n; },
+      approach: [
+        { num: "01", phase: "Learning & Discovery", description: "Blockchain and ICOs were brand new to me, so I made learning part of the design: I studied the investor deck, ran working sessions with the CEO, and researched how traditional IPOs are structured.", details: [
+          "Learned how blockchain and Ethereum-based tokens actually work",
+          "Learned how traditional IPOs work, to map them to their blockchain equivalents",
+          "Ran working sessions with the CEO on the legal structure and business model" ] },
+        { num: "02", phase: "Trust & Clarity Strategy", description: "In a high-risk money product, clarity comes before trust. I designed for legitimacy through openness, education, and responsibility, steering clear of crypto hype and leaning on real structure and legal compliance.", details: [
+          "Required identity checks for every company to reinforce legitimacy and compliance",
+          "Explained 'crypto equity' in plain language right inside the product",
+          "Revealed complex information a step at a time, so it never overwhelmed" ] },
+        { num: "03", phase: "Structured Flow Design", description: "I broke setting up an ICO into clear, guided steps with guardrails that stop mistakes, putting clarity ahead of speed and turning each decision into a chance to teach.", details: [
+          "Designed step-by-step ICO setup: how many tokens, how much equity, and how they're priced",
+          "Added in-context tips and checks to explain unfamiliar blockchain terms",
+          "Built legal document upload and review, with clear status at every step" ] },
+        { num: "04", phase: "First launch and what it taught", description: "I delivered a complete first version: the product flows, a design system, and a marketing site. The CEO approved the design as ready to build for early adopters, and the platform launched publicly.", details: [
+          "Built the ICO setup, legal review, and launch-monitoring screens",
+          "Designed the investor flow, showing each transaction's status in real time",
+          "Launched a marketing site that led with credibility and compliance, not hype" ] }
+      ],
+      gallery: [
+        { id: "capchainx-g1", src: "assets/capchainx-hero.png", phase: "Monitoring Dashboard", placeholder: "Drop the dashboard screen", caption: "Token numbers, wallet balances, and fundraising progress, all in one live view." },
+        { id: "capchainx-g2", src: "", phase: "Wallet", placeholder: "Drop the wallet screen", caption: "Clear transaction status and balances that make the blockchain side easy to read for newcomers." },
+        { id: "capchainx-g3", src: "", phase: "ICO Setup", placeholder: "Drop the ICO setup flow", caption: "Step-by-step setup, tokens, equity, and pricing, with guardrails that stop costly mistakes." },
+        { id: "capchainx-g4", src: "", phase: "Send Tokens", placeholder: "Drop the send-tokens screen", caption: "Investors take part with real-time feedback and a clear status on every transaction." }
+      ],
+      evidence: [
+        { signal: "Stakeholder Feedback", description: "The CEO approved the direction because the design made a complex crypto-equity process easier for customers to understand." },
+        { signal: "Research Input", description: "I studied blockchain, IPOs, investor materials, compliance rules, and rival platforms to find where trust broke down and which patterns felt familiar." },
+        { signal: "Launch Signal", description: "The first version launched publicly with full ICO setup, legal review, investor participation, and marketing in place." }
+      ],
+      outcomes: [
+        { metric: "Successfully Launched Publicly", description: "First version delivered, CEO-approved, and launched publicly for early adopters." },
+        { metric: "A complete working platform", description: "ICO creation, legal review, and investor participation all working end to end." },
+        { metric: "Design System Established", description: "A full component library that kept the product and marketing consistent." },
+        { metric: "Market Adoption Remained Low", description: "The product was ready, but the market's trust and understanding of crypto equity weren't there yet." }
+      ],
+      learnings: [
+        { n: "01", text: "If I did this again, I'd line up one or two flagship companies to go first, before public launch, to show real proof and build credibility." },
+        { n: "02", text: "I'd add short lessons inside the product, like 'What is an ICO?' and 'Is this right for your business?', instead of assuming people already know." },
+        { n: "03", text: "I'd build interactive demos that show how a token sale might play out before a company commits to launching." },
+        { n: "04", text: "Financial products need more than good design: a ready market, confident regulators, and a few success stories matter as much as usability." },
+        { n: "05", text: "It taught me the difference between solving practical problems (launching an ICO) and human ones (getting people to trust crypto equity), and it changed how I think about whether a product truly fits its market." }
+      ]
+    };
+  }
+
+  componentDidMount() {
+    this._onScroll = () => {
+      if (this._progressEl) {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        this._progressEl.style.transform = `scaleX(${Math.min(1, window.scrollY / max).toFixed(4)})`;
+      }
+    };
+    window.addEventListener("scroll", this._onScroll, { passive: true });
+    this._onScroll();
+
+    setTimeout(() => {
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const els = document.querySelectorAll("[data-cu-reveal]");
+      if (reduce) return;
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.style.animation = "cuRise 0.7s cubic-bezier(0.22,1,0.36,1) both";
+          io.unobserve(e.target);
+        }
+      }, { threshold: 0.12 });
+      els.forEach((el) => { el.style.opacity = "0"; io.observe(el); });
+    }, 60);
+  }
+
+  componentWillUnmount() {
+    if (this._onScroll) window.removeEventListener("scroll", this._onScroll);
+  }
+}
+</script>
+</body>
+</html>

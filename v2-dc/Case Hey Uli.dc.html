@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Roboto+Slab:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="./image-slot.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #1B1916; }
+    body { -webkit-font-smoothing: antialiased; }
+    ::selection { background: #2683C6; color: #F5F1E8; }
+    a { color: #2683C6; }
+    a:hover { color: #4d9bd4; }
+    @keyframes cuRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 860px) {
+      [data-cu-pad] { padding-left: 24px !important; padding-right: 24px !important; }
+      [data-cu-hero] { grid-template-columns: 1fr !important; gap: 40px !important; }
+      [data-cu-meta] { grid-template-columns: 1fr 1fr !important; }
+      [data-cu-two] { grid-template-columns: 1fr !important; gap: 40px !important; }
+      [data-cu-gallery] { grid-template-columns: 1fr !important; }
+      [data-cu-approach] { grid-template-columns: 1fr !important; }
+      [data-cu-outcomes] { grid-template-columns: 1fr 1fr !important; }
+    }
+    @media (max-width: 520px) {
+      [data-cu-meta] { grid-template-columns: 1fr !important; }
+      [data-cu-outcomes] { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</helmet>
+
+<div style="background: #1B1916; color: #F5F1E8; font-family: 'Roboto Slab', serif; overflow-x: clip;">
+
+  <div aria-hidden="true" style="position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; pointer-events: none;"><div ref="{{ progressRef }}" style="height: 100%; width: 100%; background: #2683C6; transform: scaleX(0); transform-origin: 0 50%;"></div></div>
+
+  <header data-cu-pad style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: rgba(27,25,22,0.82); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(245,241,232,0.12);">
+    <a href="index.html" style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; color: #F5F1E8; text-decoration: none; text-transform: uppercase;" style-hover="color: #2683C6">← Curated Work</a>
+    <span style="font-family: 'Caprasimo', serif; font-size: 18px; letter-spacing: -0.01em;">DJ Delos Santos</span>
+  </header>
+
+  <!-- HERO -->
+  <section data-cu-pad style="padding: 88px 48px 72px; border-bottom: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-hero style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 72px; align-items: end;">
+        <div>
+          <p style="margin: 0 0 22px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: #2683C6; font-weight: 600;">№ 01, AI-NATIVE SUPPORT</p>
+          <h1 style="margin: 0 0 24px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(52px, 8vw, 116px); line-height: 0.92; letter-spacing: -0.02em;">Hey Uli</h1>
+          <p style="margin: 0; max-width: 540px; font-size: 20px; line-height: 1.5; color: rgba(245,241,232,0.82);">Turning Music Tribe's support from static forms into a chat-first assistant, designed directly with founder Uli Behringer and launched to the public.</p>
+        </div>
+        <div style="position: relative;">
+          <div style="border: 2px solid #F5F1E8; border-radius: 16px; overflow: hidden; box-shadow: 14px 14px 0 rgba(38,131,198,0.9);">
+            <div style="position: relative; width: 100%; aspect-ratio: 16/11;">
+              <image-slot id="heyuli-hero" shape="rect" fit="cover" src="assets/hey-uli-landing.png" placeholder="Drop the Hey Uli hero screen"></image-slot>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-cu-meta style="margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(245,241,232,0.14); border: 1px solid rgba(245,241,232,0.14);">
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">COMPANY</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">Music Tribe</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">DURATION</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">4 months (concept to dev handoff)</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">TEAM</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">Sole designer, working directly with founder Uli Behringer and engineering</p></div>
+        <div style="background: #1B1916; padding: 24px 26px;"><p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">MY ROLE</p><p style="margin: 0; font-size: 15px; color: #F5F1E8;">AI Product Designer (AI-assisted workflows)</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM + CHALLENGE -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-two style="display: grid; grid-template-columns: 1fr 1fr; gap: 72px;">
+        <div data-cu-reveal>
+          <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE PROBLEM</p>
+          <h2 style="margin: 0 0 20px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -0.01em;">Support started with the customer guessing</h2>
+          <p style="margin: 0 0 16px; font-size: 18px; line-height: 1.5; color: #192A51; font-weight: 600;">Customers had to understand Music Tribe's internal support structure before they could get help, and every wrong turn cost the business time.</p>
+          <p style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #454039;">Music Tribe customers had to work through static forms and figure out how the company's support was organized before they could get help. A customer might need product registration, troubleshooting, a service center, billing help, or a real person, but it was on <strong>them</strong> to pick the right path and give enough detail. When information was missing or unclear, <strong>agents had to chase it down</strong>, which slowed every case, a cost that grew with the support volume of a global brand.</p>
+        </div>
+        <div data-cu-reveal>
+          <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE CHALLENGE</p>
+          <h2 style="margin: 0 0 20px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -0.01em;">Not a chatbot bolted onto a form</h2>
+          <p style="margin: 0 0 16px; font-size: 18px; line-height: 1.5; color: #192A51; font-weight: 600;">I had to turn a founder's vision into a real product, not just bolt a chat widget onto the old form.</p>
+          <p style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #454039;">The job was to turn Uli's idea of a digital assistant into a product that actually worked. Hey Uli had to feel personal and conversational, understand what people meant from plain language, walk them through support tasks, <strong>know when to stop and hand off to a person</strong>, and give agents cleaner information, all without feeling like a generic bot stuck onto a form.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section data-cu-pad style="padding: 96px 48px; background: #FDFBF7; color: #192A51; border-top: 1px solid rgba(25,22,19,0.14);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 64px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">MY APPROACH &amp; PROCESS</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1.02; letter-spacing: -0.02em;">From a vision to a launch-ready product</h2>
+      </div>
+      <div data-cu-approach style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+        <sc-for list="{{ approach }}" as="step" hint-placeholder-count="4">
+          <div data-cu-reveal style="background: #FFFFFF; border: 1px solid rgba(25,22,19,0.14); border-radius: 18px; padding: 36px 34px;">
+            <div style="display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px;">
+              <span style="font-family: 'Caprasimo', serif; font-size: 22px; color: #2683C6;">{{ step.num }}</span>
+              <h3 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: 25px; line-height: 1.1; letter-spacing: -0.01em;">{{ step.phase }}</h3>
+            </div>
+            <p style="margin: 0 0 22px; font-size: 15.5px; line-height: 1.6; color: #454039;">{{ step.description }}</p>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px;">
+              <sc-for list="{{ step.details }}" as="d" hint-placeholder-count="4">
+                <li style="position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.5; color: #5C564B;"><span style="position: absolute; left: 0; top: 1px; color: #2683C6;">→</span>{{ d }}</li>
+              </sc-for>
+            </ul>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY SCREENS GALLERY -->
+  <section data-cu-pad style="padding: 96px 48px; background: #1B1916; color: #F5F1E8;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="max-width: 640px; margin: 0 0 56px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #2683C6; font-weight: 600;">KEY SCREENS</p>
+        <h2 style="margin: 0 0 14px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">Intent-first flows, end to end</h2>
+        <p style="margin: 0; font-size: 15px; color: rgba(245,241,232,0.6); line-height: 1.55;">Drop your screens into any frame below, each one saves in place.</p>
+      </div>
+      <div data-cu-gallery style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+        <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="4">
+          <figure data-cu-reveal style="margin: 0;">
+            <div style="border: 2px solid rgba(245,241,232,0.85); border-radius: 14px; overflow: hidden; background: #12110F;">
+              <div style="position: relative; width: 100%; aspect-ratio: 16/10;">
+                <image-slot id="{{ g.id }}" shape="rect" fit="cover" src="{{ g.src }}" placeholder="{{ g.placeholder }}"></image-slot>
+              </div>
+            </div>
+            <figcaption style="margin-top: 14px; font-size: 14px; line-height: 1.5; color: rgba(245,241,232,0.65);"><span style="color: #2683C6; font-weight: 600;">{{ g.phase }}, </span>{{ g.caption }}</figcaption>
+          </figure>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNALS + AI DECISIONS -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-two style="display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 72px;">
+        <div data-cu-reveal>
+          <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">SIGNALS &amp; FEEDBACK</p>
+          <div style="display: flex; flex-direction: column; gap: 22px;">
+            <sc-for list="{{ evidence }}" as="e" hint-placeholder-count="3">
+              <div style="border-left: 3px solid #2683C6; padding: 4px 0 4px 20px;">
+                <p style="margin: 0 0 6px; font-family: 'Caprasimo', serif; font-size: 18px;">{{ e.signal }}</p>
+                <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5C564B;">{{ e.description }}</p>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div data-cu-reveal>
+          <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">DESIGNING THE AI'S BEHAVIOR</p>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px;">
+            <sc-for list="{{ aiDecisions }}" as="d" hint-placeholder-count="5">
+              <li style="position: relative; padding-left: 28px; font-size: 16px; line-height: 1.55; color: #454039;"><span style="position: absolute; left: 0; top: 0; font-family: 'Caprasimo', serif; color: #2683C6;">◆</span>{{ d }}</li>
+            </sc-for>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY INSIGHT -->
+  <section data-cu-pad style="padding: 120px 48px; background: #192A51; color: #F5F1E8;">
+    <div data-cu-reveal style="max-width: 1220px; margin: 0 auto; text-align: center;">
+      <p style="margin: 0 0 32px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: #7FB4DE; font-weight: 600;">KEY INSIGHT</p>
+      <p style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.2; letter-spacing: -0.01em;">Designing an AI product isn't about adding a chatbot to a screen. The real work is deciding how the AI <em style="font-style: normal; color: inherit;">behaves</em>, when it solves the problem itself, when it stops, and when it hands off to a person, because that behavior is what cuts support tickets and makes agents faster.</p>
+    </div>
+  </section>
+
+  <!-- SOLUTION -->
+  <section data-cu-pad style="padding: 96px 48px; background: #FDFBF7; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 56px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">THE SOLUTION</p>
+        <h2 style="margin: 0 0 24px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">A conversational support portal</h2>
+        <p style="margin: 0 0 26px; font-size: 17px; line-height: 1.65; color: #454039;">I designed Hey Uli as a chat-based support assistant that replaced manual forms with guided help. Customers start naturally through chat, voice, or a photo. Hey Uli works out whether they need product registration, troubleshooting, a service center, or a person, then asks only for what that case needs. For common issues it walks through troubleshooting before creating a ticket; for anything complex or about billing or partners, it hands off to a person, giving the agent a fully packaged case.</p>
+        <p style="margin: 0 0 12px; font-size: 13px; letter-spacing: 0.14em; color: #9A3B22; font-weight: 600;">WHAT THE AGENT RECEIVES ON ESCALATION</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px;">
+          <sc-for list="{{ handoff }}" as="h" hint-placeholder-count="6">
+            <li style="position: relative; padding-left: 22px; font-size: 15.5px; line-height: 1.5; color: #454039;"><span style="position: absolute; left: 0; top: 0; color: #2683C6;">→</span>{{ h }}</li>
+          </sc-for>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTCOMES -->
+  <section data-cu-pad style="padding: 96px 48px; background: #1B1916; color: #F5F1E8; border-top: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 56px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #2683C6; font-weight: 600;">IMPACT &amp; OUTCOMES</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">What shipped</h2>
+      </div>
+      <div data-cu-outcomes style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;">
+        <sc-for list="{{ outcomes }}" as="o" hint-placeholder-count="4">
+          <div data-cu-reveal style="background: rgba(245,241,232,0.04); border: 1px solid rgba(245,241,232,0.14); border-radius: 16px; padding: 32px 26px;">
+            <p style="margin: 0 0 14px; font-family: 'Caprasimo', serif; font-size: 21px; line-height: 1.1; color: #F5F1E8;">{{ o.metric }}</p>
+            <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(245,241,232,0.6);">{{ o.description }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNINGS -->
+  <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <div style="max-width: 1220px; margin: 0 auto;">
+      <div data-cu-reveal style="margin: 0 0 48px;">
+        <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">WHAT I LEARNED</p>
+        <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;">Reflections</h2>
+      </div>
+      <ol style="margin: 0; padding: 0; list-style: none; counter-reset: cu; display: flex; flex-direction: column; gap: 4px;">
+        <sc-for list="{{ learnings }}" as="l" hint-placeholder-count="5">
+          <li data-cu-reveal style="counter-increment: cu; display: flex; gap: 24px; padding: 24px 0; border-top: 1px solid rgba(25,22,19,0.15); align-items: baseline;">
+            <span style="font-family: 'Caprasimo', serif; font-size: 22px; color: #2683C6; min-width: 40px;">{{ l.n }}</span>
+            <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #454039;">{{ l.text }}</p>
+          </li>
+        </sc-for>
+      </ol>
+    </div>
+  </section>
+
+  <!-- NEXT / BACK -->
+  <section data-cu-pad style="padding: 80px 48px 96px; background: #1B1916; color: #F5F1E8; border-top: 1px solid rgba(245,241,232,0.12);">
+    <div style="max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;">
+      <a href="index.html" style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #F5F1E8; text-decoration: none;" style-hover="color: #2683C6">← All projects</a>
+      <a href="Case Free MusicTribe.dc.html" style="display: inline-flex; align-items: baseline; gap: 16px; text-decoration: none; color: #F5F1E8;" style-hover="color: #2683C6">
+        <span style="font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">NEXT PROJECT</span>
+        <span style="font-family: 'Caprasimo', serif; font-size: clamp(28px, 4vw, 48px);">Free MusicTribe →</span>
+      </a>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      progressRef: (n) => { this._progressEl = n; },
+      approach: [
+        { num: "01", phase: "Framing it as a real product, not a bolt-on", description: "I turned the founder's vision of a digital Uli into a real product plan: the main way customers get support, not a chatbot floating on top of the old forms.", details: [
+          "Set up Hey Uli as Music Tribe's main support experience, not an add-on",
+          "Mapped the support requests that cost the most: registration, troubleshooting, service center, billing, and handoffs to a person",
+          "Changed the starting point so customers just describe the problem instead of picking the right form" ] },
+        { num: "02", phase: "Designing it to read what customers mean", description: "I built the assistant to figure out what the customer needs and gather details a little at a time, so people describe the problem in their own words while the system quietly collects what agents need.", details: [
+          "Designed flows for registration, step-by-step troubleshooting, and service center help",
+          "Added quick replies, voice, and photo input to make asking easier",
+          "Decided exactly when the assistant handles it and when it hands off to a person" ] },
+        { num: "03", phase: "Prototyping fast with AI tools", description: "I used AI tools to get from idea to a working, testable prototype quickly, and gave the assistant a real personality instead of a generic bot voice.", details: [
+          "Built the working prototype in Figma Make to test the full support journey",
+          "Used ChatGPT, Gemini, and Nano Banana for scenarios, content, and visual direction",
+          "Shaped a practical, direct, sincere personality modeled on Uli" ] },
+        { num: "04", phase: "Handoff and public launch", description: "After direct reviews with the founder, I refined the product and handed the final design to engineering in mid-March 2026. It launched publicly on the Music Tribe website the following month.", details: [
+          "Defined when to hand off to a person and exactly what information agents get",
+          "Documented the customer flows and support rules for engineering",
+          "Delivered a launch-ready design that shipped to real customers after handoff" ] }
+      ],
+      handoff: [
+        "Full conversation history",
+        "Issue classification",
+        "Attempted troubleshooting",
+        "Priority context",
+        "AI analysis",
+        "Suggested responses"
+      ],
+      gallery: [
+        { id: "heyuli-g1", src: "assets/hey-uli-landing.png", phase: "Landing", placeholder: "Drop the Hey Uli landing screen", caption: "An open, chat-first start, so customers describe their problem in plain words instead of picking a support category." },
+        { id: "heyuli-g2", src: "", phase: "Guided Troubleshooting", placeholder: "Drop the service request chat", caption: "The assistant asks the right questions, tells smart products from basic ones, and tries to fix the issue before creating a ticket." },
+        { id: "heyuli-g3", src: "", phase: "Product Registration", placeholder: "Drop the product registration chat", caption: "A plain request becomes a guided registration, with details filled in automatically and confirmed step by step." },
+        { id: "heyuli-g4", src: "", phase: "Resolution", placeholder: "Drop a success / confirmation screen", caption: "Confirmation pages wrap things up with reference numbers, warranty details, appointment info, next steps, and a way to give feedback." }
+      ],
+      evidence: [
+        { signal: "Backed by the founder", description: "Uli approved the direction and pushed to get it live quickly, a clear sign from the top that both the idea and the design were ready." },
+        { signal: "Built for agent efficiency", description: "The assistant handles common issues itself and gives agents cleaner information, so the cases that reach a person arrive ready to work, not cold." },
+        { signal: "Grounded in real patterns", description: "Research into other products and AI-built scenarios shaped the support categories, handoff points, and limits, instead of guessing at them." }
+      ],
+      aiDecisions: [
+        "Let customers start in their own words instead of picking from internal support categories.",
+        "Work out what the customer needs first, then ask only for the details that case requires.",
+        "Try step-by-step troubleshooting before creating a ticket when the issue can likely be solved.",
+        "Hand off to a person when the issue is complex, unresolved, about billing or partners, or beyond what the assistant is sure about.",
+        "Pass the person the full history, what the issue is, what was already tried, the AI's read on it, and suggested next steps."
+      ],
+      outcomes: [
+        { metric: "Shipped to public production", description: "Went from a founder's idea to a designed, prototyped, approved, and publicly launched support product on Music Tribe's site." },
+        { metric: "Forms became a conversation", description: "Turned static support forms into a guided conversation, in step with Music Tribe's Industry 4.5/5.0 direction." },
+        { metric: "Agents get cleaner handoffs", description: "Handoffs carry the full history, what was already tried, the AI's read, and suggested replies, cutting the back-and-forth that slows things down." },
+        { metric: "Effort shifted off the customer", description: "Guided support means customers no longer have to figure out how the company is organized before they can get help." }
+      ],
+      learnings: [
+        { n: "01", text: "The real design work in an AI product is its behavior: the assistant has to know when to guide, when to solve, and when to hand off, and those lines are what keep trust and cut cost." },
+        { n: "02", text: "Personality is a product decision. Hey Uli had to feel practical, sincere, and direct, not like a generic bot, for customers to trust it." },
+        { n: "03", text: "AI can improve both sides of support at once: a lighter customer experience and a faster agent workflow behind it." },
+        { n: "04", text: "AI tools speed up exploring ideas, but the designer still owns the judgment, trust, tone, and behavior that make it actually usable." }
+      ]
+    };
+  }
+
+  componentDidMount() {
+    this._onScroll = () => {
+      if (this._progressEl) {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        this._progressEl.style.transform = `scaleX(${Math.min(1, window.scrollY / max).toFixed(4)})`;
+      }
+    };
+    window.addEventListener("scroll", this._onScroll, { passive: true });
+    this._onScroll();
+
+    setTimeout(() => {
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const els = document.querySelectorAll("[data-cu-reveal]");
+      if (reduce) return;
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.style.animation = "cuRise 0.7s cubic-bezier(0.22,1,0.36,1) both";
+          io.unobserve(e.target);
+        }
+      }, { threshold: 0.12 });
+      els.forEach((el) => { el.style.opacity = "0"; io.observe(el); });
+    }, 60);
+  }
+
+  componentWillUnmount() {
+    if (this._onScroll) window.removeEventListener("scroll", this._onScroll);
+  }
+}
+</script>
+</body>
+</html>

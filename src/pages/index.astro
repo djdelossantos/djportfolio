@@ -1,0 +1,835 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { workCards } from "../data/workCards";
+import { STATEMENT_WORDS, isAccentWord } from "../data/statement";
+
+const HERO_LINE_1 = "DJ Delos";
+const HERO_LINE_2 = "Santos";
+
+const testimonials = [
+  {
+    quote:
+      "“A truly creative and out-of-the-box thinker, the go-to person whenever you want something fresh. He translates ideas into innovative, impactful solutions that often exceed expectations.”",
+    name: "Jen Tan",
+    role: "SENIOR CREATIVE DIRECTOR, MUSIC TRIBE",
+    rotate: "-1.5deg",
+    margin: "0",
+    delay: null,
+  },
+  {
+    quote:
+      "“He consistently brings a collaborative spirit and represented our team in global meetings. His ability to communicate across regions has been a real asset.”",
+    name: "Dawn de Guzman",
+    role: "CREATIVE OPERATIONS LEAD, MUSIC TRIBE",
+    rotate: "1.2deg",
+    margin: "48px 0 0",
+    delay: "150",
+  },
+  {
+    quote:
+      "“An exceptional designer, mentor, and colleague. He has an incredible sense of design and can transform a simple idea into a fully functional prototype.”",
+    name: "Jane Acosta",
+    role: "SENIOR UI/UX DESIGNER, CASHJAR",
+    rotate: "-0.8deg",
+    margin: "0",
+    delay: "300",
+  },
+];
+
+const marqueeItems = ["AI Experiences", "SaaS Workflows", "Fintech Platforms", "Marketplaces"];
+const navLinks = [
+  { href: "#top", label: "Home" },
+  { href: "#work", label: "Work" },
+  { href: "#voices", label: "Voices" },
+  { href: "#contact", label: "Contact" },
+];
+---
+
+<BaseLayout
+  title="DJ Delos Santos — Senior Product Designer"
+  background="#F5F1E8"
+  selectionBg="#1B1916"
+  selectionColor="#F5F1E8"
+>
+  <div style="background: #F5F1E8; color: #192A51; font-family: 'Roboto Slab', serif; min-height: 100vh;">
+    <div
+      aria-hidden="true"
+      style="position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; pointer-events: none;"
+    >
+      <div
+        data-progress
+        style="height: 100%; width: 100%; background: var(--accent, #2683C6); transform: scaleX(0); transform-origin: 0 50%;"
+      >
+      </div>
+    </div>
+
+    {/* Curtain: the hero sticks to the top and is lifted away on scroll,
+        uncovering the Introduction held behind it (see scripts/home.ts).
+        Sticky is only applied once the script has initialised, so without JS
+        the two sections just scroll normally. */}
+    <div data-curtain style="position: relative;">
+      <!-- HERO -->
+      <section
+        id="top"
+        data-hero
+        data-nav-theme="light"
+      style="position: relative; z-index: 2; box-sizing: border-box; min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #FEFEF6; background-image: repeating-linear-gradient(180deg, rgba(27,25,22,0.03) 0, rgba(27,25,22,0.03) 4px, transparent 4px, transparent 40px), repeating-linear-gradient(90deg, rgba(27,25,22,0.03) 0, rgba(27,25,22,0.03) 4px, transparent 4px, transparent 40px);"
+    >
+      {/* Grid highlight. Painted between the paper background and the hero
+          content: cells light up under the cursor and fade out behind it.
+          Purely decorative and inert without a pointer. */}
+      <canvas
+        data-hero-grid
+        aria-hidden="true"
+        style="position: absolute; inset: 0; z-index: 0; pointer-events: none;"></canvas>
+      <img
+        src="/assets/star-sm.svg"
+        alt=""
+        aria-hidden="true"
+        style="position: absolute; z-index: 2; top: 15%; left: 50%; transform: translateX(-50%); width: 26px; height: auto; animation: bobble 2.6s 0.2s ease-in-out infinite;"
+      />
+      <img
+        src="/assets/star-md.svg"
+        alt=""
+        aria-hidden="true"
+        style="position: absolute; z-index: 2; top: 26%; right: 9%; width: 46px; height: auto; animation: bobble 3.4s ease-in-out infinite;"
+      />
+      <img
+        src="/assets/star-lg.svg"
+        alt=""
+        aria-hidden="true"
+        style="position: absolute; z-index: 2; bottom: 12%; left: 8%; width: 64px; height: auto; animation: bobble 4.1s 0.4s ease-in-out infinite;"
+      />
+      <div style="position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 32px;">
+        <div
+          data-hero-grid
+          style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; padding: 0 48px; width: 100%; max-width: 1500px;"
+        >
+          <p
+            style="justify-self: end; font-size: 15px; font-weight: 500; margin: 0; text-align: right; animation: riseIn 0.9s 0.5s ease both;"
+          >
+            Senior Product Designer<br /><span style="color: #8A8274;">17+ years in practice</span>
+          </p>
+          <div style="animation: riseIn 0.9s 0.15s ease both;">
+            <h1
+              style="margin: 0; text-align: center; font-family: 'Caprasimo', serif; font-weight: 400; text-transform: uppercase; font-size: clamp(64px, 9.5vw, 150px); line-height: 0.92; letter-spacing: -0.02em; color: var(--accent, #2683C6);"
+            >
+              {
+                [...HERO_LINE_1].map((ch) => (
+                  <span
+                    data-hero-letter
+                    style="display: inline-block; will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);"
+                    set:html={ch === " " ? "&nbsp;" : ch}
+                  />
+                ))
+              }
+              <br />
+              {
+                [...HERO_LINE_2].map((ch) => (
+                  <span
+                    data-hero-letter
+                    style="display: inline-block; will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);"
+                  >
+                    {ch}
+                  </span>
+                ))
+              }
+            </h1>
+          </div>
+          <p style="justify-self: start; font-size: 15px; font-weight: 500; margin: 0; animation: riseIn 0.9s 0.65s ease both;">
+            Based in<br />the Philippines <span style="color: #8A8274;">&#127477;&#127469;</span>
+          </p>
+        </div>
+        <div style="width: 150px; height: 150px; animation: riseIn 0.9s 0.75s ease both;">
+          <img
+            src="/assets/open-badge-ring.svg"
+            alt="Open to opportunities"
+            style="width: 100%; height: 100%; animation: spin 14s linear infinite;"
+          />
+        </div>
+      </div>
+      </section>
+
+    <!-- INTRODUCTION -->
+    <section
+      data-intro
+      data-nav-theme="dark"
+      style="position: relative; z-index: 1; box-sizing: border-box; min-height: 100vh; display: flex; align-items: center; background: #1B1916; color: #F5F1E8; padding: 96px 48px; overflow: hidden; border-top: 4px solid var(--accent, #2683C6);"
+    >
+      <div
+        data-dots
+        aria-hidden="true"
+        style="position: absolute; inset: 0; background-image: radial-gradient(rgba(245,241,232,0.09) 1.2px, transparent 1.2px); background-size: 16px 16px; pointer-events: none; -webkit-mask-image: radial-gradient(circle 260px at var(--mx, -500px) var(--my, -500px), #000 0%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0.35) 100%); mask-image: radial-gradient(circle 260px at var(--mx, -500px) var(--my, -500px), #000 0%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0.35) 100%);"
+      >
+      </div>
+      <div
+        data-intro-grid
+        style="max-width: 1320px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 88px; align-items: center;"
+      >
+        <div>
+          <p
+            data-reveal="left"
+            style="margin: 0 0 32px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: var(--accent, #2683C6); font-weight: 600;"
+          >
+            HELLO, I'M DJ
+          </p>
+          <h2
+            data-statement
+            style="position: relative; margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 56px); line-height: 1.2; letter-spacing: -0.01em;"
+          >
+            {
+              /* Rendered fully lit. The scroll script dims the words on setup
+                 and lights them back as you scroll, so without JS (or with
+                 reduced motion) the statement is simply readable. */
+              STATEMENT_WORDS.map((word) => (
+                <span
+                  data-word
+                  data-accent={isAccentWord(word) ? "" : undefined}
+                  style={`color: ${isAccentWord(word) ? "var(--accent, #2683C6)" : "#F5F1E8"}; font-weight: 400; transition: color 0.35s ease;`}
+                >
+                  {word + " "}
+                </span>
+              ))
+            }
+          </h2>
+          <p
+            data-reveal="up"
+            style="margin: 40px 0 0; max-width: 560px; font-size: 21px; line-height: 1.6; color: rgba(245,241,232,0.8);"
+          >
+            I started designing my first pixel back in 2009, and these days I lead AI-native product design. Along the
+            way, I've made it my job to take complicated things and make them feel simple.
+          </p>
+        </div>
+        <div
+          data-reveal="right"
+          style="position: relative; justify-self: center; min-width: 0; width: min(100%, 320px);"
+        >
+          <div data-parallax="70" style="position: absolute; left: -30px; top: -20px; z-index: 2; will-change: transform;">
+            <img
+              src="/assets/tool-figma.png"
+              alt=""
+              aria-hidden="true"
+              style="width: 72px; --rot: -12deg; animation: floatTool 6s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"
+            />
+          </div>
+          <div data-parallax="-90" style="position: absolute; right: -30px; bottom: 44px; z-index: 2; will-change: transform;">
+            <img
+              src="/assets/tool-claude.png"
+              alt=""
+              aria-hidden="true"
+              style="width: 74px; --rot: 9deg; animation: floatTool 7.2s 0.5s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"
+            />
+          </div>
+          <div data-parallax="50" style="position: absolute; left: -24px; bottom: -6px; z-index: 2; will-change: transform;">
+            <img
+              src="/assets/tool-illustrator.png"
+              alt=""
+              aria-hidden="true"
+              style="width: 68px; --rot: 8deg; animation: floatTool 6.6s 0.9s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"
+            />
+          </div>
+          <div data-parallax="-60" style="position: absolute; right: -24px; top: -24px; z-index: 2; will-change: transform;">
+            <img
+              src="/assets/tool-chatgpt.png"
+              alt=""
+              aria-hidden="true"
+              style="width: 70px; --rot: -8deg; animation: floatTool 7.8s 1.3s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"
+            />
+          </div>
+          <div
+            data-polaroid
+            style="position: relative; width: 74%; margin: 0 auto; box-sizing: border-box; background: #F5F1E8; padding: 12px 12px 74px; transform: rotate(3deg); box-shadow: 0 30px 60px rgba(0,0,0,0.5); transition: transform 0.4s ease, box-shadow 0.4s ease;"
+          >
+            <div
+              aria-hidden="true"
+              style="position: absolute; top: -16px; left: 50%; margin-left: -52px; width: 104px; height: 30px; background: rgba(38,131,198,0.55); transform: rotate(-3deg); backdrop-filter: blur(1px);"
+            >
+            </div>
+            <img
+              src="/assets/hero-portrait.png"
+              alt="Dan Joseph Delos Santos"
+              style="display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: top;"
+            />
+            <p
+              style="position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; text-align: center; font-family: 'Caprasimo', serif; font-size: 17px; color: #192A51;"
+            >
+              Dan Joseph Delos Santos
+            </p>
+          </div>
+          <span
+            data-reveal="pop"
+            data-reveal-delay="250"
+            data-pill
+            style="position: absolute; left: -54px; top: 22%; background: var(--accent, #2683C6); color: #F5F1E8; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; transform: rotate(-8deg); box-shadow: 0 10px 24px rgba(0,0,0,0.4); transition: transform 0.3s ease;"
+            >Fintech</span
+          >
+          <span
+            data-reveal="pop"
+            data-reveal-delay="400"
+            data-pill
+            style="position: absolute; right: -44px; top: 8%; background: var(--accent, #2683C6); color: #F5F1E8; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; transform: rotate(6deg); box-shadow: 0 10px 24px rgba(0,0,0,0.4); transition: transform 0.3s ease;"
+            >SaaS</span
+          >
+          <span
+            data-reveal="pop"
+            data-reveal-delay="550"
+            data-pill
+            style="position: absolute; left: 50%; bottom: -26px; margin-left: -92px; background: var(--accent, #2683C6); color: #F5F1E8; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; transform: rotate(-3deg); box-shadow: 0 10px 24px rgba(0,0,0,0.4); transition: transform 0.3s ease;"
+            >AI-Powered Products</span
+          >
+        </div>
+      </div>
+      </section>
+    </div>
+
+    {/* CURATED WORK — each row is an aperture that opens as it rises through
+        the viewport, swelling wider as it passes the focus line, with the
+        project mockup held at a fixed size on a backdrop behind it. Driven
+        from scripts/home.ts; the resting list is the no-JS state. */}
+    <section
+      id="work"
+      data-nav-theme="dark"
+      style="position: relative; z-index: 2; box-sizing: border-box; background: #1B1916; color: #F5F1E8; padding: 120px 0 140px; border-top: 1px solid rgba(245,241,232,0.14);"
+    >
+      <div style="max-width: 1320px; margin: 0 auto 72px; padding: 0 48px; box-sizing: border-box;">
+        <span style="font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.2em; color: var(--accent, #2683C6);"
+          >SELECTED WORK</span
+        >
+        <h2
+          style="margin: 16px 0 20px; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(40px, 5vw, 80px); letter-spacing: -0.02em; line-height: 0.95;"
+        >
+          Curated Projects
+        </h2>
+        <p style="margin: 0; max-width: 460px; font-size: 16px; color: rgba(245,241,232,0.6); line-height: 1.55;">
+          Four case studies across AI support, SaaS operations, fintech, and community marketplaces, each one shipped.
+        </p>
+      </div>
+
+      <div data-work-list>
+        {
+          workCards.map((c) => (
+            <article data-work-row>
+              <a href={`/work/${c.slug}/`} data-work-link>
+                <div data-work-panel>
+                  <div data-work-backdrop style={`background: ${c.backdrop};`} />
+                  <img data-work-shot src={c.image} alt={c.title} loading="lazy" />
+                </div>
+                <div data-work-info>
+                  <span
+                    data-work-number
+                    style={`font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.2em; color: ${c.numberColor};`}
+                  >
+                    {c.number}
+                  </span>
+                  <h3 data-work-heading>{c.title}</h3>
+                  <div data-work-tags>
+                    {c.tags.map((tag) => (
+                      <span>{tag}</span>
+                    ))}
+                  </div>
+                  <p data-work-role>{c.role}</p>
+                  <span data-work-cta>
+                    Open Case <span style="font-size: 15px;">&rarr;</span>
+                  </span>
+                </div>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div
+      aria-hidden="true"
+      style="position: relative; overflow: hidden; background: #192A51; color: #F5F1E8; border-top: 2px solid #1B1916; border-bottom: 2px solid #1B1916; padding: 22px 0;"
+    >
+      <div data-marquee style="display: flex; width: max-content; gap: 48px; will-change: transform;">
+        {
+          [0, 1].map(() => (
+            <span style="display: flex; gap: 48px; align-items: center; font-family: 'Caprasimo', serif; text-transform: uppercase; font-size: clamp(24px, 3vw, 44px); letter-spacing: -0.01em; white-space: nowrap;">
+              {marqueeItems.map((m) => (
+                <>
+                  {m}
+                  <span style="color: var(--accent, #2683C6);">&#10022;</span>
+                </>
+              ))}
+            </span>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- VOICES -->
+    <section
+      id="voices"
+      data-nav-theme="light"
+      style="box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; background: #F5F1E8; color: #192A51; padding: 96px 48px;"
+    >
+      <div style="max-width: 1280px; margin: 0 auto; width: 100%;">
+        <h2
+          data-reveal="up"
+          style="margin: 0 0 72px; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(44px, 5.5vw, 84px); letter-spacing: -0.02em; line-height: 1; text-align: center;"
+        >
+          In their <span style="color: var(--accent, #2683C6);">words</span>
+        </h2>
+        <div data-voices-grid style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; align-items: start;">
+          {
+            testimonials.map((t) => (
+              <blockquote
+                data-reveal="up"
+                data-reveal-delay={t.delay}
+                data-quote
+                style={`margin: ${t.margin}; background: #FFFFFF; color: #192A51; border: 1px solid rgba(25,22,19,0.12); border-radius: 20px; padding: 36px 32px; transform: rotate(${t.rotate}); display: flex; flex-direction: column; gap: 24px; transition: transform 0.35s ease, box-shadow 0.35s ease;`}
+              >
+                <p style="margin: 0; font-size: 17px; line-height: 1.55; font-weight: 500;">{t.quote}</p>
+                <footer>
+                  <p style="margin: 0; font-weight: 700; font-size: 15px;">{t.name}</p>
+                  <p style="margin: 4px 0 0; font-family: 'Roboto Slab', serif; font-size: 10px; letter-spacing: 0.08em; color: #8A8274;">
+                    {t.role}
+                  </p>
+                </footer>
+              </blockquote>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {/* FOOTER / CONTACT — contact details as plain text links up top, the
+        call to action set large across the foot of the page, and a thin meta
+        rule at the very bottom. No nav mirror here: the menu overlay already
+        covers that. */}
+    <section
+      id="contact"
+      data-nav-theme="dark"
+      style="position: relative; box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; gap: 64px; background-color: #1B1916; background-image: radial-gradient(rgba(245,241,232,0.055) 1.2px, transparent 1.2px); background-size: 22px 22px; overflow: hidden; padding: 120px 48px 32px;"
+    >
+      <div data-reveal="up" data-contact-top style="position: relative; max-width: 1280px; margin: 0 auto; width: 100%;">
+        <p
+          style="margin: 0 0 40px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: var(--accent, #2683C6); font-weight: 600;"
+        >
+          [CONTACT]
+        </p>
+        <a data-contact-email href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
+        <div data-contact-links>
+          <a
+            data-contact-link
+            href="https://www.linkedin.com/in/djdelossantos"
+            target="_blank"
+            rel="noopener noreferrer">LinkedIn &#8599;</a
+          >
+          <a
+            data-contact-link
+            href="https://calendly.com/djdelossantos"
+            target="_blank"
+            rel="noopener noreferrer">Book a call &#8599;</a
+          >
+        </div>
+      </div>
+
+      <div style="position: relative; max-width: 1280px; margin: 0 auto; width: 100%;">
+        <h2 data-contact-cta>
+          I design what can <span>actually get built.</span>
+        </h2>
+      </div>
+
+      <div
+        style="position: relative; max-width: 1280px; margin: 0 auto; width: 100%; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid rgba(245,241,232,0.16); font-family: 'Roboto Slab', serif; font-size: 10px; letter-spacing: 0.1em; color: rgba(245,241,232,0.5);"
+      >
+        <span>BASED IN THE PHILIPPINES, FULL-TIME, REMOTE, OR RELOCATION</span>
+        <span>&copy; 2026 DJ DELOS SANTOS</span>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <nav data-nav>
+      <div data-menu-overlay style="position: fixed; inset: 0; z-index: 80; pointer-events: none;">
+        <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; display: block;">
+          <path data-menu-path d="M 100 0 Q 100 50 100 100 L 100 100 L 100 0 Z" fill="#171512"></path>
+        </svg>
+        <div
+          data-menu-links
+          style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; opacity: 0; visibility: hidden; transform: translateY(22px); transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);"
+        >
+          {
+            navLinks.map((l) => (
+              <a
+                href={l.href}
+                data-menu-link
+                style="color: #F5F1E8; text-decoration: none; font-family: 'Caprasimo', serif; text-transform: uppercase; letter-spacing: -0.01em; font-size: clamp(40px, 7vw, 92px); line-height: 1.12; transition: color 0.3s ease, transform 0.3s ease;"
+              >
+                {l.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <button
+        data-menu-toggle
+        type="button"
+        aria-label="Menu"
+        style="position: fixed; top: 26px; right: 30px; z-index: 90; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: none; cursor: pointer;"
+      >
+        <span style="position: relative; display: block; width: 32px; height: 14px;">
+          <svg width="32" height="14" viewBox="0 0 32 14" style="display: block; overflow: visible;">
+            <line
+              data-bar-top
+              x1="0"
+              y1="3"
+              x2="32"
+              y2="3"
+              stroke="#192A51"
+              stroke-width="2"
+              stroke-linecap="square"
+              style="transform-origin: 16px 3px; transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1), stroke 0.3s ease;"></line>
+            <line
+              data-bar-bot
+              x1="0"
+              y1="11"
+              x2="32"
+              y2="11"
+              stroke="#192A51"
+              stroke-width="2"
+              stroke-linecap="square"
+              style="transform-origin: 16px 11px; transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1), stroke 0.3s ease;"></line>
+          </svg>
+        </span>
+      </button>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  @keyframes floatTool {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--rot, 0deg));
+    }
+    50% {
+      transform: translateY(-18px) rotate(var(--rot, 0deg));
+    }
+  }
+  @keyframes riseIn {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes bobble {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(9px);
+    }
+  }
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Curtain reveal. Taking the hero out of flow drops it on top of the
+     Introduction so the two share the same viewport from the start — that is
+     what makes the reveal a reveal rather than the next section scrolling in.
+     Gated on `data-curtain-ready` (set by the script) and on the desktop
+     breakpoint, so a hero that nothing can lift never covers the page. */
+  @media (min-width: 861px) {
+    :root[data-curtain-ready] [data-curtain] > [data-hero] {
+      position: absolute !important;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 100vh;
+      min-height: 0 !important;
+    }
+  }
+
+  /* ---- Curated Work list -------------------------------------------------
+     Resting state is a tight list of cropped strips. The script opens each
+     row's aperture as it scrolls; without JS this stays a readable list. */
+  [data-work-row] {
+    position: relative;
+    height: 28vh;
+  }
+  [data-work-link] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    text-decoration: none;
+    color: inherit;
+  }
+  [data-work-panel] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 48vw;
+    height: 100%;
+    overflow: hidden;
+  }
+  [data-work-backdrop] {
+    position: absolute;
+    inset: 0;
+  }
+  /* The mockup is a fixed size — the panel is an aperture that crops it when
+     closed and reveals backdrop around it when open. */
+  [data-work-shot] {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 44vw;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  }
+  [data-work-info] {
+    position: absolute;
+    left: 62vw;
+    right: 48px;
+    top: 0;
+    padding-top: 6vh;
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.5s ease,
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  [data-work-info].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  [data-work-heading] {
+    margin: 14px 0 0;
+    font-family: "Caprasimo", serif;
+    text-transform: uppercase;
+    font-weight: 400;
+    font-size: clamp(32px, 3.6vw, 60px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  [data-work-tags] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  [data-work-tags] span {
+    font-family: "Roboto Slab", serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border: 1px solid rgba(245, 241, 232, 0.32);
+    border-radius: 999px;
+  }
+  [data-work-role] {
+    margin: 22px 0 0;
+    font-family: "Roboto Slab", serif;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: #a79e8e;
+  }
+  [data-work-cta] {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    background: #f5f1e8;
+    color: #1b1916;
+    font-family: "Roboto Slab", serif;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  [data-work-link]:hover [data-work-cta] {
+    transform: translateX(6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  /* style-hover equivalents from the DC build */
+  [data-polaroid]:hover {
+    transform: rotate(0deg) scale(1.02) !important;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6) !important;
+  }
+  [data-pill]:hover {
+    transform: rotate(0deg) scale(1.1) !important;
+  }
+  [data-quote]:hover {
+    transform: rotate(0deg) translateY(-10px) !important;
+    box-shadow: 0 24px 48px rgba(25, 22, 19, 0.16) !important;
+  }
+  /* ---- Footer / contact -------------------------------------------------- */
+  [data-contact-email] {
+    display: inline-block;
+    font-family: "Roboto Slab", serif;
+    font-size: clamp(20px, 2.4vw, 34px);
+    font-weight: 500;
+    color: #f5f1e8;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(245, 241, 232, 0.28);
+    padding-bottom: 6px;
+    transition:
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  [data-contact-email]:hover {
+    color: var(--accent, #2683c6);
+    border-bottom-color: var(--accent, #2683c6);
+  }
+  [data-contact-links] {
+    display: flex;
+    gap: 36px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+  [data-contact-link] {
+    font-family: "Roboto Slab", serif;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(245, 241, 232, 0.62);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  [data-contact-link]:hover {
+    color: var(--accent, #2683c6);
+  }
+  /* The call to action, set large across the foot of the page. */
+  [data-contact-cta] {
+    margin: 0;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(44px, 9.4vw, 168px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: #f5f1e8;
+  }
+  [data-contact-cta] span {
+    color: var(--accent, #2683c6);
+  }
+  [data-menu-link]:hover {
+    transform: translateX(10px);
+  }
+  @media (max-width: 860px) {
+    [data-hero] {
+      padding: 0 16px !important;
+    }
+    [data-hero-grid] {
+      grid-template-columns: 1fr !important;
+      gap: 20px !important;
+      padding: 0 !important;
+      text-align: center;
+    }
+    [data-hero-grid] p {
+      justify-self: center !important;
+      text-align: center !important;
+    }
+    [data-intro] {
+      padding: 72px 24px !important;
+      min-height: 0 !important;
+    }
+    [data-intro-grid] {
+      grid-template-columns: 1fr !important;
+      gap: 56px !important;
+    }
+    /* Work list: no aperture on mobile — a plain stacked card per project. */
+    #work {
+      padding: 72px 0 96px !important;
+    }
+    [data-work-row] {
+      height: auto !important;
+      margin-bottom: 48px;
+    }
+    [data-work-link] {
+      position: relative !important;
+      inset: auto !important;
+    }
+    [data-work-panel] {
+      position: relative !important;
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 3 / 2;
+    }
+    [data-work-shot] {
+      width: 86% !important;
+    }
+    [data-work-info] {
+      position: relative !important;
+      left: auto !important;
+      right: auto !important;
+      top: auto !important;
+      padding: 28px 24px 0 !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    #voices {
+      padding: 72px 24px !important;
+    }
+    [data-voices-grid] {
+      grid-template-columns: 1fr !important;
+      gap: 24px !important;
+    }
+    [data-voices-grid] blockquote {
+      margin: 0 !important;
+      transform: none !important;
+    }
+    #contact {
+      padding: 88px 24px 28px !important;
+      gap: 56px !important;
+      min-height: 0 !important;
+    }
+    [data-contact-links] {
+      gap: 24px !important;
+    }
+    [data-menu-links] a {
+      font-size: clamp(30px, 11vw, 52px) !important;
+    }
+  }
+  @media (max-height: 820px) {
+    [data-intro] {
+      padding: 48px !important;
+    }
+    [data-intro] h2 {
+      font-size: clamp(26px, 3vw, 40px) !important;
+      line-height: 1.15 !important;
+    }
+    [data-intro] p[data-reveal="up"] {
+      font-size: 17px !important;
+      margin-top: 26px !important;
+    }
+    [data-intro-grid] {
+      gap: 48px !important;
+    }
+    [data-intro-grid] [data-reveal="right"] {
+      width: min(100%, 240px) !important;
+    }
+  }
+  @media (max-width: 520px) {
+    [data-hero] h1 {
+      font-size: clamp(40px, 13vw, 64px) !important;
+    }
+  }
+</style>
+
+<script>
+  import { initHome } from "../scripts/home";
+  initHome();
+</script>
