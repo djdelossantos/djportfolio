@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { caseStudies, nextCaseStudy } from "../../data/caseStudies";
 import { slotFrameStyle, HERO_ASPECT, GALLERY_ASPECT } from "../../lib/slotFrame";
+import { withBase } from "../../lib/paths";
 
 export function getStaticPaths() {
   return caseStudies.map((c) => ({ params: { slug: c.slug }, props: { study: c } }));
@@ -35,7 +36,7 @@ const next = nextCaseStudy(study.slug);
       style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: rgba(27,25,22,0.82); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(245,241,232,0.12);"
     >
       <a
-        href="/"
+        href={withBase("/")}
         style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; color: #F5F1E8; text-decoration: none; text-transform: uppercase;"
         >&#8592; Curated Work</a
       >
@@ -69,7 +70,7 @@ const next = nextCaseStudy(study.slug);
             >
               <div style="position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden;">
                 <img
-                  src={study.heroImage.src}
+                  src={withBase(study.heroImage.src)}
                   alt={study.title}
                   style={slotFrameStyle(study.heroImage.frame, HERO_ASPECT)}
                 />
@@ -192,7 +193,7 @@ const next = nextCaseStudy(study.slug);
                 <div style="border: 2px solid rgba(245,241,232,0.85); border-radius: 14px; overflow: hidden; background: #12110F;">
                   <div style="position: relative; width: 100%; aspect-ratio: 16/10; overflow: hidden;">
                     <img
-                      src={g.src}
+                      src={withBase(g.src)}
                       alt={`${study.title} — ${g.phase}`}
                       loading="lazy"
                       style={slotFrameStyle(g.frame, GALLERY_ASPECT)}
@@ -408,12 +409,12 @@ const next = nextCaseStudy(study.slug);
         style="max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;"
       >
         <a
-          href="/"
+          href={withBase("/")}
           style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #F5F1E8; text-decoration: none;"
           >&#8592; All projects</a
         >
         <a
-          href={`/work/${next.slug}/`}
+          href={withBase(`/work/${next.slug}/`)}
           style="display: inline-flex; align-items: baseline; gap: 16px; text-decoration: none; color: #F5F1E8;"
         >
           <span style="font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);"

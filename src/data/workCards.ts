@@ -17,6 +17,11 @@ export interface WorkCard {
   numberColor: string;
   tagBorder: string;
   tags: string[];
+  /**
+   * What actually happened. Condensed from each case study's own outcomes and
+   * signals — no claim here that the case study doesn't already make.
+   */
+  outcome: string;
   role: string;
   roleColor: string;
   ctaBackground: string;
@@ -48,6 +53,7 @@ export const workCards: WorkCard[] = [
     numberColor: "#2683C6",
     tagBorder: "1px solid rgba(245,241,232,0.32)",
     tags: ["AI-Native Support", "Intent Detection", "Conversational UX"],
+    outcome: "Shipped to public production. Static forms became a conversation, and agents get cleaner handoffs.",
     role: "Role: Sole Product Designer",
     roleColor: "#A79E8E",
     ctaBackground: "#F5F1E8",
@@ -71,6 +77,7 @@ export const workCards: WorkCard[] = [
     numberColor: "#2683C6",
     tagBorder: "1px solid rgba(27,25,22,0.28)",
     tags: ["Multi-tenant SaaS", "Design System", "White-label"],
+    outcome: "Fragmented tools unified into one operational view — and merchants get paid faster.",
     role: "Role: End-to-end Product Designer",
     roleColor: "#5C564B",
     ctaBackground: "#1B1916",
@@ -94,6 +101,7 @@ export const workCards: WorkCard[] = [
     numberColor: "#7FB4DE",
     tagBorder: "1px solid rgba(245,241,232,0.32)",
     tags: ["Fintech", "Blockchain / ICO", "Compliance-first"],
+    outcome: "A complete compliance-first platform, launched publicly. Adoption stayed low, and that is in the write-up.",
     role: "Role: End-to-end Product Designer",
     roleColor: "#A9B4CC",
     ctaBackground: "#F5F1E8",
@@ -117,6 +125,7 @@ export const workCards: WorkCard[] = [
     numberColor: "#2683C6",
     tagBorder: "1px solid rgba(245,241,232,0.32)",
     tags: ["C2C Marketplace", "Trust & Identity", "Design System"],
+    outcome: "Leadership cut payments mid-build. I rebuilt it around identity and reputation, and it still shipped.",
     role: "Role: Product Designer",
     roleColor: "#A79E8E",
     ctaBackground: "#F5F1E8",

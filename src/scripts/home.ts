@@ -180,7 +180,7 @@ function initHeroGrid(): (() => void) | undefined {
   if (prefersReduced() || !window.matchMedia?.("(hover: hover)").matches) return undefined;
 
   const hero = document.querySelector<HTMLElement>("[data-hero]");
-  const canvas = document.querySelector<HTMLCanvasElement>("[data-hero-grid]");
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-hero-canvas]");
   const ctx = canvas?.getContext("2d");
   if (!hero || !canvas || !ctx) return undefined;
 

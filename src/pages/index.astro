@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { workCards } from "../data/workCards";
 import { STATEMENT_WORDS, isAccentWord } from "../data/statement";
+import { withBase } from "../lib/paths";
 
 const HERO_LINE_1 = "DJ Delos";
 const HERO_LINE_2 = "Santos";
@@ -40,7 +41,7 @@ const marqueeItems = ["AI Experiences", "SaaS Workflows", "Fintech Platforms", "
 const navLinks = [
   { href: "#top", label: "Home" },
   { href: "#work", label: "Work" },
-  { href: "#voices", label: "Voices" },
+  { href: "#voices", label: "Testimonials" },
   { href: "#contact", label: "Contact" },
 ];
 ---
@@ -79,23 +80,23 @@ const navLinks = [
           content: cells light up under the cursor and fade out behind it.
           Purely decorative and inert without a pointer. */}
       <canvas
-        data-hero-grid
+        data-hero-canvas
         aria-hidden="true"
         style="position: absolute; inset: 0; z-index: 0; pointer-events: none;"></canvas>
       <img
-        src="/assets/star-sm.svg"
+        src={withBase("/assets/star-sm.svg")}
         alt=""
         aria-hidden="true"
         style="position: absolute; z-index: 2; top: 15%; left: 50%; transform: translateX(-50%); width: 26px; height: auto; animation: bobble 2.6s 0.2s ease-in-out infinite;"
       />
       <img
-        src="/assets/star-md.svg"
+        src={withBase("/assets/star-md.svg")}
         alt=""
         aria-hidden="true"
         style="position: absolute; z-index: 2; top: 26%; right: 9%; width: 46px; height: auto; animation: bobble 3.4s ease-in-out infinite;"
       />
       <img
-        src="/assets/star-lg.svg"
+        src={withBase("/assets/star-lg.svg")}
         alt=""
         aria-hidden="true"
         style="position: absolute; z-index: 2; bottom: 12%; left: 8%; width: 64px; height: auto; animation: bobble 4.1s 0.4s ease-in-out infinite;"
@@ -140,9 +141,18 @@ const navLinks = [
             Based in<br />the Philippines <span style="color: #8A8274;">&#127477;&#127469;</span>
           </p>
         </div>
-        <div style="width: 150px; height: 150px; animation: riseIn 0.9s 0.75s ease both;">
+        {/* The one line that answers "what does he actually do" without
+            requiring a scroll. Deliberately shorter than the Introduction
+            statement, which expands on it. */}
+        <p
+          data-hero-pitch
+          style="margin: 0; max-width: 30em; text-align: center; font-size: clamp(16px, 1.55vw, 21px); line-height: 1.5; color: #5C564B; animation: riseIn 0.9s 0.75s ease both;"
+        >
+          I make complex fintech, SaaS, and AI products simple enough to ship.
+        </p>
+        <div style="width: 150px; height: 150px; animation: riseIn 0.9s 0.9s ease both;">
           <img
-            src="/assets/open-badge-ring.svg"
+            src={withBase("/assets/open-badge-ring.svg")}
             alt="Open to opportunities"
             style="width: 100%; height: 100%; animation: spin 14s linear infinite;"
           />
@@ -206,7 +216,7 @@ const navLinks = [
         >
           <div data-parallax="70" style="position: absolute; left: -30px; top: -20px; z-index: 2; will-change: transform;">
             <img
-              src="/assets/tool-figma.png"
+              src={withBase("/assets/tool-figma.png")}
               alt=""
               aria-hidden="true"
               style="width: 72px; --rot: -12deg; animation: floatTool 6s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"
@@ -214,7 +224,7 @@ const navLinks = [
           </div>
           <div data-parallax="-90" style="position: absolute; right: -30px; bottom: 44px; z-index: 2; will-change: transform;">
             <img
-              src="/assets/tool-claude.png"
+              src={withBase("/assets/tool-claude.png")}
               alt=""
               aria-hidden="true"
               style="width: 74px; --rot: 9deg; animation: floatTool 7.2s 0.5s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"
@@ -222,7 +232,7 @@ const navLinks = [
           </div>
           <div data-parallax="50" style="position: absolute; left: -24px; bottom: -6px; z-index: 2; will-change: transform;">
             <img
-              src="/assets/tool-illustrator.png"
+              src={withBase("/assets/tool-illustrator.png")}
               alt=""
               aria-hidden="true"
               style="width: 68px; --rot: 8deg; animation: floatTool 6.6s 0.9s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"
@@ -230,7 +240,7 @@ const navLinks = [
           </div>
           <div data-parallax="-60" style="position: absolute; right: -24px; top: -24px; z-index: 2; will-change: transform;">
             <img
-              src="/assets/tool-chatgpt.png"
+              src={withBase("/assets/tool-chatgpt.png")}
               alt=""
               aria-hidden="true"
               style="width: 70px; --rot: -8deg; animation: floatTool 7.8s 1.3s ease-in-out infinite; filter: drop-shadow(0 20px 26px rgba(0,0,0,0.5));"
@@ -246,7 +256,7 @@ const navLinks = [
             >
             </div>
             <img
-              src="/assets/hero-portrait.png"
+              src={withBase("/assets/hero-portrait.png")}
               alt="Dan Joseph Delos Santos"
               style="display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: top;"
             />
@@ -298,10 +308,10 @@ const navLinks = [
         <h2
           style="margin: 16px 0 20px; font-family: 'Caprasimo', serif; text-transform: uppercase; font-weight: 400; font-size: clamp(40px, 5vw, 80px); letter-spacing: -0.02em; line-height: 0.95;"
         >
-          Curated Projects
+          Case Studies
         </h2>
         <p style="margin: 0; max-width: 460px; font-size: 16px; color: rgba(245,241,232,0.6); line-height: 1.55;">
-          Four case studies across AI support, SaaS operations, fintech, and community marketplaces, each one shipped.
+          Four projects across AI support, SaaS operations, fintech, and community marketplaces, each one shipped.
         </p>
       </div>
 
@@ -309,10 +319,10 @@ const navLinks = [
         {
           workCards.map((c) => (
             <article data-work-row>
-              <a href={`/work/${c.slug}/`} data-work-link>
+              <a href={withBase(`/work/${c.slug}/`)} data-work-link>
                 <div data-work-panel>
                   <div data-work-backdrop style={`background: ${c.backdrop};`} />
-                  <img data-work-shot src={c.image} alt={c.title} loading="lazy" />
+                  <img data-work-shot src={withBase(c.image)} alt={c.title} loading="lazy" />
                 </div>
                 <div data-work-info>
                   <span
@@ -327,6 +337,7 @@ const navLinks = [
                       <span>{tag}</span>
                     ))}
                   </div>
+                  <p data-work-outcome>{c.outcome}</p>
                   <p data-work-role>{c.role}</p>
                   <span data-work-cta>
                     Open Case <span style="font-size: 15px;">&rarr;</span>
@@ -635,8 +646,16 @@ const navLinks = [
     border: 1px solid rgba(245, 241, 232, 0.32);
     border-radius: 999px;
   }
+  /* The hook: what happened, not what the project was. */
+  [data-work-outcome] {
+    margin: 24px 0 0;
+    max-width: 30em;
+    font-size: 16.5px;
+    line-height: 1.55;
+    opacity: 0.85;
+  }
   [data-work-role] {
-    margin: 22px 0 0;
+    margin: 14px 0 0;
     font-family: "Roboto Slab", serif;
     font-size: 13px;
     letter-spacing: 0.06em;
