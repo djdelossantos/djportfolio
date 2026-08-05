@@ -7,11 +7,15 @@
  * changes colour.
  */
 export const STATEMENT_WORDS =
-  "Seventeen years of turning complex fintech, SaaS, and AI products into clear, human experiences that actually ship.".split(
+  "I design the parts of the product that run the business. Payments, compliance, and the workflows nobody demos.".split(
     " ",
   );
 
-/** Words that light up in the accent colour rather than the plain foreground. */
-export const ACCENT_WORDS = new Set(["fintech,", "SaaS,", "AI"]);
+/**
+ * Words that light up in the accent colour rather than the plain foreground.
+ * Matched on the whole whitespace-delimited token, so trailing punctuation is
+ * part of the key — "demos." not "demos".
+ */
+export const ACCENT_WORDS = new Set(["Payments,", "compliance,", "demos."]);
 
 export const isAccentWord = (word: string): boolean => ACCENT_WORDS.has(word);

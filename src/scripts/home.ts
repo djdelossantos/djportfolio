@@ -467,9 +467,16 @@ function initScrollTriggers() {
     document.documentElement.setAttribute("data-curtain-ready", "");
 
     // Scroll budget in viewports: raise the curtain, then light the statement.
+    //
+    // The two phases overlap. Measured at 1440x804, the rising hero clears the
+    // top of the statement at ~0.65 of the curtain, so the words can start
+    // there instead of waiting for the curtain to finish — no reason to make a
+    // reader scroll past a sentence that is already fully on screen. That plus
+    // a shorter light phase takes the pin from 2.2 viewports down to 1.25.
     const CURTAIN = 1;
-    const LIGHT = 1.2;
-    const TOTAL = CURTAIN + LIGHT;
+    const LIGHT_START = 0.65;
+    const LIGHT = 0.6;
+    const TOTAL = LIGHT_START + LIGHT;
 
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -481,9 +488,9 @@ function initScrollTriggers() {
         anticipatePin: 1,
         scrub: 0.6,
         invalidateOnRefresh: true,
-        // Words hold at zero until the curtain is out of the way, then run
-        // across the remaining scroll. setLit clamps, so the lead-in is safe.
-        onUpdate: (self) => setLit((self.progress * TOTAL - CURTAIN) / LIGHT),
+        // Words hold at zero until the statement is uncovered, then run across
+        // the remaining scroll. setLit clamps, so the lead-in is safe.
+        onUpdate: (self) => setLit((self.progress * TOTAL - LIGHT_START) / LIGHT),
       },
     });
 
@@ -495,7 +502,9 @@ function initScrollTriggers() {
     );
     // Dot grid drifts at its own rate so the background has depth behind the copy.
     if (dots) tl.fromTo(dots, { y: 40 }, { y: 0, ease: "none", duration: CURTAIN }, 0);
-    tl.to({}, { duration: LIGHT }); // hold the pin while the statement lights
+    // Hold the pin for whatever of the light phase outlasts the curtain, so the
+    // timeline spans TOTAL and progress maps to the scroll budget above.
+    tl.to({}, { duration: Math.max(0, TOTAL - CURTAIN) });
 
     const work = buildWorkList();
     return () => {
