@@ -266,8 +266,8 @@ export const caseStudies: CaseStudy[] = [
     taglineMaxWidth: "560px",
     heroImage: { id: "invoisure-hero", src: "/assets/invoisure-hero.png", frame: { ar: 2.97048, s: 1, x: -5.574904884626316, y: 0 } },
     meta: [
-      { label: "COMPANY", value: "Invoisure (Cloud-based SaaS)" },
-      { label: "DURATION", value: "2 years (discovery to delivered platform)" },
+      { label: "COMPANY", value: "CashJar — Invoisure (Cloud-based SaaS)" },
+      { label: "DURATION", value: "2 years (discovery through build, pre-launch at handover)" },
       { label: "TEAM", value: "1 Product Designer (me), CEO, 2 frontend & 2 backend developers" },
       { label: "MY ROLE", value: "End-to-end Product Designer, owning UX strategy and the design system" }
     ],

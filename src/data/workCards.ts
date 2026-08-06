@@ -77,7 +77,11 @@ export const workCards: WorkCard[] = [
     numberColor: "#2683C6",
     tagBorder: "1px solid rgba(27,25,22,0.28)",
     tags: ["Multi-tenant SaaS", "Design System", "White-label"],
-    outcome: "Fragmented tools unified into one operational view — and merchants get paid faster.",
+    // Deliberately makes no claim about launch or merchant results: the
+    // platform was still in build when DJ left CashJar, so any outcome in the
+    // world is not his to claim. What he did is claim enough.
+    outcome:
+      "Admin, merchant, and customer payment screens unified into one branded platform. Still in build when I handed over.",
     role: "Role: End-to-end Product Designer",
     roleColor: "#5C564B",
     ctaBackground: "#1B1916",
