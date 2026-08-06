@@ -1,9 +1,11 @@
 name: Deploy to GitHub Pages
 
+# Manual only, on purpose. Pages serves this site from the gh-pages branch,
+# which GitHub builds itself ("pages build and deployment"). When this workflow
+# also ran on every push to master, two deployments raced for the same `pages`
+# concurrency group and the branch deploy failed. Keep this as the fallback
+# path if Pages is ever switched to "GitHub Actions" as its source.
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch:
 
 permissions:
@@ -26,7 +28,9 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Astro 7 declares engines.node ">=22.12.0". This said 20, left over
+          # from the v1 Vite build, so every run failed at the Build step.
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
