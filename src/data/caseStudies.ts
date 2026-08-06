@@ -362,7 +362,7 @@ export const caseStudies: CaseStudy[] = [
     evidence: [
       { signal: "Owner buy-in", description: "The CEO backed the design direction and singled out the Smart Insights concept as the guidance layer he wanted merchants to have." },
       { signal: "Design and dev, in sync", description: "Working side by side with the frontend and backend teams, I solved layout and data problems as they came up, so the shared platform held together without hurting the merchant experience." },
-      { signal: "An honest tradeoff", description: "Smart Insights was too big for the team's current capacity, so we shipped solid reporting first and another team picked it up later." }
+      { signal: "An honest tradeoff", description: "Smart Insights was too big for the team's current capacity, so we built solid reporting first and another team picked it up later." }
     ],
     insight: { eyebrow: "KEY INSIGHT", text: "Putting every merchant on the same system makes it efficient to run, but it can quietly strip away the brand each one has worked to build. The real challenge was making one shared platform still feel like it belonged to each merchant, so their customers always saw their business, never the software underneath.", style: "margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 50px); line-height: 1.18; letter-spacing: -0.01em;" },
     solution: {
@@ -374,12 +374,12 @@ export const caseStudies: CaseStudy[] = [
       wrapperMargin: "0 0 32px",
       headingMargin: "0 0 24px",
     },
-    outcomesHead: { eyebrow: "IMPACT & OUTCOMES", heading: "What shipped" },
+    outcomesHead: { eyebrow: "IMPACT & OUTCOMES", heading: "What we built" },
     outcomes: [
       { metric: "Merchants get paid faster", description: "One-time and recurring invoicing plus automated email/SMS reminders shorten the gap between billing and collection, the platform's core business case." },
-      { metric: "Fragmented tools unified", description: "The admin panel, merchant portal, and customer payment screens shipped as one branded platform, so there's no more jumping between tools or piecing data together by hand." },
+      { metric: "Fragmented tools unified", description: "The admin panel, merchant portal, and customer payment screens came together as one branded platform, so nobody has to jump between tools or piece data together by hand." },
       { metric: "One operational view", description: "A single dashboard that brings together sales, inventory, and finances that used to live in separate, disconnected tools." },
-      { metric: "Foundation for Smart Insights", description: "Central reporting and history shipped as the base for the smarter, suggestion-driven insights a later team built on." }
+      { metric: "Foundation for Smart Insights", description: "Central reporting and history became the base for the smarter, suggestion-driven insights a later team built on." }
     ],
     learningsHead: { eyebrow: "WHAT I LEARNED", heading: "Reflections" },
     learnings: [
