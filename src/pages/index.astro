@@ -142,13 +142,13 @@ const navLinks = [
           </p>
         </div>
         {/* The one line that answers "what does he actually do" without
-            requiring a scroll. Deliberately shorter than the Introduction
-            statement, which expands on it. */}
+            requiring a scroll. The Introduction below states scope rather than
+            restating this, so the two no longer overlap. */}
         <p
           data-hero-pitch
           style="margin: 0; max-width: 30em; text-align: center; font-size: clamp(16px, 1.55vw, 21px); line-height: 1.5; color: #5C564B; animation: riseIn 0.9s 0.75s ease both;"
         >
-          I make complex fintech, SaaS, and AI products simple enough to ship.
+          I make complex fintech, SaaS, and AI products<br data-hero-pitch-break /> simple enough to ship.
         </p>
         <div style="width: 150px; height: 150px; animation: riseIn 0.9s 0.9s ease both;">
           <img
@@ -319,7 +319,14 @@ const navLinks = [
         {
           workCards.map((c) => (
             <article data-work-row>
-              <a href={withBase(`/work/${c.slug}/`)} data-work-link>
+              {/* The pill that trails the pointer types these in turn. Title
+                  first, then the tags — the same tags rendered below, which are
+                  easy to skim past when they sit still. */}
+              <a
+                href={withBase(`/work/${c.slug}/`)}
+                data-work-link
+                data-type-phrases={JSON.stringify([c.title, ...c.tags])}
+              >
                 <div data-work-panel>
                   <div data-work-backdrop style={`background: ${c.backdrop};`} />
                   <img data-work-shot src={withBase(c.image)} alt={c.title} loading="lazy" />
@@ -416,7 +423,7 @@ const navLinks = [
       data-nav-theme="dark"
       style="position: relative; box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; gap: 64px; background-color: #1B1916; background-image: radial-gradient(rgba(245,241,232,0.055) 1.2px, transparent 1.2px); background-size: 22px 22px; overflow: hidden; padding: 120px 48px 32px;"
     >
-      <div data-reveal="up" data-contact-top style="position: relative; max-width: 1280px; margin: 0 auto; width: 100%;">
+      <div data-reveal="up" data-contact-top style="position: relative; width: 100%;">
         <p
           style="margin: 0 0 40px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: var(--accent, #2683C6); font-weight: 600;"
         >
@@ -439,14 +446,14 @@ const navLinks = [
         </div>
       </div>
 
-      <div style="position: relative; max-width: 1280px; margin: 0 auto; width: 100%;">
+      <div style="position: relative; width: 100%;">
         <h2 data-contact-cta>
           I design what can <span>actually get built.</span>
         </h2>
       </div>
 
       <div
-        style="position: relative; max-width: 1280px; margin: 0 auto; width: 100%; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid rgba(245,241,232,0.16); font-family: 'Roboto Slab', serif; font-size: 10px; letter-spacing: 0.1em; color: rgba(245,241,232,0.5);"
+        style="position: relative; width: 100%; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid rgba(245,241,232,0.16); font-family: 'Roboto Slab', serif; font-size: 10px; letter-spacing: 0.1em; color: rgba(245,241,232,0.5);"
       >
         <span>BASED IN THE PHILIPPINES, FULL-TIME, REMOTE, OR RELOCATION</span>
         <span>&copy; 2026 DJ DELOS SANTOS</span>
@@ -455,7 +462,14 @@ const navLinks = [
 
     <!-- MENU -->
     <nav data-nav>
-      <div data-menu-overlay style="position: fixed; inset: 0; z-index: 80; pointer-events: none;">
+      {/* data-cursor-theme, not data-nav-theme: the nav script hit-tests for
+          the latter to colour the toggle, and adding the overlay to that set
+          would confuse it. This only drives the cursor. */}
+      <div
+        data-menu-overlay
+        data-cursor-theme="dark"
+        style="position: fixed; inset: 0; z-index: 80; pointer-events: none;"
+      >
         <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; display: block;">
           <path data-menu-path d="M 100 0 Q 100 50 100 100 L 100 100 L 100 0 Z" fill="#171512"></path>
         </svg>
@@ -480,7 +494,7 @@ const navLinks = [
         data-menu-toggle
         type="button"
         aria-label="Menu"
-        style="position: fixed; top: 26px; right: 30px; z-index: 90; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: none; cursor: pointer;"
+        style="position: fixed; top: 26px; right: 30px; z-index: 90; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: none;"
       >
         <span style="position: relative; display: block; width: 32px; height: 14px;">
           <svg width="32" height="14" viewBox="0 0 32 14" style="display: block; overflow: visible;">
@@ -731,12 +745,18 @@ const navLinks = [
   [data-contact-link]:hover {
     color: var(--accent, #2683c6);
   }
-  /* The call to action, set large across the foot of the page. */
+  /* The call to action, set large across the foot of the page.
+     Sized off the container (viewport minus the section's 48px gutters) rather
+     than raw vw, because the gutters are fixed: the ratio of fill-size to
+     container width measures a constant 0.1188 from 1280 to 1920, while the vw
+     coefficient drifts from 10.97 to 11.28. 0.1175 leaves ~1% slack so a font
+     metric rounding can't tip the second line into a third. Below ~470px the
+     44px floor takes over, which is where mobile already sat. */
   [data-contact-cta] {
     margin: 0;
     font-family: "Caprasimo", serif;
     font-weight: 400;
-    font-size: clamp(44px, 9.4vw, 168px);
+    font-size: clamp(44px, calc((100vw - 96px) * 0.1175), 280px);
     line-height: 0.92;
     letter-spacing: -0.03em;
     color: #f5f1e8;
@@ -750,6 +770,11 @@ const navLinks = [
   @media (max-width: 860px) {
     [data-hero] {
       padding: 0 16px !important;
+    }
+    /* The pitch line's forced break is a desktop composition choice; on a
+       narrow screen it would strand a short second line, so let it wrap. */
+    [data-hero-pitch-break] {
+      display: none;
     }
     [data-hero-grid] {
       grid-template-columns: 1fr !important;

@@ -65,17 +65,34 @@ const next = nextCaseStudy(study.slug);
             </p>
           </div>
           <div style="position: relative;">
-            <div
-              style="border: 2px solid #F5F1E8; border-radius: 16px; overflow: hidden; box-shadow: 14px 14px 0 rgba(38,131,198,0.9);"
+            {/* A button, not a div with a click handler: the screens are the
+                substance of the page, so reaching them by keyboard matters. */}
+            <button
+              type="button"
+              data-zoom
+              data-zoom-src={withBase(study.heroImage.src)}
+              data-zoom-caption={study.title}
+              aria-label={`Enlarge ${study.title}`}
+              style="display: block; width: 100%; padding: 0; border: 2px solid #F5F1E8; border-radius: 16px; overflow: hidden; box-shadow: 14px 14px 0 rgba(38,131,198,0.9); background: #12110F;"
             >
-              <div style="position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden;">
+              <div data-zoom-frame style="position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden;">
                 <img
                   src={withBase(study.heroImage.src)}
                   alt={study.title}
                   style={slotFrameStyle(study.heroImage.frame, HERO_ASPECT)}
                 />
+                {/* Decorative: the button's aria-label already says "Enlarge
+                    <screen>", so the icon is hidden from assistive tech rather
+                    than announced a second time. */}
+                <span data-zoom-hint aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                    <path d="M15.4 15.4 L21 21"></path>
+                    <path d="M10.5 7.6 v5.8 M7.6 10.5 h5.8"></path>
+                  </svg>
+                </span>
               </div>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -98,7 +115,7 @@ const next = nextCaseStudy(study.slug);
     </section>
 
     <!-- PROBLEM + CHALLENGE -->
-    <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <section data-cu-pad data-cursor-theme="light" style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
       <div style="max-width: 1220px; margin: 0 auto;">
         <div data-cu-two style="display: grid; grid-template-columns: 1fr 1fr; gap: 72px;">
           {
@@ -127,6 +144,7 @@ const next = nextCaseStudy(study.slug);
     <!-- APPROACH -->
     <section
       data-cu-pad
+      data-cursor-theme="light"
       style="padding: 96px 48px; background: #FDFBF7; color: #192A51; border-top: 1px solid rgba(25,22,19,0.14);"
     >
       <div style="max-width: 1220px; margin: 0 auto;">
@@ -190,16 +208,33 @@ const next = nextCaseStudy(study.slug);
           {
             study.gallery.map((g) => (
               <figure data-cu-reveal style="margin: 0;">
-                <div style="border: 2px solid rgba(245,241,232,0.85); border-radius: 14px; overflow: hidden; background: #12110F;">
-                  <div style="position: relative; width: 100%; aspect-ratio: 16/10; overflow: hidden;">
+                <button
+                  type="button"
+                  data-zoom
+                  data-zoom-src={withBase(g.src)}
+                  data-zoom-caption={`${g.phase} — ${g.caption}`}
+                  aria-label={`Enlarge ${study.title} — ${g.phase}`}
+                  style="display: block; width: 100%; padding: 0; border: 2px solid rgba(245,241,232,0.85); border-radius: 14px; overflow: hidden; background: #12110F;"
+                >
+                  <div data-zoom-frame style="position: relative; width: 100%; aspect-ratio: 16/10; overflow: hidden;">
                     <img
                       src={withBase(g.src)}
                       alt={`${study.title} — ${g.phase}`}
                       loading="lazy"
                       style={slotFrameStyle(g.frame, GALLERY_ASPECT)}
                     />
+                    {/* Decorative: the button's aria-label already says "Enlarge
+                    <screen>", so the icon is hidden from assistive tech rather
+                    than announced a second time. */}
+                <span data-zoom-hint aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                    <path d="M15.4 15.4 L21 21"></path>
+                    <path d="M10.5 7.6 v5.8 M7.6 10.5 h5.8"></path>
+                  </svg>
+                </span>
                   </div>
-                </div>
+                </button>
                 <figcaption style="margin-top: 14px; font-size: 14px; line-height: 1.5; color: rgba(245,241,232,0.65);">
                   <span style="color: #2683C6; font-weight: 600;">{g.phase}, </span>
                   {g.caption}
@@ -214,7 +249,7 @@ const next = nextCaseStudy(study.slug);
     {/* SIGNALS & FEEDBACK — two presentations in the source design:
         a card grid (most studies), or a two-column split alongside the
         AI-behaviour list (Hey Uli only). */}
-    <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <section data-cu-pad data-cursor-theme="light" style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
       <div style="max-width: 1220px; margin: 0 auto;">
         {
           study.evidenceHeading ? (
@@ -292,7 +327,7 @@ const next = nextCaseStudy(study.slug);
     </section>
 
     <!-- SOLUTION -->
-    <section data-cu-pad style="padding: 96px 48px; background: #FDFBF7; color: #192A51;">
+    <section data-cu-pad data-cursor-theme="light" style="padding: 96px 48px; background: #FDFBF7; color: #192A51;">
       <div style="max-width: 1220px; margin: 0 auto;">
         <div data-cu-reveal style={`margin: ${study.solution.wrapperMargin};`}>
           <p
@@ -366,7 +401,7 @@ const next = nextCaseStudy(study.slug);
     </section>
 
     <!-- LEARNINGS -->
-    <section data-cu-pad style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
+    <section data-cu-pad data-cursor-theme="light" style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
       <div style="max-width: 1220px; margin: 0 auto;">
         <div data-cu-reveal style="margin: 0 0 48px;">
           <p
@@ -428,6 +463,57 @@ const next = nextCaseStudy(study.slug);
 </BaseLayout>
 
 <style is:global>
+  /* Zoom affordance. The hint is always in the DOM for screen readers and for
+     the no-JavaScript case, but only shown on hover or keyboard focus so it
+     never sits on top of the screen it is describing. */
+  [data-zoom] {
+    position: relative;
+    cursor: inherit;
+  }
+  [data-zoom-hint] {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(27, 25, 22, 0.82);
+    color: #fff379;
+    opacity: 0;
+    transform: scale(0.86);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  [data-zoom]:hover [data-zoom-hint],
+  [data-zoom]:focus-visible [data-zoom-hint] {
+    opacity: 1;
+    transform: scale(1);
+  }
+  [data-zoom]:focus-visible {
+    outline: 3px solid #fff379;
+    outline-offset: 3px;
+  }
+  /* The image lifts slightly, so it reads as a control rather than a picture. */
+  [data-zoom] img {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-zoom]:hover img {
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-zoom] img,
+    [data-zoom-hint] {
+      transition: none;
+    }
+    [data-zoom]:hover img {
+      transform: translate(-50%, -50%);
+    }
+  }
   a {
     color: #2683c6;
   }
@@ -486,5 +572,9 @@ const next = nextCaseStudy(study.slug);
 
 <script>
   import { initCaseStudy } from "../../scripts/case-study";
+  import { initCursorTheme } from "../../scripts/cursor";
+  import { initLightbox } from "../../scripts/lightbox";
   initCaseStudy();
+  initCursorTheme();
+  initLightbox();
 </script>

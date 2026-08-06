@@ -9,6 +9,8 @@
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { initCursorTheme } from "./cursor";
+import { initTypewriter } from "./typewriter";
 
 const DIM = "rgba(245,241,232,0.22)";
 
@@ -351,6 +353,10 @@ function initMenu() {
     const color = theme === "dark" ? "#FEFEF6" : "#192A51";
     barTop?.setAttribute("stroke", color);
     barBot?.setAttribute("stroke", color);
+    // The toggle is fixed, so it floats over whatever section happens to be
+    // behind it and sits outside all of them in the DOM. The cursor stylesheet
+    // keys off this attribute to stay legible against what is actually there.
+    btn?.setAttribute("data-cursor-theme", theme);
   };
 
   const setBars = () => {
@@ -394,7 +400,29 @@ function initMenu() {
     a.addEventListener("mouseenter", () => (a.style.color = "#2683C6"));
     a.addEventListener("mouseleave", () => (a.style.color = "#F5F1E8"));
   });
-  window.addEventListener("scroll", updateIcon, { passive: true });
+  // updateIcon hit-tests what is behind the fixed toggle, so it has to read
+  // after ScrollTrigger has applied its pin transform — not before. The raw
+  // scroll event fires first, so the read is deferred a frame.
+  let queued = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        updateIcon();
+      });
+    },
+    { passive: true },
+  );
+  // The frame defer alone is not enough. Settling inside the pinned curtain
+  // takes more than one frame, and once scrolling stops no further scroll
+  // event arrives to correct the stale read — measured as the toggle staying
+  // in its light state with the dark Introduction already behind it. These
+  // fire after the transforms land, including on the last one.
+  ScrollTrigger.addEventListener("scrollEnd", updateIcon);
+  ScrollTrigger.addEventListener("refresh", updateIcon);
   updateIcon();
 }
 
@@ -408,6 +436,8 @@ export function initHome(): void {
   initHeroGrid();
   initDotsFlashlight();
   initMenu();
+  initCursorTheme();
+  initTypewriter();
 
   // Deferred so layout has settled before we measure anything.
   setTimeout(() => {

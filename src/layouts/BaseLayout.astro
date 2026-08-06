@@ -17,10 +17,25 @@ const {
   selectionBg,
   selectionColor,
 } = Astro.props;
+
+/**
+ * Page-level cursor theme, derived from the background already passed in
+ * rather than declared a second time: the homepage is cream, case studies are
+ * near-black, and neither should have to restate that. Sections that break
+ * from their page's background mark themselves with data-nav-theme, which the
+ * stylesheet below layers on top of this.
+ *
+ * Perceived brightness (ITU-R BT.601), not a raw average — green reads far
+ * brighter than blue at the same value.
+ */
+const hex = background.replace("#", "");
+const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const brightness = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000;
+const pageTheme = brightness < 128 ? "dark" : "light";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page-theme={pageTheme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,6 +66,7 @@ const {
         color: var(--selectionColor);
       }
 
+
       /* Lenis: disable native smooth-scroll so it doesn't fight the library. */
       html.lenis,
       html.lenis body {
@@ -67,6 +83,122 @@ const {
       }
       .lenis.lenis-smooth iframe {
         pointer-events: none;
+      }
+    </style>
+
+    {/* Cursor: a flat 8px dot, 16px over links, in whichever brand colour holds
+        up against what is behind it — brand blue on the light sections, badge
+        yellow on the dark ones. Both are low contrast against the opposite
+        background, which is the whole reason it switches.
+
+        Drawn as data-URI SVGs rather than a JS-followed element, so it tracks
+        the pointer exactly: no lag, no script, and it still works over iframes
+        and during scroll. Hotspot is centred, so clicks land on the dot.
+
+        Colour follows the DOM instead of scroll position because `cursor`
+        inherits: a section marks itself, and everything inside it follows. No
+        measuring, and it stays correct when sections move or resize. The order
+        matters — light rules come last so a light section on a dark page (and
+        vice versa) wins over the page-level default.
+
+        Global, not scoped: the interactive selectors have to match anchors and
+        buttons rendered by the page components, which carry a different
+        astro-cid than this layout. Scoped, they would match nothing. */}
+    <style is:global>
+      /* Light background, blue dot. Set on the root and inherited, so the
+         element under the pointer changes computed style — and therefore
+         repaints its cursor — the moment the attribute flips.
+
+         Order is load-bearing throughout this block. Every selector here is
+         :root plus one attribute, so they all have equal specificity and the
+         last matching rule wins. The runtime attribute (data-cursor-now) must
+         therefore come after the build-time one (data-page-theme), or a light
+         section on a dark page keeps the page's yellow. */
+      :root {
+        cursor:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='4' fill='%232683C6'/%3E%3C/svg%3E")
+            4 4,
+          auto;
+      }
+      /* Interactive targets keep an affordance: same dot, twice the size.
+         The keyword after the comma is the fallback if the image is refused. */
+      :root a,
+      :root button,
+      :root summary,
+      :root [role="button"] {
+        cursor:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%232683C6'/%3E%3C/svg%3E")
+            8 8,
+          pointer;
+      }
+      /* Dark background, yellow dot. data-page-theme is the build-time default
+         and covers the no-JavaScript case; data-cursor-now is what the script
+         writes as the pointer passes over sections, and comes second so it
+         wins at equal specificity. */
+      :root[data-page-theme="dark"],
+      :root[data-cursor-now="dark"] {
+        cursor:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='4' fill='%23FFF379'/%3E%3C/svg%3E")
+            4 4,
+          auto;
+      }
+      :root[data-page-theme="dark"] a,
+      :root[data-page-theme="dark"] button,
+      :root[data-page-theme="dark"] summary,
+      :root[data-page-theme="dark"] [role="button"],
+      :root[data-cursor-now="dark"] a,
+      :root[data-cursor-now="dark"] button,
+      :root[data-cursor-now="dark"] summary,
+      :root[data-cursor-now="dark"] [role="button"] {
+        cursor:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23FFF379'/%3E%3C/svg%3E")
+            8 8,
+          pointer;
+      }
+      /* Last: the light state the script resolves, so it beats a dark page
+         default on the case-study pages, which are dark with light sections. */
+      :root[data-cursor-now="light"] {
+        cursor:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='4' fill='%232683C6'/%3E%3C/svg%3E")
+            4 4,
+          auto;
+      }
+      :root[data-cursor-now="light"] a,
+      :root[data-cursor-now="light"] button,
+      :root[data-cursor-now="light"] summary,
+      :root[data-cursor-now="light"] [role="button"] {
+        cursor:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%232683C6'/%3E%3C/svg%3E")
+            8 8,
+          pointer;
+      }
+      /* Touch devices have no cursor to style, and overriding it there can
+         suppress native affordances, so leave them alone. */
+      /* Touch devices have no cursor to style, and overriding it there can
+         suppress native affordances, so hand it back.
+
+         These selectors carry the attributes on purpose. A media query adds no
+         specificity, so a bare `:root` here (0,1,0) loses to
+         `:root[data-page-theme="dark"]` (0,2,0) above — measured as the custom
+         cursor still applying on the case-study pages under touch emulation. */
+      @media (pointer: coarse) {
+        :root,
+        :root[data-page-theme],
+        :root[data-cursor-now],
+        :root a,
+        :root button,
+        :root summary,
+        :root [role="button"],
+        :root[data-page-theme] a,
+        :root[data-page-theme] button,
+        :root[data-page-theme] summary,
+        :root[data-page-theme] [role="button"],
+        :root[data-cursor-now] a,
+        :root[data-cursor-now] button,
+        :root[data-cursor-now] summary,
+        :root[data-cursor-now] [role="button"] {
+          cursor: auto;
+        }
       }
     </style>
   </head>
