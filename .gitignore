@@ -22,3 +22,6 @@ dist/
 # to public/assets/slots/.
 v2-dc/ref-frames/
 v2-dc/uploads/
+
+# Personal documents (CV carries a phone number; this repo is public)
+cv/
