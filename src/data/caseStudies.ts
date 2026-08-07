@@ -117,7 +117,11 @@ export const caseStudies: CaseStudy[] = [
     taglineMaxWidth: "540px",
     heroImage: { id: "heyuli-hero", src: "/assets/hey-uli-landing.png", frame: { ar: 2.074595, s: 1.4439235118499179, x: -0.19973413768182624, y: 6.124415491543296 } },
     meta: [
-      { label: "COMPANY", value: "Music Tribe" },
+      // Empower Tribe, not Music Tribe: the CV shows Music Tribe ending Aug
+      // 2025, while this work was handed off in March 2026, so crediting Music
+      // Tribe made it read as work done seven months after leaving. Empower
+      // Tribe is Uli Behringer's AI-native restructure of the same company.
+      { label: "COMPANY", value: "Empower Tribe (Music Tribe)" },
       { label: "DURATION", value: "4 months (concept to dev handoff)" },
       { label: "TEAM", value: "Sole designer, working directly with founder Uli Behringer and engineering" },
       { label: "MY ROLE", value: "AI Product Designer (AI-assisted workflows)" }
@@ -401,7 +405,10 @@ export const caseStudies: CaseStudy[] = [
     heroImage: { id: "capchainx-hero", src: "/assets/capchainx-hero.png", frame: { ar: 2.97048, s: 1, x: 0, y: 0 } },
     meta: [
       { label: "COMPANY", value: "CapchainX (Blockchain Fintech)" },
-      { label: "DURATION", value: "1 year (concept to public launch)" },
+      // Reconciles with the CV's Nov 2016 - Sep 2018. One year covers v1 to
+      // launch; the rest was dev support, brand and collateral, plus a v2 that
+      // never reached implementation when the company lost funding.
+      { label: "DURATION", value: "1 year to public launch (~2 years total, through an unshipped v2)" },
       { label: "TEAM", value: "1 UI/UX Designer (me), CEO, CTO, 4 developers, 1 Business Analyst" },
       { label: "MY ROLE", value: "End-to-end Product Designer, owning UX strategy and the design system" }
     ],
