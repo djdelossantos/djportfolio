@@ -558,6 +558,36 @@ function initScrollTriggers() {
   });
 
   ScrollTrigger.refresh();
+  honourHash();
+}
+
+/**
+ * Re-resolve a URL hash after the pins exist.
+ *
+ * The browser jumps to `#work` while the page is still unpinned, then
+ * ScrollTrigger inserts the curtain's pin spacing above it and the target
+ * slides out from under the viewport. Measured at 1440x900: the browser lands
+ * at 804 while the section ends up at 1809, so the visitor arrives a full
+ * screen short, inside the Introduction, and nothing corrects it.
+ *
+ * Called once after ScrollTrigger.refresh(), when the layout is final. Not
+ * needed on the reduced-motion path, where no pin is created at all.
+ */
+function honourHash(): void {
+  const hash = window.location.hash;
+  if (hash.length < 2) return;
+  let target: Element | null = null;
+  try {
+    target = document.querySelector(hash);
+  } catch {
+    return; // not a usable selector
+  }
+  if (!target) return;
+  const y = target.getBoundingClientRect().top + window.scrollY;
+  // Jump rather than glide: this is an arrival, not a navigation the visitor
+  // watched happen, and a long scroll from the top would be disorienting.
+  if (lenisRef) lenisRef.scrollTo(y, { immediate: true });
+  else window.scrollTo(0, y);
 }
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
