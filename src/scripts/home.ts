@@ -614,6 +614,11 @@ function buildWorkList(): (() => void) | undefined {
   const rows = [...document.querySelectorAll<HTMLElement>("[data-work-row]")];
   if (!rows.length) return undefined;
 
+  // Take over the layout. Until this flag is set the CSS keeps every row
+  // open and labelled, so reduced-motion and no-JavaScript visitors still see
+  // each project's title, outcome and button.
+  document.documentElement.setAttribute("data-work-ready", "");
+
   const panels = rows.map((r) => r.querySelector<HTMLElement>("[data-work-panel]"));
   const infos = rows.map((r) => r.querySelector<HTMLElement>("[data-work-info]"));
 
@@ -656,6 +661,7 @@ function buildWorkList(): (() => void) | undefined {
 
   return () => {
     gsap.ticker.remove(update);
+    document.documentElement.removeAttribute("data-work-ready");
     window.removeEventListener("resize", update);
     for (let i = 0; i < rows.length; i++) {
       rows[i]!.style.removeProperty("height");

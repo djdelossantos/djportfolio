@@ -115,7 +115,7 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: "№ 01, AI-NATIVE SUPPORT",
     tagline: "Turning Music Tribe's support from static forms into a chat-first assistant, designed directly with founder Uli Behringer and launched to the public.",
     taglineMaxWidth: "540px",
-    heroImage: { id: "heyuli-hero", src: "/assets/hey-uli-landing.png", frame: { ar: 2.074595, s: 1.4439235118499179, x: -0.19973413768182624, y: 6.124415491543296 } },
+    heroImage: { id: "heyuli-hero", src: "/assets/hey-uli-landing.webp", frame: { ar: 2.074595, s: 1.4439235118499179, x: -0.19973413768182624, y: 6.124415491543296 } },
     meta: [
       // Empower Tribe, not Music Tribe: the CV shows Music Tribe ending Aug
       // 2025, while this work was handed off in March 2026, so crediting Music
@@ -124,7 +124,7 @@ export const caseStudies: CaseStudy[] = [
       { label: "COMPANY", value: "Empower Tribe (Music Tribe)" },
       { label: "DURATION", value: "4 months (concept to dev handoff)" },
       { label: "TEAM", value: "Sole designer, working directly with founder Uli Behringer and engineering" },
-      { label: "MY ROLE", value: "AI Product Designer (AI-assisted workflows)" }
+      { label: "MY ROLE", value: "AI Product Designer, independent contractor" }
     ],
     problem: {
       eyebrow: "THE PROBLEM",
@@ -185,7 +185,7 @@ export const caseStudies: CaseStudy[] = [
     gallery: [
       {
         id: "heyuli-g1",
-        src: "/assets/hey-uli-landing.png",
+        src: "/assets/hey-uli-landing.webp",
         phase: "Landing",
         caption: "An open, chat-first start, so customers describe their problem in plain words instead of picking a support category.",
         frame: { ar: 2.074595, s: 1, x: 0, y: 0 },
@@ -249,7 +249,7 @@ export const caseStudies: CaseStudy[] = [
     outcomes: [
       { metric: "Shipped to public production", description: "Went from a founder's idea to a designed, prototyped, approved, and publicly launched support product on Music Tribe's site." },
       { metric: "Forms became a conversation", description: "Turned static support forms into a guided conversation, in step with Music Tribe's Industry 4.5/5.0 direction." },
-      { metric: "Agents get cleaner handoffs", description: "Handoffs carry the full history, what was already tried, the AI's read, and suggested replies, cutting the back-and-forth that slows things down." },
+      { metric: "Fewer tickets reaching agents", description: "The support team reported fewer tickets reaching agents and easier cases to handle, because Hey Uli troubleshoots with the customer before it escalates. No figures were shared with me, so I'm not quoting one." },
       { metric: "Effort shifted off the customer", description: "Guided support means customers no longer have to figure out how the company is organized before they can get help." }
     ],
     learningsHead: { eyebrow: "WHAT I LEARNED", heading: "Reflections" },
@@ -259,7 +259,7 @@ export const caseStudies: CaseStudy[] = [
       { n: "03", text: "AI can improve both sides of support at once: a lighter customer experience and a faster agent workflow behind it." },
       { n: "04", text: "AI tools speed up exploring ideas, but the designer still owns the judgment, trust, tone, and behavior that make it actually usable." }
     ],
-    nextSlug: "free-musictribe",
+    nextSlug: "invoisure",
   },
   {
     slug: "invoisure",
@@ -268,12 +268,12 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: "№ 02, SAAS PLATFORM DESIGN",
     tagline: "A white-label operations platform that unifies billing, payments, inventory, and customers into one view, and closes the gap between invoicing and getting paid.",
     taglineMaxWidth: "560px",
-    heroImage: { id: "invoisure-hero", src: "/assets/invoisure-hero.png", frame: { ar: 2.97048, s: 1, x: -5.574904884626316, y: 0 } },
+    heroImage: { id: "invoisure-hero", src: "/assets/invoisure-hero.webp", frame: { ar: 2.97048, s: 1, x: -5.574904884626316, y: 0 } },
     meta: [
       { label: "COMPANY", value: "CashJar — Invoisure (Cloud-based SaaS)" },
       { label: "DURATION", value: "2 years (discovery through build, pre-launch at handover)" },
       { label: "TEAM", value: "1 Product Designer (me), CEO, 2 frontend & 2 backend developers" },
-      { label: "MY ROLE", value: "End-to-end Product Designer, owning UX strategy and the design system" }
+      { label: "MY ROLE", value: "End-to-end Product Designer (remote contractor), owning UX strategy and the design system" }
     ],
     problem: {
       eyebrow: "THE PROBLEM",
@@ -341,21 +341,21 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         id: "invoisure-g2",
-        src: "/assets/invoisure-customer-management.png",
+        src: "/assets/invoisure-customer-management.webp",
         phase: "Customer Management",
         caption: "Contacts, balances, and full ledger history on one record, the whole relationship at a glance.",
         frame: { ar: 1.601806, s: 1, x: 0, y: 0 },
       },
       {
         id: "invoisure-g3",
-        src: "/assets/invoisure-payment-invoicing.png",
+        src: "/assets/invoisure-payment-invoicing.webp",
         phase: "Payment & Invoicing",
         caption: "Issue, adjust, and resend invoices from one screen, line items, tax, and discounts handled in place.",
         frame: { ar: 1.587237, s: 1, x: 0, y: 0 },
       },
       {
         id: "invoisure-g4",
-        src: "/assets/invoisure-email-templates.png",
+        src: "/assets/invoisure-email-templates.webp",
         phase: "Email Templates",
         caption: "One template, re-skinned to each merchant's brand, so receipts feel like the shop, not the software.",
         frame: { ar: 1.465686, s: 1, x: 0, y: 0 },
@@ -383,7 +383,7 @@ export const caseStudies: CaseStudy[] = [
       { metric: "Merchants get paid faster", description: "One-time and recurring invoicing plus automated email/SMS reminders shorten the gap between billing and collection, the platform's core business case." },
       { metric: "Fragmented tools unified", description: "The admin panel, merchant portal, and customer payment screens came together as one branded platform, so nobody has to jump between tools or piece data together by hand." },
       { metric: "One operational view", description: "A single dashboard that brings together sales, inventory, and finances that used to live in separate, disconnected tools." },
-      { metric: "Foundation for Smart Insights", description: "Central reporting and history became the base for the smarter, suggestion-driven insights a later team built on." }
+      { metric: "Foundation for Smart Insights", description: "Central reporting and history became the base for Smart Insights, the AI-driven guidance layer I conceived and designed; a later team built it." }
     ],
     learningsHead: { eyebrow: "WHAT I LEARNED", heading: "Reflections" },
     learnings: [
@@ -393,18 +393,18 @@ export const caseStudies: CaseStudy[] = [
       { n: "04", text: "Scale branding without breaking things: letting merchants apply their own look is a delicate balance. I'd automate the theming so their branding never breaks the core product." },
       { n: "05", text: "From data to next steps: clean dashboards are just the start. The real win is moving from reports about the past to clear suggestions about what to do next." }
     ],
-    nextSlug: "hey-uli",
+    nextSlug: "capchainx",
   },
   {
     slug: "capchainx",
     number: "03",
-    title: "CapchainX",
+    title: "CapChainX",
     eyebrow: "№ 03, BLOCKCHAIN FINTECH",
     tagline: "Designing the platform for legally-backed digital shares: a compliance-first way for companies to raise money on the blockchain, built on clarity and trust.",
     taglineMaxWidth: "560px",
-    heroImage: { id: "capchainx-hero", src: "/assets/capchainx-hero.png", frame: { ar: 2.97048, s: 1, x: 0, y: 0 } },
+    heroImage: { id: "capchainx-hero", src: "/assets/capchainx-hero.webp", frame: { ar: 2.97048, s: 1, x: 0, y: 0 } },
     meta: [
-      { label: "COMPANY", value: "CapchainX (Blockchain Fintech)" },
+      { label: "COMPANY", value: "CapChainX (Blockchain Fintech)" },
       // Reconciles with the CV's Nov 2016 - Sep 2018. One year covers v1 to
       // launch; the rest was dev support, brand and collateral, plus a v2 that
       // never reached implementation when the company lost funding.
@@ -510,7 +510,7 @@ export const caseStudies: CaseStudy[] = [
       eyebrow: "THE SOLUTION",
       heading: "A compliance-first ICO platform",
       paragraphs: [
-        { html: "I designed CapchainX as a compliance-first ICO platform that put clarity, openness, and trust ahead of speed and hype. It guided companies through a structured ICO setup with built-in guardrails, required legal documents to be reviewed, and showed fundraising progress in real time. Every decision leaned toward legitimacy: identity checks, plain-language explanations, help in context, and no speculative promises. The result launched and was ready to run, but it taught me that getting a product like this adopted takes trust across the whole market, not just a clear interface.", style: "margin: 0; font-size: 17px; line-height: 1.65; color: #454039;" },
+        { html: "I designed CapChainX as a compliance-first ICO platform that put clarity, openness, and trust ahead of speed and hype. It guided companies through a structured ICO setup with built-in guardrails, required legal documents to be reviewed, and showed fundraising progress in real time. Every decision leaned toward legitimacy: identity checks, plain-language explanations, help in context, and no speculative promises. The result launched and was ready to run, but it taught me that getting a product like this adopted takes trust across the whole market, not just a clear interface.", style: "margin: 0; font-size: 17px; line-height: 1.65; color: #454039;" },
       ],
       wrapperMargin: "0 0 32px",
       headingMargin: "0 0 24px",
@@ -530,7 +530,7 @@ export const caseStudies: CaseStudy[] = [
       { n: "04", text: "Financial products need more than good design: a ready market, confident regulators, and a few success stories matter as much as usability." },
       { n: "05", text: "It taught me the difference between solving practical problems (launching an ICO) and human ones (getting people to trust crypto equity), and it changed how I think about whether a product truly fits its market." }
     ],
-    nextSlug: "invoisure",
+    nextSlug: "free-musictribe",
   },
   {
     slug: "free-musictribe",
@@ -539,18 +539,18 @@ export const caseStudies: CaseStudy[] = [
     eyebrow: "№ 04, TRUST-FIRST MARKETPLACE",
     tagline: "A member-to-member gear marketplace that turned a global music community's conversations into real sales. When leadership cut payments partway through, I rebuilt the platform around identity and reputation, and it still shipped.",
     taglineMaxWidth: "580px",
-    heroImage: { id: "freemt-hero", src: "/assets/free-musictribe-hero.png", frame: { ar: 1.333333, s: 1.152776820654521, x: 7.638841032726051, y: 3.034406936170786 } },
+    heroImage: { id: "freemt-hero", src: "/assets/free-musictribe-hero.webp", frame: { ar: 1.333333, s: 1.152776820654521, x: 7.638841032726051, y: 3.034406936170786 } },
     meta: [
-      { label: "COMPANY", value: "MusicTribe" },
+      { label: "COMPANY", value: "Music Tribe" },
       { label: "DURATION", value: "~1.5 years (V1 to launch-approved)" },
-      { label: "TEAM", value: "Cross-functional team across product, business, and engineering" },
+      { label: "TEAM", value: "Sole designer on an 8-person team (1 BA, 4 engineers, 2 QA)" },
       { label: "MY ROLE", value: "End-to-end UX/UI Designer, Design System Owner, Marketplace Research Lead" }
     ],
     problem: {
       eyebrow: "THE PROBLEM",
       heading: "A thriving community that stopped at conversation",
-      lead: "MusicTribe had a thriving community platform built for musicians to connect and interact, but it was never designed for commerce.",
-      body: "MusicTribe had a large global community of musicians and gear enthusiasts who talked, followed its brands, and shared knowledge every day. But whenever a member wanted to actually buy or sell gear, they left, taking the deal, and its value, to <strong>Reverb, eBay, and other outside platforms</strong>. The activity <strong>stopped at conversation</strong>, and the sales it created went to competitors. The goal was to take the community past talking into real buying and selling, and keep that activity, and its value, inside MusicTribe.",
+      lead: "Music Tribe had a thriving community platform built for musicians to connect and interact, but it was never designed for commerce.",
+      body: "Music Tribe had a large global community of musicians and gear enthusiasts who talked, followed its brands, and shared knowledge every day. But whenever a member wanted to actually buy or sell gear, they left, taking the deal, and its value, to <strong>Reverb, eBay, and other outside platforms</strong>. The activity <strong>stopped at conversation</strong>, and the sales it created went to competitors. The goal was to take the community past talking into real buying and selling, and keep that activity, and its value, inside Music Tribe.",
     },
     challenge: {
       eyebrow: "THE CHALLENGE",
@@ -592,8 +592,8 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         num: "04",
-        phase: "Shipping a complete V1, with no deferrals",
-        description: "I delivered the full platform and a dedicated design system, and it was approved for public launch with nothing cut, unusual for a project this big.",
+        phase: "Shipping the revised V1 in full",
+        description: "I delivered the full platform and a dedicated design system, and it was approved for public launch with nothing else cut, unusual for a project this big.",
         details: [
           "Shipped buyer and seller dashboards, verification flows, and an offer/bidding system",
           "Built a complete design system to keep a wide feature set consistent and easy to grow",
@@ -637,7 +637,7 @@ export const caseStudies: CaseStudy[] = [
     evidence: [
       { signal: "Shipped, not shelved", description: "Stakeholders approved the direction and the marketplace launched publicly with every adjusted V1 feature, a full product, not a pilot." },
       { signal: "A business decision, absorbed", description: "When management pulled the payment system partway through, I rebuilt the trust model around non-payment methods instead of cutting the marketplace down." },
-      { signal: "Patterns over invention", description: "Studying Reverb, eBay, and social-platform verification let me adapt proven trust patterns to MusicTribe's community instead of guessing." }
+      { signal: "Patterns over invention", description: "Studying Reverb, eBay, and social-platform verification let me adapt proven trust patterns to Music Tribe's community instead of guessing." }
     ],
     insight: { eyebrow: "KEY INSIGHT", text: "In a marketplace, trust <em style=\"font-style: normal; color: inherit;\">is</em> the business. Every verification step and rating is what keeps people buying and selling inside your platform, instead of taking their deals somewhere else.", style: "margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.2; letter-spacing: -0.01em;" },
     solution: {
@@ -652,8 +652,8 @@ export const caseStudies: CaseStudy[] = [
     },
     outcomesHead: { eyebrow: "IMPACT & OUTCOMES", heading: "What shipped" },
     outcomes: [
-      { metric: "Shipped to production, zero deferrals", description: "All adjusted V1 features launched publicly with stakeholder approval, a complete marketplace, not a trimmed pilot." },
-      { metric: "Community turned into a marketplace", description: "Gave a global community its first proper way to trade gear on the platform, keeping activity and value inside MusicTribe." },
+      { metric: "Revised V1 shipped in full", description: "All adjusted V1 features launched publicly with stakeholder approval, a complete marketplace, not a trimmed pilot. It ran for about a year." },
+      { metric: "Community turned into a marketplace", description: "Gave a global community its first proper way to trade gear on the platform, keeping activity and value inside Music Tribe." },
       { metric: "Trust rebuilt without payments", description: "Layered verification, ratings, and activity records replaced the removed payment safety net and kept the platform solid." },
       { metric: "A design system built to scale", description: "A reusable system kept a broad feature set consistent and ready to grow." }
     ],
@@ -664,7 +664,7 @@ export const caseStudies: CaseStudy[] = [
       { n: "03", text: "As a senior designer, I'd have pushed harder for a payment system and dedicated moderation as core parts of the product, not optional extras." },
       { n: "04", text: "Too little support hurt adoption. Users didn't have help at the exact moments that make or break trust in a marketplace." }
     ],
-    nextSlug: "capchainx",
+    nextSlug: "hey-uli",
   },
 ];
 

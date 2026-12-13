@@ -13,7 +13,7 @@ export interface WorkCard {
   background: string;
   color: string;
   borderLeft: string;
-  /** "01 / 04" colour — CapchainX uses a lighter blue on its navy panel. */
+  /** "01 / 04" colour — CapChainX uses a lighter blue on its navy panel. */
   numberColor: string;
   tagBorder: string;
   tags: string[];
@@ -53,13 +53,13 @@ export const workCards: WorkCard[] = [
     numberColor: "#2683C6",
     tagBorder: "1px solid rgba(245,241,232,0.32)",
     tags: ["AI-Native Support", "Intent Detection", "Conversational UX"],
-    outcome: "Shipped to public production. Static forms became a conversation, and agents get cleaner handoffs.",
+    outcome: "Shipped to public production. The support team reported fewer tickets reaching agents.",
     role: "Role: Sole Product Designer",
     roleColor: "#A79E8E",
     ctaBackground: "#F5F1E8",
     ctaColor: "#1B1916",
     ctaShadow: "0 12px 28px rgba(0,0,0,0.35)",
-    image: "/assets/hey-uli-landing.png",
+    image: "/assets/hey-uli-landing.webp",
     imageBorder: "2px solid #F5F1E8",
     imageShadow: "0 30px 60px rgba(0,0,0,0.35)",
     imageRotate: "-1.2deg",
@@ -87,7 +87,7 @@ export const workCards: WorkCard[] = [
     ctaBackground: "#1B1916",
     ctaColor: "#F5F1E8",
     ctaShadow: "0 12px 28px rgba(0,0,0,0.25)",
-    image: "/assets/invoisure-hero.png",
+    image: "/assets/invoisure-hero.webp",
     imageBorder: "2px solid #1B1916",
     imageShadow: "0 30px 60px rgba(0,0,0,0.22)",
     imageRotate: "1.2deg",
@@ -98,7 +98,7 @@ export const workCards: WorkCard[] = [
   {
     slug: "capchainx",
     number: "03 / 04",
-    title: "CapchainX",
+    title: "CapChainX",
     background: "#192A51",
     color: "#F5F1E8",
     borderLeft: "1px solid rgba(245,241,232,0.14)",
@@ -111,7 +111,7 @@ export const workCards: WorkCard[] = [
     ctaBackground: "#F5F1E8",
     ctaColor: "#192A51",
     ctaShadow: "0 12px 28px rgba(0,0,0,0.35)",
-    image: "/assets/capchainx-hero.png",
+    image: "/assets/capchainx-hero.webp",
     imageBorder: "2px solid #F5F1E8",
     imageShadow: "0 30px 60px rgba(0,0,0,0.4)",
     imageRotate: "-1.2deg",
@@ -129,13 +129,13 @@ export const workCards: WorkCard[] = [
     numberColor: "#2683C6",
     tagBorder: "1px solid rgba(245,241,232,0.32)",
     tags: ["C2C Marketplace", "Trust & Identity", "Design System"],
-    outcome: "Leadership cut payments mid-build. I rebuilt it around identity and reputation, and it still shipped.",
+    outcome: "Leadership cut payments mid-build. I rebuilt it around identity and reputation, and it still shipped and ran for about a year.",
     role: "Role: Product Designer",
     roleColor: "#A79E8E",
     ctaBackground: "#F5F1E8",
     ctaColor: "#262019",
     ctaShadow: "0 12px 28px rgba(0,0,0,0.35)",
-    image: "/assets/free-musictribe-hero.png",
+    image: "/assets/free-musictribe-hero.webp",
     imageBorder: "2px solid #F5F1E8",
     imageShadow: "0 30px 60px rgba(0,0,0,0.4)",
     imageRotate: "1.2deg",

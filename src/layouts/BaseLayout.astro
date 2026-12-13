@@ -12,7 +12,7 @@ export interface Props {
 
 const {
   title,
-  description = "Senior Product Designer with 17+ years turning complex fintech, SaaS, and AI products into clear, human experiences.",
+  description = "Senior Product Designer with 13+ years in product design, turning complex fintech, SaaS, and AI products into clear, human experiences.",
   background,
   selectionBg,
   selectionColor,
@@ -32,6 +32,11 @@ const hex = background.replace("#", "");
 const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const brightness = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000;
 const pageTheme = brightness < 128 ? "dark" : "light";
+
+// Link-preview metadata. Absolute URLs, because Slack, LinkedIn and email
+// clients fetch the card from outside the site.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(withBase("/assets/og-image.jpg"), Astro.site).href;
 ---
 
 <!doctype html>
@@ -41,6 +46,17 @@ const pageTheme = brightness < 128 ? "dark" : "light";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DJ Delos Santos" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="DJ Delos Santos, Senior Product Designer" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
