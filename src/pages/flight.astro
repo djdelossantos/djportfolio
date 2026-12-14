@@ -1,0 +1,961 @@
+---
+/**
+ * EXPERIMENT: "Flight Plan" homepage.
+ *
+ * Same content as the classic homepage (index.astro), retold as one continuous
+ * flight through a 3D world: a tangle you can comb straight, that resolves into
+ * a product screen, then a drone-led tour past each case study to a landing
+ * pad at the contact section. See scripts/flight/ for the scene.
+ *
+ * Everything readable is plain HTML. Motion off (OS setting, the toggle, or no
+ * WebGL) removes the canvas and leaves a complete, static page.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { workCards } from "../data/workCards";
+import { STATEMENT_WORDS, isAccentWord } from "../data/statement";
+import { testimonials } from "../data/testimonials";
+import { withBase } from "../lib/paths";
+
+const stations = workCards.map((c, i) => ({ ...c, key: 3 + i, panelLeft: i % 2 === 0 }));
+const stationData = JSON.stringify(
+  workCards.map((c) => ({ slug: c.slug, title: c.title, src: withBase(c.image), href: withBase(`/work/${c.slug}/`) })),
+);
+const plan = [
+  { key: 0, id: "top", label: "Start" },
+  { key: 1, id: "hello", label: "Hello" },
+  ...stations.map((s) => ({ key: s.key, id: `case-${s.slug}`, label: s.title })),
+  { key: 8, id: "voices", label: "Voices" },
+  { key: 9, id: "contact", label: "Contact" },
+];
+---
+
+<BaseLayout
+  title="DJ Delos Santos — Senior Product Designer"
+  description="Dan Joseph (DJ) Delos Santos — Senior Product Designer with 13+ years in product design, turning complex fintech, SaaS, and AI products into clear, human experiences."
+  background="#0A1124"
+  selectionBg="#2683C6"
+  selectionColor="#F5F1E8"
+>
+  {/* Start in the static layout; the flight script lifts it once WebGL is up. */}
+  <script is:inline>document.documentElement.classList.add("fl-static");</script>
+  <script type="application/json" data-fl-stations set:html={stationData} />
+  <canvas class="fl-canvas" data-fl-canvas aria-hidden="true"></canvas>
+  <div class="fl-vignette" aria-hidden="true"></div>
+
+  <header class="fl-top">
+    <a class="fl-mark" href="#top">DJ Delos Santos</a>
+    <div class="fl-top-right">
+      <span class="fl-open"><span class="fl-pulse" aria-hidden="true"></span>Open to opportunities</span>
+      <button class="fl-motion" type="button" data-fl-motion aria-pressed="true">Motion on</button>
+      <a class="fl-top-link" href="#contact">Contact</a>
+    </div>
+  </header>
+
+  <nav class="fl-plan" aria-label="Flight plan">
+    <p class="fl-plan-title">Flight plan</p>
+    <ol>
+      {
+        plan.map((w) => (
+          <li>
+            <a href={`#${w.id}`} data-fl-way={w.key}>
+              <span class="fl-plan-n">{String(w.key).padStart(2, "0")}</span>
+              <span class="fl-plan-l">{w.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  <div class="fl-readout" aria-hidden="true">
+    <span data-fl-readout>WP 00 · START</span>
+    <span class="fl-bar"><span data-fl-bar></span></span>
+  </div>
+
+  <main class="fl-main">
+    <!-- 00 HERO -->
+    <section id="top" class="fl-sec fl-hero" data-fl-key="0" data-fl-label="Start">
+      <div class="fl-hero-copy" data-fl-fade="0">
+        <p class="fl-eyebrow">Senior Product Designer <span>· 13+ years in product design</span></p>
+        <h1 class="fl-name">DJ Delos<br />Santos</h1>
+        <p class="fl-pitch">I make complex fintech, SaaS, and AI products simple enough to ship.</p>
+        <p class="fl-loc">Based in the Philippines <span aria-hidden="true">&#127477;&#127469;</span></p>
+      </div>
+      <div class="fl-hint" data-fl-hint aria-hidden="true">
+        <p class="fl-hint-comb">
+          <span class="fl-hint-desk">Run your cursor through the tangle to untangle it.</span>
+          <span class="fl-hint-touch">Swipe sideways across the tangle to untangle it.</span>
+          <span class="fl-meter">Untangled <b data-fl-meter>0%</b></span>
+        </p>
+        <p class="fl-praise" data-fl-praise hidden>That's the job. Scroll to see it ship.</p>
+        <p class="fl-hint-scroll">Scroll to fly <span>&darr;</span></p>
+      </div>
+    </section>
+
+    <!-- 01 HELLO -->
+    <section id="hello" class="fl-sec fl-sticky-sec" style="--h: 240vh;" data-fl-key="1" data-fl-label="Hello" data-fl-sticky>
+      <div class="fl-stick">
+        <div class="fl-intro" data-fl-fade="1">
+          <p class="fl-kicker">Hello, I'm DJ</p>
+          <h2 class="fl-statement">
+            {
+              STATEMENT_WORDS.map((word) => (
+                <span data-fl-word data-lit data-accent={isAccentWord(word) ? "" : undefined}>
+                  {word + " "}
+                </span>
+              ))
+            }
+          </h2>
+          <p class="fl-body">
+            I've been designing since 2007, five of those years leading a design team, and most recently I led AI-native
+            product design. Most of the work happens before the first screen, while everyone still disagrees about what
+            we're building.
+          </p>
+          <div class="fl-id">
+            <img src={withBase("/assets/hero-portrait.webp")} alt="Dan Joseph Delos Santos" width="72" height="90" />
+            <div>
+              <p class="fl-id-name">Dan Joseph Delos Santos</p>
+              <ul class="fl-pills">
+                <li>Fintech</li>
+                <li>SaaS</li>
+                <li>AI-Powered Products</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 WORK -->
+    <section id="work" class="fl-sec fl-sticky-sec" style="--h: 170vh;" data-fl-key="2" data-fl-label="Case studies" data-fl-sticky>
+      <div class="fl-stick">
+        <div class="fl-work-head" data-fl-fade="2">
+          <p class="fl-kicker">Selected work</p>
+          <h2 class="fl-h2">Case Studies</h2>
+          <p class="fl-body">
+            Four products across AI support, SaaS operations, fintech, and community marketplaces — three shipped to
+            production, one handed over mid-build.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03-06 STATIONS -->
+    {
+      stations.map((s) => (
+        <section
+          id={`case-${s.slug}`}
+          class="fl-sec fl-sticky-sec"
+          style="--h: 230vh;"
+          data-fl-key={s.key}
+          data-fl-label={s.title}
+          data-fl-sticky
+        >
+          <div class="fl-stick">
+            <article class={`fl-card ${s.panelLeft ? "fl-card-right" : "fl-card-left"}`} data-fl-fade={s.key}>
+              <img class="fl-card-shot" src={withBase(s.image)} alt={s.title} loading="lazy" />
+              <p class="fl-card-n">{s.number}</p>
+              <h3 class="fl-card-title">{s.title}</h3>
+              <ul class="fl-tags">
+                {s.tags.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+              <p class="fl-card-outcome">{s.outcome}</p>
+              <p class="fl-card-role">{s.role}</p>
+              <a class="fl-cta" href={withBase(`/work/${s.slug}/`)}>
+                Open case <span aria-hidden="true">&rarr;</span>
+              </a>
+            </article>
+          </div>
+        </section>
+      ))
+    }
+
+    <!-- 07 NDA -->
+    <section id="nda" class="fl-sec fl-sticky-sec" style="--h: 170vh;" data-fl-key="7" data-fl-label="Restricted" data-fl-sticky>
+      <div class="fl-stick">
+        <div class="fl-nda" data-fl-fade="7">
+          <p class="fl-kicker">Restricted airspace</p>
+          <p class="fl-nda-text">
+            Not shown: several years of payment and transaction workflows for an enterprise payments platform, under NDA.
+            Happy to talk through the thinking, without the screens.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 VOICES -->
+    <section id="voices" class="fl-sec fl-voices" data-fl-key="8" data-fl-label="Voices">
+      <h2 class="fl-h2">In their <span>words</span></h2>
+      <div class="fl-quotes">
+        {
+          testimonials.map((t) => (
+            <blockquote class="fl-quote">
+              <p>{t.quote}</p>
+              <footer>
+                <p class="fl-quote-name">{t.name}</p>
+                <p class="fl-quote-role">{t.role}</p>
+              </footer>
+            </blockquote>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 09 CONTACT -->
+    <section id="contact" class="fl-sec fl-contact" data-fl-key="9" data-fl-label="Contact">
+      <div class="fl-contact-top">
+        <p class="fl-kicker">[Contact]</p>
+        <a class="fl-email" href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
+        <div class="fl-links">
+          <a href="https://www.linkedin.com/in/djdelossantos" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
+          <a href="https://calendly.com/djdelossantos" target="_blank" rel="noopener noreferrer">Book a call &#8599;</a>
+        </div>
+      </div>
+      <h2 class="fl-cta-line">I design what can <span>actually get built.</span></h2>
+      <div class="fl-meta">
+        <span>BASED IN THE PHILIPPINES, FULL-TIME, REMOTE, OR RELOCATION</span>
+        <span class="fl-meta-right">
+          <span>&copy; 2026 DJ DELOS SANTOS</span>
+          <span>DESIGNED BY DJ &middot; BUILT WITH ASTRO AND CLAUDE CODE</span>
+        </span>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import { initFlight } from "../scripts/flight/main";
+  initFlight();
+</script>
+
+<style is:global>
+  :root {
+    --fl-bg: #0a1124;
+    --fl-ink: #f5f1e8;
+    --fl-dim: rgba(245, 241, 232, 0.62);
+    --fl-blue: #2683c6;
+    --fl-blue-hi: #5fb2f0;
+    --fl-yellow: #fff379;
+    --fl-glass: rgba(10, 17, 36, 0.72);
+    --fl-line: rgba(245, 241, 232, 0.14);
+  }
+  html[data-fl-hover],
+  html[data-fl-hover] body {
+    cursor: pointer;
+  }
+  body {
+    color: var(--fl-ink);
+    font-family: "Roboto Slab", Georgia, serif;
+  }
+  .fl-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
+    display: block;
+    z-index: 0;
+  }
+  .fl-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(4, 7, 18, 0.55) 100%),
+      linear-gradient(to bottom, rgba(4, 7, 18, 0.35), transparent 18%, transparent 82%, rgba(4, 7, 18, 0.45));
+  }
+  .fl-static .fl-canvas,
+  .fl-static .fl-vignette,
+  .fl-static .fl-hint,
+  .fl-static .fl-readout {
+    display: none;
+  }
+  .fl-main {
+    position: relative;
+    z-index: 2;
+  }
+  :focus-visible {
+    outline: 2px solid var(--fl-yellow);
+    outline-offset: 3px;
+  }
+
+  /* ---- Chrome ---------------------------------------------------------- */
+  .fl-top {
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 40px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .fl-top a,
+  .fl-top button {
+    pointer-events: auto;
+  }
+  .fl-mark {
+    font-family: "Caprasimo", serif;
+    font-size: 20px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fl-ink);
+    text-decoration: none;
+  }
+  .fl-top-right {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+  }
+  .fl-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fl-dim);
+  }
+  .fl-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fl-yellow);
+    box-shadow: 0 0 0 0 rgba(255, 243, 121, 0.6);
+    animation: flPulse 2s infinite;
+  }
+  @keyframes flPulse {
+    70% {
+      box-shadow: 0 0 0 10px rgba(255, 243, 121, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(255, 243, 121, 0);
+    }
+  }
+  .fl-motion,
+  .fl-top-link {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: var(--fl-ink);
+    background: rgba(245, 241, 232, 0.06);
+    border: 1px solid var(--fl-line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    text-decoration: none;
+  }
+  .fl-motion[aria-pressed="false"] {
+    color: var(--fl-dim);
+  }
+  .fl-static .fl-pulse {
+    animation: none;
+  }
+
+  .fl-plan {
+    position: fixed;
+    z-index: 9;
+    left: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .fl-plan-title {
+    margin: 0 0 14px;
+    color: var(--fl-blue-hi);
+  }
+  .fl-plan ol {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 12px;
+    border-left: 1px solid var(--fl-line);
+    display: grid;
+    gap: 10px;
+  }
+  .fl-plan a {
+    display: flex;
+    gap: 10px;
+    color: rgba(245, 241, 232, 0.42);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .fl-plan a:hover,
+  .fl-plan a[data-active] {
+    color: var(--fl-ink);
+  }
+  .fl-plan a[data-active] .fl-plan-n {
+    color: var(--fl-yellow);
+  }
+  .fl-plan-l {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+  .fl-plan:hover .fl-plan-l,
+  .fl-plan a[data-active] .fl-plan-l,
+  .fl-plan a:focus-visible .fl-plan-l {
+    opacity: 1;
+    transform: none;
+  }
+  .fl-static .fl-plan {
+    display: none;
+  }
+
+  .fl-readout {
+    position: fixed;
+    z-index: 9;
+    left: 40px;
+    bottom: 26px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--fl-dim);
+  }
+  .fl-bar {
+    width: 120px;
+    height: 2px;
+    background: var(--fl-line);
+    overflow: hidden;
+  }
+  .fl-bar span {
+    display: block;
+    height: 100%;
+    background: var(--fl-yellow);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  /* ---- Sections -------------------------------------------------------- */
+  .fl-sec {
+    position: relative;
+  }
+  .fl-sticky-sec {
+    height: var(--h, 200vh);
+  }
+  .fl-stick {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: 0 8vw 0 13vw;
+    box-sizing: border-box;
+  }
+  [data-fl-fade] {
+    will-change: opacity, transform;
+  }
+  .fl-kicker {
+    margin: 0 0 18px;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--fl-blue-hi);
+  }
+  .fl-h2 {
+    margin: 0 0 22px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(44px, 6vw, 88px);
+    line-height: 0.95;
+  }
+  .fl-h2 span {
+    color: var(--fl-blue-hi);
+  }
+  .fl-body {
+    margin: 0;
+    max-width: 520px;
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--fl-dim);
+  }
+
+  /* Hero */
+  .fl-hero {
+    height: 100vh;
+    height: 100svh;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    padding: 0 8vw 0 13vw;
+    box-sizing: border-box;
+    touch-action: pan-y;
+  }
+  .fl-hero-copy {
+    max-width: 640px;
+  }
+  .fl-eyebrow {
+    margin: 0 0 22px;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fl-ink);
+  }
+  .fl-eyebrow span {
+    color: var(--fl-dim);
+  }
+  .fl-name {
+    margin: 0;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(64px, 9.4vw, 150px);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--fl-ink);
+  }
+  .fl-pitch {
+    margin: 28px 0 0;
+    max-width: 470px;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--fl-ink);
+  }
+  .fl-loc {
+    margin: 18px 0 0;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--fl-dim);
+  }
+  .fl-hint {
+    position: absolute;
+    right: 8vw;
+    bottom: 7vh;
+    text-align: right;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fl-dim);
+    pointer-events: none;
+  }
+  .fl-hint p {
+    margin: 0 0 10px;
+  }
+  .fl-hint-comb {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fl-hint-touch {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .fl-hint-desk {
+      display: none;
+    }
+    .fl-hint-touch {
+      display: inline;
+    }
+  }
+  .fl-meter b {
+    color: var(--fl-blue-hi);
+    font-weight: 600;
+  }
+  .fl-praise {
+    color: var(--fl-yellow);
+  }
+  .fl-hint-scroll {
+    color: var(--fl-ink);
+  }
+  .fl-hint-scroll span {
+    display: inline-block;
+    animation: flBob 1.6s ease-in-out infinite;
+  }
+  @keyframes flBob {
+    50% {
+      transform: translateY(5px);
+    }
+  }
+
+  /* Hello */
+  .fl-intro {
+    max-width: 560px;
+  }
+  .fl-statement {
+    margin: 0 0 26px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(30px, 3.4vw, 50px);
+    line-height: 1.12;
+  }
+  .fl-statement [data-fl-word] {
+    color: rgba(245, 241, 232, 0.22);
+    transition: color 0.35s ease;
+  }
+  .fl-statement [data-fl-word][data-lit] {
+    color: var(--fl-ink);
+  }
+  .fl-statement [data-fl-word][data-accent][data-lit] {
+    color: var(--fl-blue-hi);
+  }
+  .fl-id {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 28px;
+  }
+  .fl-id img {
+    width: 72px;
+    height: 90px;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 10px;
+    border: 2px solid var(--fl-ink);
+  }
+  .fl-id-name {
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+  .fl-pills,
+  .fl-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .fl-pills li,
+  .fl-tags li {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border: 1px solid rgba(245, 241, 232, 0.3);
+    border-radius: 999px;
+  }
+
+  /* Work head */
+  .fl-work-head {
+    max-width: 560px;
+  }
+
+  /* Case cards */
+  .fl-card {
+    width: min(440px, 100%);
+    padding: 34px 34px 30px;
+    background: var(--fl-glass);
+    border: 1px solid var(--fl-line);
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+    box-sizing: border-box;
+  }
+  .fl-card-right {
+    margin-left: auto;
+  }
+  .fl-card-left {
+    margin-right: auto;
+  }
+  .fl-card-shot {
+    display: none;
+  }
+  .fl-card-n {
+    margin: 0 0 12px;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    color: var(--fl-yellow);
+  }
+  .fl-card-title {
+    margin: 0 0 18px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(36px, 3.6vw, 54px);
+    line-height: 1;
+  }
+  .fl-card-outcome {
+    margin: 20px 0 10px;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .fl-card-role {
+    margin: 0 0 24px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--fl-dim);
+  }
+  .fl-cta {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 24px;
+    border-radius: 999px;
+    background: var(--fl-ink);
+    color: #10182f;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.25s ease;
+  }
+  .fl-cta:hover {
+    transform: translateY(-2px);
+  }
+
+  /* NDA */
+  .fl-stick:has(.fl-nda) {
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10vh;
+  }
+  .fl-nda {
+    max-width: 620px;
+    padding: 26px 30px;
+    background: var(--fl-glass);
+    border: 1px dashed rgba(255, 243, 121, 0.45);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    text-align: center;
+  }
+  .fl-nda .fl-kicker {
+    color: var(--fl-yellow);
+  }
+  .fl-nda-text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* Voices */
+  .fl-voices {
+    padding: 30vh 8vw 40vh 13vw;
+  }
+  .fl-quotes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .fl-quote {
+    margin: 0;
+    padding: 30px 28px;
+    background: var(--fl-glass);
+    border: 1px solid var(--fl-line);
+    border-radius: 18px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+  }
+  .fl-quote > p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .fl-quote-name {
+    margin: 0 0 4px;
+    font-weight: 600;
+  }
+  .fl-quote-role {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--fl-dim);
+  }
+  .fl-quotes .fl-quote:nth-child(2) {
+    transform: translateY(48px);
+  }
+
+  /* Contact */
+  .fl-contact {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 120px 8vw 28px 13vw;
+    box-sizing: border-box;
+  }
+  .fl-email {
+    font-size: clamp(22px, 2.6vw, 34px);
+    color: var(--fl-ink);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(245, 241, 232, 0.4);
+  }
+  .fl-links {
+    display: flex;
+    gap: 28px;
+    margin-top: 22px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .fl-links a {
+    color: var(--fl-dim);
+    text-decoration: none;
+  }
+  .fl-links a:hover {
+    color: var(--fl-ink);
+  }
+  .fl-cta-line {
+    margin: 0;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(48px, 8vw, 132px);
+    line-height: 0.95;
+    text-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  }
+  .fl-cta-line span {
+    display: block;
+    color: var(--fl-blue-hi);
+  }
+  .fl-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--fl-line);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: rgba(245, 241, 232, 0.5);
+  }
+  .fl-meta-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+
+  /* ---- Motion off: a plain, complete document --------------------------- */
+  .fl-static body {
+    background:
+      radial-gradient(80% 60% at 80% 0%, rgba(38, 131, 198, 0.18), transparent 60%),
+      var(--fl-bg);
+  }
+  .fl-static .fl-sticky-sec {
+    height: auto;
+  }
+  .fl-static .fl-stick {
+    position: static;
+    height: auto;
+    padding-top: 14vh;
+    padding-bottom: 14vh;
+  }
+  .fl-static .fl-card {
+    margin: 0;
+    width: min(760px, 100%);
+  }
+  .fl-static .fl-card-shot {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    border: 2px solid var(--fl-ink);
+  }
+  .fl-static .fl-stick:has(.fl-nda) {
+    justify-content: flex-start;
+  }
+  .fl-static .fl-nda {
+    text-align: left;
+  }
+  .fl-static .fl-voices {
+    padding-top: 10vh;
+    padding-bottom: 14vh;
+  }
+
+  /* ---- Narrow screens ---------------------------------------------------- */
+  @media (max-width: 860px) {
+    .fl-top {
+      padding: 16px 18px;
+    }
+    .fl-open,
+    .fl-top-link {
+      display: none;
+    }
+    .fl-plan {
+      display: none;
+    }
+    .fl-readout {
+      left: 18px;
+      bottom: 14px;
+    }
+    .fl-hero {
+      align-items: flex-end;
+      padding: 0 20px 22vh;
+    }
+    .fl-name {
+      font-size: clamp(56px, 16vw, 90px);
+    }
+    .fl-pitch {
+      font-size: 18px;
+    }
+    .fl-hint {
+      left: 20px;
+      right: 20px;
+      bottom: 6vh;
+      text-align: left;
+    }
+    .fl-hint-comb {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+    .fl-stick {
+      align-items: flex-end;
+      padding: 0 16px 9vh;
+    }
+    .fl-intro,
+    .fl-work-head {
+      padding: 22px;
+      background: var(--fl-glass);
+      border: 1px solid var(--fl-line);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .fl-statement {
+      font-size: 26px;
+    }
+    .fl-body {
+      font-size: 15px;
+    }
+    .fl-id {
+      display: none;
+    }
+    .fl-card {
+      margin: 0 auto;
+      padding: 24px 22px;
+    }
+    .fl-card-title {
+      font-size: 34px;
+    }
+    .fl-card-outcome {
+      font-size: 15px;
+      margin-top: 14px;
+    }
+    .fl-stick:has(.fl-nda) {
+      padding-bottom: 9vh;
+    }
+    .fl-voices {
+      padding: 20vh 16px 30vh;
+    }
+    .fl-quotes {
+      grid-template-columns: 1fr;
+    }
+    .fl-quotes .fl-quote:nth-child(2) {
+      transform: none;
+    }
+    .fl-contact {
+      padding: 100px 20px 24px;
+    }
+    .fl-static .fl-stick {
+      padding: 8vh 16px;
+    }
+  }
+</style>
