@@ -64,7 +64,7 @@ export function buildLayout(mobile: boolean): Layout {
       cam[KF.station0 + i] = v(-side * 0.9, 1.1, s.z + 10.6);
       // Aim past the panel toward the middle so it sits in its own half of
       // the frame, leaving the other half for the HTML card.
-      look[KF.station0 + i] = v(s.x * 0.12, 0.75, s.z);
+      look[KF.station0 + i] = v(s.x * 0.33, 0.75, s.z);
     });
     cam[KF.nda] = v(0, 1.0, nda.z + 7.4);
     look[KF.nda] = v(0, 0.55, nda.z);
