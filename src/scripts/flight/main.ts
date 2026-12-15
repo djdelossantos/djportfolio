@@ -412,7 +412,11 @@ function initChat(): void {
   io.observe(msgs[0]!.parentElement!);
 }
 
-/** The tool icons in "what I do" are stickers: drag them, throw them, they bounce. */
+/**
+ * The tool icons in "what I do" are stickers: drag them, throw them, they
+ * bounce off the walls and knock into each other. Each one is a disc of equal
+ * mass; the one being dragged acts like a hand (it pushes, nothing pushes it).
+ */
 function initStickers(): { step(dt: number): void; clamp(): void } | null {
   const box = document.querySelector<HTMLElement>("[data-fl-stickers]");
   if (!box) return null;
@@ -430,6 +434,8 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
     ly: 0,
     lt: 0,
   }));
+  const RESTITUTION = 0.82; // how bouncy a sticker-on-sticker hit is
+  const HIT = 0.72; // contact distance as a share of the icon box (the artwork has padding and rounded corners)
   const bounds = () => {
     const b = box.getBoundingClientRect();
     return { w: b.width, h: b.height, left: b.left, top: b.top };
@@ -487,17 +493,78 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
     s.el.addEventListener("pointerup", release);
     s.el.addEventListener("pointercancel", release);
   });
+  // Sticker-on-sticker collisions: push apart, then trade momentum along the
+  // line between their centres.
+  const collide = () => {
+    let hit = false;
+    for (let i = 0; i < st.length; i++) {
+      for (let j = i + 1; j < st.length; j++) {
+        const a = st[i]!;
+        const c = st[j]!;
+        if (a.drag && c.drag) continue;
+        const wa = a.el.offsetWidth;
+        const wc = c.el.offsetWidth;
+        const dx = c.x + wc / 2 - (a.x + wa / 2);
+        const dy = c.y + wc / 2 - (a.y + wa / 2);
+        const d = Math.hypot(dx, dy) || 0.01;
+        const min = ((wa + wc) / 2) * HIT;
+        if (d >= min) continue;
+        hit = true;
+        const nx = dx / d;
+        const ny = dy / d;
+        const ia = a.drag ? 0 : 1;
+        const ic = c.drag ? 0 : 1;
+        const overlap = min - d;
+        a.x -= nx * overlap * (ia / (ia + ic));
+        a.y -= ny * overlap * (ia / (ia + ic));
+        c.x += nx * overlap * (ic / (ia + ic));
+        c.y += ny * overlap * (ic / (ia + ic));
+        const rel = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+        if (rel < 0) {
+          const jImp = (-(1 + RESTITUTION) * rel) / (ia + ic);
+          a.vx -= jImp * ia * nx;
+          a.vy -= jImp * ia * ny;
+          c.vx += jImp * ic * nx;
+          c.vy += jImp * ic * ny;
+          // A glancing blow sets them spinning.
+          const tang = (c.vx - a.vx) * -ny + (c.vy - a.vy) * nx;
+          a.vr -= tang * 0.25 * ia;
+          c.vr += tang * 0.25 * ic;
+        }
+      }
+    }
+    return hit;
+  };
+
   return {
     clamp: clampAll,
     step(dt) {
       const b = bounds();
+      const now = performance.now();
       for (const s of st) {
-        if (s.drag) continue;
-        if (Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.vr) < 2) continue;
-        const w = s.el.offsetWidth;
+        if (s.drag) {
+          // A held sticker that has stopped moving has no velocity to pass on.
+          if (now - s.lt > 80) s.vx = s.vy = 0;
+          continue;
+        }
+        if (Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.vr) < 2) {
+          s.vx = s.vy = s.vr = 0;
+          continue;
+        }
         s.x += s.vx * dt;
         s.y += s.vy * dt;
         s.r += s.vr * dt;
+        const f = Math.exp(-2.2 * dt);
+        s.vx *= f;
+        s.vy *= f;
+        s.vr *= Math.exp(-3 * dt);
+      }
+      // Two passes settle stacked contacts without visible overlap.
+      const hit = collide();
+      if (hit) collide();
+      for (const s of st) {
+        if (s.drag) continue;
+        const w = s.el.offsetWidth;
         if (s.x < 0 || s.x > b.w - w) {
           s.vx *= -0.7;
           s.x = Math.min(Math.max(0, s.x), b.w - w);
@@ -506,10 +573,6 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
           s.vy *= -0.7;
           s.y = Math.min(Math.max(0, s.y), b.h - w);
         }
-        const f = Math.exp(-2.2 * dt);
-        s.vx *= f;
-        s.vy *= f;
-        s.vr *= Math.exp(-3 * dt);
         place(s);
       }
     },
