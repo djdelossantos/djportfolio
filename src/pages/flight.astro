@@ -35,10 +35,11 @@ const initials = (name: string) =>
     .join("")
     .slice(0, 2);
 const tools = [
-  { src: "/assets/tool-figma.webp", alt: "Figma", x: 0.08, y: 0.1, r: -10 },
-  { src: "/assets/tool-claude.webp", alt: "Claude", x: 0.62, y: 0.05, r: 8 },
-  { src: "/assets/tool-illustrator.webp", alt: "Illustrator", x: 0.18, y: 0.62, r: 7 },
-  { src: "/assets/tool-chatgpt.webp", alt: "ChatGPT", x: 0.7, y: 0.58, r: -8 },
+  // Start positions, as fractions of the section: around the centred copy.
+  { src: "/assets/tool-figma.webp", alt: "Figma", x: 0.02, y: 0.11, r: -10 },
+  { src: "/assets/tool-claude.webp", alt: "Claude", x: 0.9, y: 0.09, r: 8 },
+  { src: "/assets/tool-illustrator.webp", alt: "Illustrator", x: 0.06, y: 0.74, r: 7 },
+  { src: "/assets/tool-chatgpt.webp", alt: "ChatGPT", x: 0.87, y: 0.7, r: -8 },
 ];
 ---
 
@@ -630,19 +631,34 @@ const tools = [
   }
 
   /* About */
+  /* Centred copy, with the tool stickers loose around it. */
   .fl-about {
+    position: relative;
     width: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 5vw;
+    height: 100%;
+    display: flex;
     align-items: center;
+    justify-content: center;
+  }
+  .fl-about-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    text-align: center;
+  }
+  .fl-about-copy .fl-body {
+    margin: 0 auto;
+    max-width: 640px;
+  }
+  .fl-about-copy .fl-pills {
+    justify-content: center;
   }
   .fl-statement {
-    margin: 0 0 24px;
+    margin: 0 0 28px;
     font-family: "Caprasimo", serif;
     font-weight: 400;
-    font-size: clamp(30px, 3.3vw, 50px);
-    line-height: 1.12;
+    font-size: clamp(32px, 4.2vw, 64px);
+    line-height: 1.1;
   }
   .fl-statement [data-fl-word] {
     color: rgba(245, 241, 232, 0.22);
@@ -674,9 +690,10 @@ const tools = [
   }
   /* Where the stickers start; once thrown they can go anywhere in the section. */
   .fl-stickers {
-    position: relative;
+    position: absolute;
+    inset: 0;
     z-index: 2;
-    height: min(52vh, 440px);
+    pointer-events: none;
   }
   .fl-stickers img {
     position: absolute;
@@ -687,6 +704,7 @@ const tools = [
     object-fit: contain;
     filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
     cursor: grab;
+    pointer-events: auto;
     touch-action: none;
     user-select: none;
   }
@@ -696,8 +714,10 @@ const tools = [
   }
   .fl-stickers-note {
     position: absolute;
-    right: 18px;
-    bottom: 14px;
+    left: 0;
+    right: 0;
+    bottom: 7vh;
+    text-align: center;
     margin: 0;
     font-size: 12px;
     letter-spacing: 0.1em;
@@ -1052,7 +1072,7 @@ const tools = [
       padding: 0 14px 12vh;
     }
     .fl-about {
-      grid-template-columns: 1fr;
+      height: auto;
     }
     .fl-stickers {
       display: none;

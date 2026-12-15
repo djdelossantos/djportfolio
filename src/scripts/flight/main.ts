@@ -411,8 +411,10 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
   const els = [...box.querySelectorAll<HTMLElement>("[data-fl-sticker]")];
   const st = els.map((el) => ({
     el,
-    x: Number(el.dataset.x) || 0,
-    y: Number(el.dataset.y) || 0,
+    fx: Number(el.dataset.x) || 0,
+    fy: Number(el.dataset.y) || 0,
+    x: 0,
+    y: 0,
     vx: 0,
     vy: 0,
     r: Number(el.dataset.r) || 0,
@@ -447,16 +449,24 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
       place(s);
     });
   };
-  // Start spread around the box, as fractions of its size.
-  const b0 = bounds();
-  st.forEach((s) => {
-    s.x *= b0.w;
-    s.y *= b0.h;
-    place(s);
-  });
+  // Start spread around the section, as fractions of its size. Until someone
+  // touches a sticker, re-place them whenever the layout changes (the page may
+  // still be settling when this runs).
+  let touched = false;
+  const layoutStart = () => {
+    const b = bounds();
+    st.forEach((s) => {
+      s.x = s.fx * b.w;
+      s.y = s.fy * b.h;
+      place(s);
+    });
+  };
+  layoutStart();
+  new ResizeObserver(() => !touched && layoutStart()).observe(box);
   st.forEach((s) => {
     s.el.addEventListener("pointerdown", (e) => {
       e.preventDefault();
+      touched = true;
       s.el.setPointerCapture(e.pointerId);
       s.drag = true;
       s.vx = s.vy = 0;
@@ -532,7 +542,7 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
   };
 
   return {
-    clamp: clampAll,
+    clamp: () => (touched ? clampAll() : layoutStart()),
     step(dt) {
       const b = bounds();
       const now = performance.now();
