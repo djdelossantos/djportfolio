@@ -20,6 +20,7 @@ import { withBase } from "../lib/paths";
 const projects = workCards.map((c, i) => ({ ...c, key: 3 + i, windowLeft: i % 2 === 0 }));
 const sceneData = JSON.stringify({
   portrait: withBase("/assets/portrait-dots.png"),
+  portraitHead: withBase("/assets/portrait-head.png"),
   windows: workCards.map((c) => ({
     slug: c.slug,
     title: c.title,

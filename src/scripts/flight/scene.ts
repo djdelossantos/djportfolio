@@ -60,7 +60,7 @@ export class Scene3D {
   /** 0 outside (cream), 1 inside (navy). Read by the page to swap text colours. */
   inside = 0;
 
-  constructor(canvas: HTMLCanvasElement, infos: WindowInfo[], portraitSrc: string, mobile: boolean) {
+  constructor(canvas: HTMLCanvasElement, infos: WindowInfo[], portraitSrc: string, portraitHeadSrc: string, mobile: boolean) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(mobile ? 52 : 40, 1, 0.05, 260);
@@ -68,7 +68,7 @@ export class Scene3D {
     this.path = new Path(this.layout);
     this.scene.fog = new THREE.Fog(INSIDE, 18, 60);
 
-    this.portrait = new Portrait(portraitSrc, mobile ? 5.6 : 6.1, this.layout.headOnly);
+    this.portrait = new Portrait(this.layout.headOnly ? portraitHeadSrc : portraitSrc, mobile ? 5.6 : 6.1, this.layout.headOnly);
     this.portrait.setGroupScale(this.layout.portraitScale);
     this.portrait.group.position.copy(this.layout.portraitStart);
     this.scene.add(this.portrait.group);
@@ -141,11 +141,11 @@ export class Scene3D {
   /** Screen position (px) of a point just above the portrait's head, for the speech bubble. */
   bubbleAnchor(out: THREE.Vector2, w: number, h: number): boolean {
     const P = this.portrait;
-    // Beside the head, at eye level (the eyes sit 30% down the artwork).
+    // Beside the head, at eye level.
     // Head-only: the bubble goes on the left, toward the copy, since the
     // head runs off the right edge of the screen.
     const x = P.headOnly ? -P.halfW * 0.98 : P.halfW * (this.layout.mobile ? 1.05 : 0.92);
-    const p = this.tmp.set(x, P.halfH * 0.42, 0.9);
+    const p = this.tmp.set(x, P.eyeY, 0.9);
     this.portrait.points.localToWorld(p).project(this.camera);
     out.set(((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h);
     return p.z < 1;

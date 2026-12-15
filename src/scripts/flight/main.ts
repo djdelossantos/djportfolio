@@ -64,7 +64,7 @@ export function initFlight(): void {
   const canvas = document.querySelector<HTMLCanvasElement>("[data-fl-canvas]");
   const dataEl = document.querySelector<HTMLScriptElement>("[data-fl-data]");
   if (!canvas || !dataEl) return;
-  const data = JSON.parse(dataEl.textContent || "{}") as { windows: WindowInfo[]; portrait: string };
+  const data = JSON.parse(dataEl.textContent || "{}") as { windows: WindowInfo[]; portrait: string; portraitHead: string };
 
   const sections = [...document.querySelectorAll<HTMLElement>("[data-fl-key]")];
   const fades = [...document.querySelectorAll<HTMLElement>("[data-fl-fade]")];
@@ -280,7 +280,7 @@ export function initFlight(): void {
     root.classList.remove("fl-static");
     root.classList.add("fl-3d");
     mobile = innerWidth < MOBILE_BELOW;
-    world = new Scene3D(canvas!, data.windows, data.portrait, mobile);
+    world = new Scene3D(canvas!, data.windows, data.portrait, data.portraitHead, mobile);
     size();
     measure();
     uSmooth = scrollToU(scrollY);

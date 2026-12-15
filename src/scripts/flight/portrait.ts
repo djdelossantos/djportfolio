@@ -5,7 +5,7 @@ import * as THREE from "three";
  *
  * Built from his bobblehead avatar (pre-processed into
  * public/assets/portrait-dots.png: R = ink, G = denim, B = red accents,
- * A = subject mask). Every dot sits on a domed head and a rounded body, so
+ * A = subject mask; desktop uses portrait-head.png, the head on its own). Every dot sits on a domed head and a rounded body, so
  * when the figure turns to look at the cursor it reads as volume, not a flat
  * image. Moving the cursor across it knocks the dots loose (they spring back),
  * and it works as a lens that lifts and enlarges the dots
@@ -21,9 +21,16 @@ import * as THREE from "three";
  * and a touch up or down inside the opening; both eyes move together.
  *   o: the opening (centre and radii), i: the iris at rest (centre, radius)
  */
-const EYES = [
+type Eye = { o: number[]; i: number[] };
+// The full figure (phones).
+const EYES_FIGURE: Eye[] = [
   { o: [63.8, 97.2, 7.6, 2.6], i: [63.8, 96.6, 5.0] },
   { o: [112.2, 96.6, 7.0, 2.6], i: [112.0, 96.2, 4.9] },
+];
+// The head-only artwork (desktop).
+const EYES_HEAD: Eye[] = [
+  { o: [61.4, 94.6, 7.6, 2.6], i: [60.6, 94.2, 4.8] },
+  { o: [110.0, 93.8, 7.3, 2.6], i: [109.6, 93.4, 4.9] },
 ];
 const GAZE_X = 2.2; // furthest the iris slides sideways, in artwork pixels
 const GAZE_Y = 0.9; // and up or down (the lids are close, he's smiling)
@@ -153,8 +160,9 @@ export class Portrait {
   readonly material: THREE.ShaderMaterial;
   /** Half extents of the figure in local units, for hit tests and anchors. */
   halfW = 1.6;
+  /** Eye level, in the dots' local frame. */
+  eyeY = 0;
   private artW = 150;
-  private artH = 319;
   halfH = 3.2;
   private head = new THREE.Vector2();
   private headVel = new THREE.Vector2();
@@ -168,11 +176,13 @@ export class Portrait {
 
   /** Head-only mode: just the head, centred on the group's origin. */
   readonly headOnly: boolean;
+  private eyes: Eye[];
   private dotBase = 0.034;
   private groupScale = 1;
 
   constructor(src: string, private height = 6.4, headOnly = false) {
     this.headOnly = headOnly;
+    this.eyes = headOnly ? EYES_HEAD : EYES_FIGURE;
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
@@ -194,8 +204,8 @@ export class Portrait {
         uGaze: { value: new THREE.Vector2() },
         uArt: { value: null },
         uArtSize: { value: new THREE.Vector2(1, 1) },
-        uIris0: { value: new THREE.Vector3(...EYES[0]!.i) },
-        uIris1: { value: new THREE.Vector3(...EYES[1]!.i) },
+        uIris0: { value: new THREE.Vector3(...(this.eyes[0]!.i as [number, number, number])) },
+        uIris1: { value: new THREE.Vector3(...(this.eyes[1]!.i as [number, number, number])) },
         uBodyRot: { value: new THREE.Vector2() },
         uNeck: { value: new THREE.Vector3() },
         uHip: { value: new THREE.Vector3() },
@@ -229,20 +239,25 @@ export class Portrait {
       const scl: number[] = [];
       const dir: number[] = [];
       const seed: number[] = [];
-      const step = this.height / img.height;
+      // Same dot spacing for either artwork: the height given is for the full figure.
+      const step = this.height / (this.headOnly ? 319 : img.height);
       this.halfW = (N * step) / 2;
       this.artW = N;
-      this.artH = img.height;
-      this.halfH = this.height / 2;
+      this.halfH = (img.height * step) / 2;
       this.dotBase = step * 1.15;
       this.material.uniforms.uDot!.value = this.dotBase * this.groupScale;
       // Pivots, from where the neck and hips sit in the artwork.
       const yAt = (v: number) => this.halfH * (1 - 2 * v);
       // The head runs down to the bottom of the chin; everything below it is body.
-      const NECK = 0.59;
+      // The head-only artwork is all head.
+      const NECK = this.headOnly ? 2 : 0.59;
+      const HEAD_V = this.headOnly ? 0.5 : 0.29;
+      const HEAD_RV = this.headOnly ? 0.5 : 0.3;
+      const HEAD_RU = this.headOnly ? 0.49 : 0.47;
       (this.material.uniforms.uNeck!.value as THREE.Vector3).set(0, yAt(NECK), 0);
       (this.material.uniforms.uHip!.value as THREE.Vector3).set(0, yAt(0.8), 0);
-      this.headCenterY = yAt(0.29);
+      this.headCenterY = yAt(HEAD_V);
+      this.eyeY = yAt(this.eyes[0]!.i[1]! / img.height);
       let s = 7;
       const rand = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
       for (let y = 0; y < img.height; y++) {
@@ -258,8 +273,8 @@ export class Portrait {
           // and body is what sheared it when the head turned.
           const inHead = v < NECK;
           if (this.headOnly && !inHead) continue;
-          const hx = (u - 0.5) / 0.47;
-          const hy = (v - 0.29) / 0.3;
+          const hx = (u - 0.5) / HEAD_RU;
+          const hy = (v - HEAD_V) / HEAD_RV;
           const head = inHead ? Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy)) : 0;
           const bx = (u - 0.5) / 0.3;
           const body = inHead ? 0 : Math.sqrt(Math.max(0, 1 - bx * bx)) * 0.4;
@@ -271,7 +286,7 @@ export class Portrait {
           isHead.push(inHead ? 1 : 0);
           let eye = 0;
           let sc = 0;
-          EYES.forEach((E, k) => {
+          this.eyes.forEach((E, k) => {
             const [ox, oy, rx, ry] = E.o as [number, number, number, number];
             const [ix, iy, ir] = E.i as [number, number, number];
             if (((x - ox) / rx) ** 2 + ((y - oy) / ry) ** 2 < 1) {
@@ -308,8 +323,7 @@ export class Portrait {
       (this.material.uniforms.uArtSize!.value as THREE.Vector2).set(N, img.height);
       g.setAttribute("aDir", new THREE.Float32BufferAttribute(dir, 3));
       g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
-      // Head-only: shift the dots so the middle of the head sits on the origin.
-      if (this.headOnly) this.points.position.y = -yAt(0.3) * 1;
+      // The head-only artwork is centred on the head already.
       this.ready = true;
     };
     img.src = src;
@@ -329,7 +343,7 @@ export class Portrait {
   contains(p: THREE.Vector3): boolean {
     if (this.headOnly) {
       const dx = p.x / (this.halfW * 0.95);
-      const dy = (p.y - this.headCenterY) / (this.halfH * 0.62);
+      const dy = (p.y - this.headCenterY) / (this.halfH * 0.98);
       return dx * dx + dy * dy < 1;
     }
     return Math.abs(p.x) < this.halfW * 0.95 && Math.abs(p.y) < this.halfH;
@@ -384,8 +398,8 @@ export class Portrait {
     let gx: number;
     let gy: number;
     if (local) {
-      const eyeX = ((EYES[0]!.i[0]! + EYES[1]!.i[0]!) / 2 / this.artW - 0.5) * this.halfW * 2;
-      const eyeY = this.halfH * (1 - (2 * EYES[0]!.i[1]!) / this.artH);
+      const eyeX = ((this.eyes[0]!.i[0]! + this.eyes[1]!.i[0]!) / 2 / this.artW - 0.5) * this.halfW * 2;
+      const eyeY = this.eyeY;
       gx = clampTo((local.x - eyeX) / (this.halfW * 0.85), 1);
       gy = clampTo(-(local.y - eyeY) / (this.halfH * 0.4), 1);
     } else {
