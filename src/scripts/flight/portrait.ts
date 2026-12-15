@@ -20,6 +20,8 @@ const VERT = /* glsl */ `
   attribute vec3 aDir;
   attribute float aSeed;
   attribute float aHead;
+  attribute vec3 aNormal;
+  attribute float aCull;
   uniform float uTime;
   uniform vec2 uHeadRot;
   uniform vec2 uBodyRot;
@@ -52,6 +54,8 @@ const VERT = /* glsl */ `
     // the body follows a little.
     p = mix(p, uNeck + turn(p - uNeck, uHeadRot - uBodyRot), aHead);
     p = uHip + turn(p - uHip, uBodyRot);
+    vec3 n = mix(aNormal, turn(aNormal, uHeadRot - uBodyRot), aHead);
+    n = turn(n, uBodyRot);
 
     // Lens: dots near the cursor lift toward you and swell, like a magnifier.
     vec2 d = p.xy - uMouse.xy;
@@ -66,11 +70,17 @@ const VERT = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
+
+    // The head is a closed shell (face in front, hair behind). Hide whichever
+    // dots face away from the camera, so turning it never shows through.
+    float facing = dot(normalize(normalMatrix * n), normalize(-mv.xyz));
+    float hidden = aCull * step(facing, 0.0) * (1.0 - step(0.05, ex));
     float s = max(mix(0.16, 1.0, aInk), aAccent * 0.8) * (1.0 + lens * 0.9) + lens * 0.25;
     gl_PointSize = clamp(s * uDot * uScale / -mv.z, 1.0, 18.0);
     vColor = mix(mix(uInk, uShirt, aShirt), uAccent, aAccent);
     // Fade dots that are about to hit the lens of the camera.
-    vAlpha = smoothstep(0.25, 1.4, -mv.z);
+    vAlpha = smoothstep(0.25, 1.4, -mv.z) * (1.0 - hidden);
+    if (hidden > 0.5) gl_PointSize = 0.0;
   }
 `;
 
@@ -82,7 +92,7 @@ const FRAG = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     float r = length(c);
     float a = 1.0 - smoothstep(0.42, 0.5, r);
-    if (a <= 0.0) discard;
+    if (a <= 0.0 || vAlpha <= 0.0) discard;
     gl_FragColor = vec4(vColor, a * vAlpha * uOpacity);
     #include <colorspace_fragment>
   }
@@ -148,6 +158,8 @@ export class Portrait {
       const shirt: number[] = [];
       const accent: number[] = [];
       const isHead: number[] = [];
+      const normal: number[] = [];
+      const cull: number[] = [];
       const dir: number[] = [];
       const seed: number[] = [];
       const step = this.height / img.height;
@@ -156,9 +168,16 @@ export class Portrait {
       this.material.uniforms.uDot!.value = step * 1.15;
       // Pivots, from where the neck and hips sit in the artwork.
       const yAt = (v: number) => this.halfH * (1 - 2 * v);
-      (this.material.uniforms.uNeck!.value as THREE.Vector3).set(0, yAt(0.56), 0);
+      // The head runs down to the bottom of the chin; everything below it is body.
+      const NECK = 0.59;
+      (this.material.uniforms.uNeck!.value as THREE.Vector3).set(0, yAt(NECK), 0);
       (this.material.uniforms.uHip!.value as THREE.Vector3).set(0, yAt(0.8), 0);
       this.headCenterY = yAt(0.29);
+      // Head ellipsoid semi-axes, in local units.
+      const RX = 0.47 * this.halfW * 2;
+      const RY = 0.3 * this.halfH * 2;
+      const RZ = 1.25;
+      const nrm = new THREE.Vector3();
       let s = 7;
       const rand = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
       for (let y = 0; y < img.height; y++) {
@@ -170,22 +189,47 @@ export class Portrait {
           const px = (x - N / 2) * step;
           const py = (img.height / 2 - y) * step;
           // A big domed head (it is a bobblehead) over a rounded body.
+          const inHead = v < NECK;
           const hx = (u - 0.5) / 0.47;
-          const hy = (v - 0.29) / 0.28;
-          const head = Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy));
+          const hy = (v - 0.29) / 0.3;
+          const head = inHead ? Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy)) : 0;
           const bx = (u - 0.5) / 0.3;
-          const body = v > 0.55 ? Math.sqrt(Math.max(0, 1 - bx * bx)) * 0.4 : 0;
-          const pz = Math.max(head * 1.25, body);
+          const body = inHead ? 0 : Math.sqrt(Math.max(0, 1 - bx * bx)) * 0.4;
+          const pz = Math.max(head * RZ, body);
           pos.push(px, py, pz);
+          // Face dots on the ellipsoid get its normal, so they can hide when turned away.
+          if (head > 0.02) {
+            nrm.set(px / (RX * RX), (py - this.headCenterY) / (RY * RY), pz / (RZ * RZ)).normalize();
+            normal.push(nrm.x, nrm.y, nrm.z);
+            cull.push(1);
+          } else {
+            normal.push(0, 0, 1);
+            cull.push(0);
+          }
           ink.push(data[i]! / 255);
           shirt.push(data[i + 1]! > 128 ? 1 : 0);
           accent.push(data[i + 2]! > 128 ? 1 : 0);
-          isHead.push(1 - THREE.MathUtils.smoothstep(v, 0.52, 0.58));
+          isHead.push(inHead ? 1 : 0);
           // Mostly outward from the face, plus toward the viewer, so the burst
           // streams past the camera as it flies in.
           const d = new THREE.Vector3(px * 1.4 + (rand() - 0.5) * 2.5, py * 0.8 + (rand() - 0.5) * 2.5, 1.5 + rand() * 2.5).normalize();
           dir.push(d.x, d.y, d.z);
           seed.push(rand());
+
+          // Back of the head: a mirrored shell of hair, so it is solid all round.
+          if (head > 0.02) {
+            const bz = -head * RZ;
+            pos.push(px, py, bz);
+            ink.push(0.8 + rand() * 0.2);
+            shirt.push(0);
+            accent.push(0);
+            isHead.push(1);
+            nrm.set(px / (RX * RX), (py - this.headCenterY) / (RY * RY), bz / (RZ * RZ)).normalize();
+            normal.push(nrm.x, nrm.y, nrm.z);
+            cull.push(1);
+            dir.push(d.x, d.y, -d.z * 0.5);
+            seed.push(rand());
+          }
         }
       }
       const g = this.points.geometry;
@@ -194,6 +238,8 @@ export class Portrait {
       g.setAttribute("aShirt", new THREE.Float32BufferAttribute(shirt, 1));
       g.setAttribute("aAccent", new THREE.Float32BufferAttribute(accent, 1));
       g.setAttribute("aHead", new THREE.Float32BufferAttribute(isHead, 1));
+      g.setAttribute("aNormal", new THREE.Float32BufferAttribute(normal, 3));
+      g.setAttribute("aCull", new THREE.Float32BufferAttribute(cull, 1));
       g.setAttribute("aDir", new THREE.Float32BufferAttribute(dir, 3));
       g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
       this.ready = true;
