@@ -25,10 +25,10 @@ const EYES = [
 ];
 const EYE_RX = 0.072;
 const EYE_RY = 0.016;
-const IRIS_R = 0.026; // sideways radius; the iris is drawn shorter than the opening so it can move up and down
-const IRIS_RY = 0.0115;
-const GAZE_X = 0.042; // furthest the iris travels sideways
-const GAZE_Y = 0.0085; // and up or down
+const IRIS_R = 0.035; // sideways radius; the iris is drawn shorter than the opening so it can move up and down
+const IRIS_RY = 0.0145;
+const GAZE_X = 0.034; // furthest the iris travels sideways
+const GAZE_Y = 0.007; // and up or down
 
 const VERT = /* glsl */ `
   #define EYE_RX ${EYE_RX.toFixed(4)}
@@ -123,7 +123,7 @@ const VERT = /* glsl */ `
       if (length(e) < 0.86) {
         vec2 q = (aEyeUV - uGaze) / vec2(IRIS_R, IRIS_RY);
         float iris = 1.0 - smoothstep(0.85, 1.05, length(q));
-        vec2 g = (aEyeUV - uGaze - vec2(-0.008, -0.004)) / 0.0075;
+        vec2 g = (aEyeUV - uGaze - vec2(-0.011, -0.005)) / 0.009;
         float glint = 1.0 - step(1.0, length(g));
         ink0 = mix(0.1, 0.97, iris) * (1.0 - glint * 0.85);
       }
