@@ -44,7 +44,7 @@ export function buildLayout(mobile: boolean): Layout {
 
   if (!mobile) {
     // A huge head on the right, partly off the edge of the screen.
-    const P0 = v(3.7, 0.2, 0);
+    const P0 = v(3.25, 0.2, 0);
     const PE = v(4.3, 0.55, -190);
     const windows = [v(-2.5, 0.35, -40), v(2.5, 0.35, -64), v(-2.5, 0.35, -88), v(2.5, 0.35, -112)];
     const nda = v(0, 0.35, -138);

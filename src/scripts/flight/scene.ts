@@ -105,7 +105,7 @@ export class Scene3D {
   pointerOnPortrait(ndc: THREE.Vector2, out: THREE.Vector3): THREE.Vector3 | null {
     const g = this.portrait.group;
     this.raycaster.setFromCamera(ndc, this.camera);
-    this.plane.setFromNormalAndCoplanarPoint(this.tmp.set(0, 0, 1), g.position);
+    this.plane.setFromNormalAndCoplanarPoint(g.getWorldDirection(this.tmp), g.position);
     const hit = this.raycaster.ray.intersectPlane(this.plane, out);
     if (!hit) return null;
     return this.portrait.points.worldToLocal(hit);
@@ -119,8 +119,9 @@ export class Scene3D {
     const g = this.portrait.group;
     if (ndc) {
       this.raycaster.setFromCamera(ndc, this.camera);
-      const front = g.position.clone().add(new THREE.Vector3(0, 0, 3.5 * g.scale.x));
-      this.plane.setFromNormalAndCoplanarPoint(this.tmp.set(0, 0, 1), front);
+      const dir = g.getWorldDirection(new THREE.Vector3());
+      const front = g.position.clone().addScaledVector(dir, 3.5 * g.scale.x);
+      this.plane.setFromNormalAndCoplanarPoint(dir, front);
       if (this.raycaster.ray.intersectPlane(this.plane, out)) return this.portrait.points.worldToLocal(out);
     }
     return this.portrait.points.worldToLocal(out.copy(this.camera.position));
@@ -185,6 +186,11 @@ export class Scene3D {
     // re-formed at the end.
     const atEnd = u > 4.5;
     this.portrait.group.position.copy(atEnd ? L.portraitEnd : L.portraitStart);
+    // Face the camera's resting spot squarely. The head sits off to the side
+    // of the frame, and without this you see it from an angle, so it reads as
+    // turned away from you rather than as the frontal artwork.
+    const rest = L.keys.find((k) => k.u === (atEnd ? S.contact : S.hello))!.cam;
+    this.portrait.group.lookAt(rest.x, this.portrait.group.position.y, rest.z);
     const sc = atEnd ? L.portraitEndScale : L.portraitScale;
     if (this.portrait.group.scale.x !== sc) this.portrait.setGroupScale(sc);
     const explode = atEnd ? 1 - smooth(8.1, 8.9, u) : smooth(0.08, 0.75, u);
