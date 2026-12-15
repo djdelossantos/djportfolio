@@ -15,37 +15,37 @@ import * as THREE from "three";
  */
 
 /**
- * Eyes, measured on the artwork (u across, v down, 0..1). The openings are
- * narrow (he's smiling), so the iris moves mostly sideways and a little
- * up and down before the lids hide it.
+ * Eyes, measured on the dot artwork in its own pixels (x across, y down).
+ * At this size each eye is a dark band with a small white patch either side
+ * of the iris. The iris is the artwork's own (glints included), slid sideways
+ * and a touch up or down inside the opening; both eyes move together.
+ *   o: the opening (centre and radii), i: the iris at rest (centre, radius)
  */
 const EYES = [
-  { u: 0.435, v: 0.3 },
-  { u: 0.785, v: 0.3 },
+  { o: [63.8, 97.2, 7.6, 2.6], i: [63.8, 96.6, 5.0] },
+  { o: [112.2, 96.6, 7.0, 2.6], i: [112.0, 96.2, 4.9] },
 ];
-const EYE_RX = 0.072;
-const EYE_RY = 0.016;
-const IRIS_R = 0.035; // sideways radius; the iris is drawn shorter than the opening so it can move up and down
-const IRIS_RY = 0.0145;
-const GAZE_X = 0.034; // furthest the iris travels sideways
-const GAZE_Y = 0.007; // and up or down
+const GAZE_X = 2.2; // furthest the iris slides sideways, in artwork pixels
+const GAZE_Y = 0.9; // and up or down (the lids are close, he's smiling)
+const SCLERA = 0.08; // ink of the eye white where the iris has moved away
 
 const VERT = /* glsl */ `
-  #define EYE_RX ${EYE_RX.toFixed(4)}
-  #define EYE_RY ${EYE_RY.toFixed(4)}
-  #define IRIS_R ${IRIS_R.toFixed(4)}
-  #define IRIS_RY ${IRIS_RY.toFixed(4)}
   attribute float aInk;
   attribute float aShirt;
   attribute float aAccent;
   attribute vec3 aDir;
   attribute float aSeed;
   attribute float aHead;
-  // Which eye a dot belongs to (0 none, 1 left, 2 right) and where it sits
-  // relative to that eye's centre, in artwork units.
+  // Which eye opening a dot sits in (0 none, 1 left, 2 right), its artwork
+  // pixel, and the ink it shows when the iris is not over it.
   attribute float aEye;
   attribute vec2 aEyeUV;
+  attribute float aScl;
   uniform vec2 uGaze;
+  uniform sampler2D uArt;
+  uniform vec2 uArtSize;
+  uniform vec3 uIris0;
+  uniform vec3 uIris1;
   uniform float uTime;
   uniform vec2 uHeadRot;
   uniform vec2 uBodyRot;
@@ -119,14 +119,11 @@ const VERT = /* glsl */ `
     // one that shifts toward the cursor. The lids and lashes stay as drawn.
     float ink0 = aInk;
     if (aEye > 0.5) {
-      vec2 e = aEyeUV / vec2(EYE_RX, EYE_RY);
-      if (length(e) < 0.86) {
-        vec2 q = (aEyeUV - uGaze) / vec2(IRIS_R, IRIS_RY);
-        float iris = 1.0 - smoothstep(0.85, 1.05, length(q));
-        vec2 g = (aEyeUV - uGaze - vec2(-0.011, -0.005)) / 0.009;
-        float glint = 1.0 - step(1.0, length(g));
-        ink0 = mix(0.1, 0.97, iris) * (1.0 - glint * 0.85);
-      }
+      vec3 iris = aEye < 1.5 ? uIris0 : uIris1;
+      vec2 src = aEyeUV - uGaze;
+      float inIris = 1.0 - smoothstep(iris.z - 0.5, iris.z + 0.5, length(src - iris.xy));
+      float art = texture2D(uArt, (src + 0.5) / uArtSize).r;
+      ink0 = mix(aScl, art, inIris);
     }
     float s = max(mix(0.16, 1.0, ink0), aAccent * 0.8) * (1.0 + lens * 0.9) + lens * 0.25;
     gl_PointSize = clamp(s * uDot * uScale / -mv.z, 1.0, 18.0);
@@ -156,6 +153,8 @@ export class Portrait {
   readonly material: THREE.ShaderMaterial;
   /** Half extents of the figure in local units, for hit tests and anchors. */
   halfW = 1.6;
+  private artW = 150;
+  private artH = 319;
   halfH = 3.2;
   private head = new THREE.Vector2();
   private headVel = new THREE.Vector2();
@@ -193,6 +192,10 @@ export class Portrait {
         uAccent: { value: new THREE.Color(0xe86a5b) },
         uHeadRot: { value: new THREE.Vector2() },
         uGaze: { value: new THREE.Vector2() },
+        uArt: { value: null },
+        uArtSize: { value: new THREE.Vector2(1, 1) },
+        uIris0: { value: new THREE.Vector3(...EYES[0]!.i) },
+        uIris1: { value: new THREE.Vector3(...EYES[1]!.i) },
         uBodyRot: { value: new THREE.Vector2() },
         uNeck: { value: new THREE.Vector3() },
         uHip: { value: new THREE.Vector3() },
@@ -223,10 +226,13 @@ export class Portrait {
       const isHead: number[] = [];
       const eyeId: number[] = [];
       const eyeUV: number[] = [];
+      const scl: number[] = [];
       const dir: number[] = [];
       const seed: number[] = [];
       const step = this.height / img.height;
       this.halfW = (N * step) / 2;
+      this.artW = N;
+      this.artH = img.height;
       this.halfH = this.height / 2;
       this.dotBase = step * 1.15;
       this.material.uniforms.uDot!.value = this.dotBase * this.groupScale;
@@ -264,19 +270,19 @@ export class Portrait {
           accent.push(data[i + 2]! > 128 ? 1 : 0);
           isHead.push(inHead ? 1 : 0);
           let eye = 0;
-          let eu = 0;
-          let ev = 0;
+          let sc = 0;
           EYES.forEach((E, k) => {
-            const du = u - E.u;
-            const dv = v - E.v;
-            if ((du / EYE_RX) ** 2 + (dv / EYE_RY) ** 2 < 1) {
+            const [ox, oy, rx, ry] = E.o as [number, number, number, number];
+            const [ix, iy, ir] = E.i as [number, number, number];
+            if (((x - ox) / rx) ** 2 + ((y - oy) / ry) ** 2 < 1) {
               eye = k + 1;
-              eu = du;
-              ev = dv;
+              // Under the resting iris there is no white to show, so use a fill.
+              sc = Math.hypot(x - ix, y - iy) < ir + 0.5 ? SCLERA : Math.min(data[i]! / 255, 0.55);
             }
           });
           eyeId.push(eye);
-          eyeUV.push(eu, ev);
+          eyeUV.push(x, y);
+          scl.push(sc);
           // Mostly outward from the face, plus toward the viewer, so the burst
           // streams past the camera as it flies in.
           const d = new THREE.Vector3(px * 1.4 + (rand() - 0.5) * 2.5, py * 0.8 + (rand() - 0.5) * 2.5, 1.5 + rand() * 2.5).normalize();
@@ -292,6 +298,14 @@ export class Portrait {
       g.setAttribute("aHead", new THREE.Float32BufferAttribute(isHead, 1));
       g.setAttribute("aEye", new THREE.Float32BufferAttribute(eyeId, 1));
       g.setAttribute("aEyeUV", new THREE.Float32BufferAttribute(eyeUV, 2));
+      g.setAttribute("aScl", new THREE.Float32BufferAttribute(scl, 1));
+      // The artwork itself, so the eyes can show its iris wherever it moves to.
+      const art = new THREE.DataTexture(new Uint8Array(data), N, img.height, THREE.RGBAFormat);
+      art.magFilter = THREE.LinearFilter;
+      art.minFilter = THREE.LinearFilter;
+      art.needsUpdate = true;
+      this.material.uniforms.uArt!.value = art;
+      (this.material.uniforms.uArtSize!.value as THREE.Vector2).set(N, img.height);
       g.setAttribute("aDir", new THREE.Float32BufferAttribute(dir, 3));
       g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
       // Head-only: shift the dots so the middle of the head sits on the origin.
@@ -370,8 +384,8 @@ export class Portrait {
     let gx: number;
     let gy: number;
     if (local) {
-      const eyeX = ((EYES[0]!.u + EYES[1]!.u) / 2 - 0.5) * this.halfW * 2;
-      const eyeY = this.halfH * (1 - 2 * EYES[0]!.v);
+      const eyeX = ((EYES[0]!.i[0]! + EYES[1]!.i[0]!) / 2 / this.artW - 0.5) * this.halfW * 2;
+      const eyeY = this.halfH * (1 - (2 * EYES[0]!.i[1]!) / this.artH);
       gx = clampTo((local.x - eyeX) / (this.halfW * 0.85), 1);
       gy = clampTo(-(local.y - eyeY) / (this.halfH * 0.4), 1);
     } else {
