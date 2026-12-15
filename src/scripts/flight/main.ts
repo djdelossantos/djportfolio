@@ -1,44 +1,44 @@
 import * as THREE from "three";
 import Lenis from "lenis";
-import { FlightScene } from "./scene";
-import type { PointerSample } from "./tangle";
-import type { StationInfo } from "./stations";
-import { KF } from "./path";
+import { Scene3D } from "./scene";
+import { S } from "./path";
+import type { WindowInfo } from "./windows";
 import { clamp, smooth } from "./util";
 
 /**
- * Flight Plan: the page scrolls as normal HTML, and the scroll position flies
- * a camera through one continuous 3D world behind it.
+ * "Step inside": the page scrolls as normal HTML while the scroll position
+ * flies a camera through one continuous 3D world behind it.
  *
- * Every section carries data-fl-key (its keyframe index). Sticky sections hold
- * the camera still for part of their height ("dwell"), then the camera flies
- * to the next stop while the next section scrolls in. All copy stays real,
- * selectable HTML; the canvas is decoration that never holds information.
+ *   Outside: DJ as a dot portrait that reacts to you.
+ *   Scroll:  you fly into the portrait, into his head.
+ *   Inside:  what he does, then each project as a window you fly through.
+ *   Out:     past a locked NDA window, the testimonials, and back outside to
+ *            the portrait again, which is where the contact details are.
  *
- * Motion off (reduced-motion preference, the toggle, or no WebGL) drops the
- * canvas entirely and the page reads as a plain, complete document.
+ * All copy is real HTML. Motion off (OS setting, the toggle, or no WebGL)
+ * drops the canvas and leaves a complete static page.
  */
 
 const MOBILE_BELOW = 860;
 const MOTION_KEY = "fl-motion";
+const root = document.documentElement;
 
 interface Anchor {
   key: number;
-  start: number; // scroll y where the dwell starts
-  end: number; // scroll y where the dwell ends
+  start: number;
+  end: number;
 }
 
-const root = document.documentElement;
+const GREETINGS = ["Hi, I'm DJ.", "Kumusta!", "Mabuhay!", "Scroll down. Let's go inside."];
 
 function readMotionPref(): boolean {
-  let stored: string | null = null;
   try {
-    stored = localStorage.getItem(MOTION_KEY);
+    const s = localStorage.getItem(MOTION_KEY);
+    if (s === "off") return false;
+    if (s === "on") return true;
   } catch {
-    /* storage blocked: fall back to the OS preference */
+    /* storage blocked */
   }
-  if (stored === "off") return false;
-  if (stored === "on") return true;
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
@@ -52,91 +52,90 @@ function saveMotionPref(on: boolean): void {
 
 function webglAvailable(): boolean {
   try {
-    const c = document.createElement("canvas");
-    return !!c.getContext("webgl2");
+    return !!document.createElement("canvas").getContext("webgl2");
   } catch {
     return false;
   }
 }
 
+/* ---------------------------------------------------------------------- */
+
 export function initFlight(): void {
   const canvas = document.querySelector<HTMLCanvasElement>("[data-fl-canvas]");
-  const dataEl = document.querySelector<HTMLScriptElement>("[data-fl-stations]");
+  const dataEl = document.querySelector<HTMLScriptElement>("[data-fl-data]");
   if (!canvas || !dataEl) return;
-  const infos = JSON.parse(dataEl.textContent || "[]") as StationInfo[];
+  const data = JSON.parse(dataEl.textContent || "{}") as { windows: WindowInfo[]; portrait: string };
 
   const sections = [...document.querySelectorAll<HTMLElement>("[data-fl-key]")];
   const fades = [...document.querySelectorAll<HTMLElement>("[data-fl-fade]")];
-  const ways = [...document.querySelectorAll<HTMLAnchorElement>("[data-fl-way]")];
-  const readout = document.querySelector<HTMLElement>("[data-fl-readout]");
-  const bar = document.querySelector<HTMLElement>("[data-fl-bar]");
-  const meter = document.querySelector<HTMLElement>("[data-fl-meter]");
-  const hint = document.querySelector<HTMLElement>("[data-fl-hint]");
-  const praise = document.querySelector<HTMLElement>("[data-fl-praise]");
   const words = [...document.querySelectorAll<HTMLElement>("[data-fl-word]")];
   const motionBtn = document.querySelector<HTMLButtonElement>("[data-fl-motion]");
-  const labels: Record<number, string> = {};
-  sections.forEach((s) => (labels[Number(s.dataset.flKey)] = s.dataset.flLabel || ""));
+  const bubble = document.querySelector<HTMLElement>("[data-fl-bubble]");
+  const bubbleText = bubble?.querySelector<HTMLElement>("span");
+  const dock = document.querySelector<HTMLElement>("[data-fl-dock]");
+  const dockBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-fl-go]")];
+  const bar = document.querySelector<HTMLElement>("[data-fl-bar]");
+  const hint = document.querySelector<HTMLElement>("[data-fl-hint]");
+
+  initClock();
+  initCopyEmail();
+  initChat();
+  const stickers = initStickers();
 
   const has3D = webglAvailable();
   let motion = has3D && readMotionPref();
-
-  let world: FlightScene | null = null;
+  let world: Scene3D | null = null;
   let lenis: Lenis | null = null;
   let raf = 0;
   let anchors: Anchor[] = [];
-  let maxScroll = 1;
   let uSmooth = 0;
   let last = performance.now();
   let time = 0;
   let mobile = window.innerWidth < MOBILE_BELOW;
-  let praised = false;
+  let burst = 0;
+  let burstT = -1;
+  let greet = 0;
+  let wasOver = false;
+  let hoveredHref: string | null = null;
 
-  // ---- Pointer ----------------------------------------------------------
+  // ---- Pointer --------------------------------------------------------
   const ndc = new THREE.Vector2();
   let hasPointer = false;
-  let lastMove = 0;
-  const pointer: PointerSample = { world: new THREE.Vector3(), vel: new THREE.Vector2(), moving: false };
-  const prevWorld = new THREE.Vector3();
-  let prevValid = false;
-
+  const local = new THREE.Vector3();
   window.addEventListener(
     "pointermove",
     (e) => {
-      ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
       hasPointer = true;
-      lastMove = performance.now();
     },
     { passive: true },
   );
   document.addEventListener("pointerleave", () => (hasPointer = false));
 
-  // ---- Scroll geometry ----------------------------------------------------
+  // ---- Scroll -> section index -----------------------------------------
   function measure(): void {
-    const vh = window.innerHeight;
-    maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-    anchors = sections.map((el) => {
-      const key = Number(el.dataset.flKey);
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      const h = el.offsetHeight;
-      if (key === KF.hero) return { key, start: 0, end: 0 };
-      if (key === KF.contact) return { key, start: maxScroll, end: maxScroll };
-      if (el.dataset.flSticky !== undefined) {
-        // Sticky: camera holds while the middle 36% of the hold scrolls by.
-        const hold = Math.max(0, h - vh);
-        const mid = top + hold / 2;
-        return { key, start: mid - hold * 0.18, end: mid + hold * 0.18 };
-      }
-      const mid = top + h / 2 - vh / 2;
-      return { key, start: mid, end: mid };
-    });
-    anchors.sort((a, b) => a.key - b.key);
+    const vh = innerHeight;
+    const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    anchors = sections
+      .map((el) => {
+        const key = Number(el.dataset.flKey);
+        const top = el.getBoundingClientRect().top + scrollY;
+        const h = el.offsetHeight;
+        if (key === S.hello) return { key, start: 0, end: 0 };
+        if (key === S.contact) return { key, start: max, end: max };
+        if (el.dataset.flSticky !== undefined) {
+          const hold = Math.max(0, h - vh);
+          const mid = top + hold / 2;
+          return { key, start: mid - hold * 0.18, end: mid + hold * 0.18 };
+        }
+        const mid = top + h / 2 - vh / 2;
+        return { key, start: mid, end: mid };
+      })
+      .sort((a, b) => a.key - b.key);
   }
 
-  /** Scroll y -> fractional keyframe index, easing in and out of each stop. */
   function scrollToU(y: number): number {
     if (!anchors.length) return 0;
-    if (y <= anchors[0]!.end) return anchors[0]!.key;
     for (let i = 0; i < anchors.length - 1; i++) {
       const a = anchors[i]!;
       const b = anchors[i + 1]!;
@@ -154,126 +153,143 @@ export function initFlight(): void {
     return a ? (a.start + a.end) / 2 : 0;
   }
 
-  // ---- HUD + copy ---------------------------------------------------------
-  function hud(u: number): void {
-    const near = Math.round(u);
-    if (readout) {
-      const label = labels[near] ?? "";
-      readout.textContent = `WP ${String(near).padStart(2, "0")} · ${label.toUpperCase()}`;
-    }
-    if (bar) bar.style.transform = `scaleX(${clamp(u / KF.contact)})`;
-    // Out of the way of the footer at the end.
-    if (readout?.parentElement) readout.parentElement.style.opacity = String(1 - smooth(8.4, 8.9, u));
-    ways.forEach((w) => {
-      const k = Number(w.dataset.flWay);
-      w.toggleAttribute("data-active", Math.abs(u - k) < 0.5);
-    });
+  function flyTo(key: number): void {
+    const y = anchorFor(key);
+    const dist = Math.abs(y - scrollY) / innerHeight;
+    if (lenis) lenis.scrollTo(y, { duration: Math.min(4.5, 1.2 + dist * 0.16) });
+    else scrollTo(0, y);
   }
 
-  function copy(u: number): void {
-    // Sticky copy fades in as the camera arrives and out as it leaves.
+  // ---- Page state from u ----------------------------------------------
+  function copy(u: number, inside: number): void {
     for (const el of fades) {
       const k = Number(el.dataset.flFade);
-      const d = Math.abs(u - k);
-      const vis = k === KF.hero ? 1 - smooth(0.12, 0.42, u) : 1 - smooth(0.2, 0.46, d);
+      const vis = k === S.hello ? 1 - smooth(0.06, 0.32, u) : k === S.contact ? smooth(8.55, 8.95, u) : 1 - smooth(0.2, 0.46, Math.abs(u - k));
       el.style.opacity = String(vis);
-      el.style.transform = `translateY(${(u < k ? 1 : -1) * (1 - vis) * 28}px)`;
+      el.style.transform = `translateY(${(u < k ? 1 : -1) * (1 - vis) * 26}px)`;
       el.style.visibility = vis < 0.01 ? "hidden" : "visible";
     }
-    // Statement lights up word by word as the tangle resolves.
-    const lit = Math.round(smooth(0.35, 1.0, u) * words.length);
+    const lit = Math.round(smooth(0.55, 0.98, u) * words.length);
     words.forEach((w, i) => w.toggleAttribute("data-lit", i < lit));
-    if (hint) hint.style.opacity = String(1 - smooth(0.05, 0.3, u));
+    root.toggleAttribute("data-fl-inside", inside > 0.5);
+    if (bar) bar.style.transform = `scaleX(${clamp(u / S.contact)})`;
+    if (hint) hint.style.opacity = String(1 - smooth(0.02, 0.2, u));
+    const showDock = u > S.work + 0.4 && u < S.nda - 0.4;
+    dock?.toggleAttribute("data-show", showDock);
+    dockBtns.forEach((b) => b.toggleAttribute("data-active", Math.abs(u - Number(b.dataset.flGo)) < 0.5));
   }
 
-  // ---- Loop ---------------------------------------------------------------
+  function speech(u: number): void {
+    if (!bubble || !bubbleText || !world) return;
+    const outsideStart = u < 0.12;
+    const outsideEnd = u > 8.9;
+    const show = outsideStart || outsideEnd;
+    bubble.toggleAttribute("data-show", show);
+    if (!show) return;
+    const at = new THREE.Vector2();
+    world.bubbleAnchor(at, innerWidth, innerHeight);
+    // Keep the bubble on screen on narrow viewports.
+    const bw = bubbleText.offsetWidth;
+    const x = Math.min(Math.max(at.x, 12 + bw * 0.1), innerWidth - bw * 0.9 - 12);
+    bubble.style.transform = `translate(${x.toFixed(1)}px, ${Math.max(at.y, 70).toFixed(1)}px)`;
+    if (burst > 0.05) bubbleText.textContent = "Whoa. Give me a second.";
+    else if (outsideEnd) bubbleText.textContent = "Hi again. Let's talk?";
+    else bubbleText.textContent = GREETINGS[greet % GREETINGS.length]!;
+  }
+
+  // ---- Loop -----------------------------------------------------------
   function tick(now: number): void {
     raf = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     time += dt;
     lenis?.raf(now);
+    stickers?.step(dt);
     if (!world) return;
 
-    const target = scrollToU(window.scrollY);
+    const target = scrollToU(scrollY);
     uSmooth += (target - uSmooth) * Math.min(1, dt * 7);
     if (Math.abs(target - uSmooth) < 1e-4) uSmooth = target;
     const u = uSmooth;
 
-    // Pointer on the tangle plane, and its velocity.
-    let sample: PointerSample | null = null;
-    if (hasPointer && u < 0.5) {
-      const hit = world.pointerToPlane(ndc, pointer.world);
-      if (hit) {
-        if (prevValid && dt > 0) {
-          pointer.vel.x += ((pointer.world.x - prevWorld.x) / dt - pointer.vel.x) * 0.5;
-          pointer.vel.y += ((pointer.world.y - prevWorld.y) / dt - pointer.vel.y) * 0.5;
-        }
-        prevWorld.copy(pointer.world);
-        prevValid = true;
-        pointer.moving = now - lastMove < 90;
-        sample = pointer;
-      }
-    } else {
-      prevValid = false;
+    // Click burst: out fast, back slowly.
+    if (burstT >= 0) {
+      burstT += dt;
+      burst = burstT < 0.18 ? burstT / 0.18 : Math.max(0, 1 - (burstT - 0.18) / 1.3);
+      burst = burst * burst * (3 - 2 * burst);
+      if (burstT > 1.5) burstT = -1;
     }
 
-    world.frame(dt, time, u, sample, hasPointer ? ndc : null);
+    const outside = u < 0.4 || u > 8.7;
+    let over = false;
+    if (hasPointer && outside) {
+      const hit = world.pointerOnPortrait(ndc, local);
+      if (hit) over = Math.abs(hit.x) < 2.2 && Math.abs(hit.y) < 2.6;
+    }
+    if (over && !wasOver && u < 0.12) greet++;
+    wasOver = over;
 
-    // Hover on case panels.
-    let hovered: ReturnType<FlightScene["pick"]> = null;
+    world.frame(dt, time, u, hasPointer ? ndc : null, hasPointer && outside ? local : null, burst);
+
+    let hovered: ReturnType<Scene3D["pick"]> = null;
     if (hasPointer && !mobile) hovered = world.pick(ndc, u);
-    world.stations.forEach((s) => s.setHover(s === hovered));
-    root.toggleAttribute("data-fl-hover", !!hovered);
+    world.windows.forEach((w) => w.setHover(w === hovered));
     hoveredHref = hovered?.href ?? null;
+    root.toggleAttribute("data-fl-hover", !!hovered || over);
 
-    // Untangle meter.
-    if (meter && u < 0.5) {
-      const pct = Math.round(world.tangle.untangled() * 100);
-      meter.textContent = `${pct}%`;
-      if (pct >= 55 && !praised && praise) {
-        praised = true;
-        praise.hidden = false;
-      }
-    }
-
-    hud(u);
-    copy(u);
+    copy(u, world.inside);
+    speech(u);
   }
-  let hoveredHref: string | null = null;
 
+  // Clicks: open a project window, or scatter the portrait.
   window.addEventListener("click", (e) => {
-    if (!hoveredHref) return;
-    const t = e.target as HTMLElement;
-    if (t.closest("a, button")) return;
-    window.location.href = hoveredHref;
+    if ((e.target as HTMLElement).closest("a, button, [data-fl-sticker]")) return;
+    if (hoveredHref) {
+      location.href = hoveredHref;
+      return;
+    }
+    if (world && root.hasAttribute("data-fl-hover") && burstT < 0) burstT = 0;
   });
 
-  // ---- Lifecycle ----------------------------------------------------------
+  // In-page links and the dock fly to the exact stop.
+  document.addEventListener("click", (e) => {
+    const go = (e.target as HTMLElement).closest<HTMLElement>("[data-fl-go]");
+    if (go) {
+      e.preventDefault();
+      if (world) flyTo(Number(go.dataset.flGo));
+      else document.querySelector(`[data-fl-key="${go.dataset.flGo}"]`)?.scrollIntoView();
+      return;
+    }
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href^='#']");
+    if (!a || !world) return;
+    const el = document.getElementById(a.getAttribute("href")!.slice(1));
+    const key = el?.dataset.flKey;
+    if (key === undefined) return;
+    e.preventDefault();
+    flyTo(Number(key));
+  });
+
+  // ---- Lifecycle ------------------------------------------------------
   function size(): void {
     if (!world) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
-    world.resize(window.innerWidth, window.innerHeight, dpr);
+    world.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, mobile ? 1.5 : 1.75));
   }
 
   function start(): void {
     root.classList.remove("fl-static");
     root.classList.add("fl-3d");
-    mobile = window.innerWidth < MOBILE_BELOW;
-    world = new FlightScene(canvas!, infos, mobile);
+    mobile = innerWidth < MOBILE_BELOW;
+    world = new Scene3D(canvas!, data.windows, data.portrait, mobile);
     size();
     measure();
-    uSmooth = scrollToU(window.scrollY);
-    if (!lenis) {
-      lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-    }
+    uSmooth = scrollToU(scrollY);
+    lenis ??= new Lenis({ lerp: 0.09, smoothWheel: true });
     last = performance.now();
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
   }
 
   function stop(): void {
-    cancelAnimationFrame(raf);
     world?.dispose();
     world = null;
     lenis?.destroy();
@@ -281,12 +297,18 @@ export function initFlight(): void {
     root.classList.remove("fl-3d");
     root.classList.add("fl-static");
     root.removeAttribute("data-fl-hover");
+    root.removeAttribute("data-fl-inside");
     for (const el of fades) {
       el.style.opacity = "";
       el.style.transform = "";
       el.style.visibility = "";
     }
     words.forEach((w) => w.setAttribute("data-lit", ""));
+    bubble?.removeAttribute("data-show");
+    dock?.removeAttribute("data-show");
+    // Keep the loop alive for the stickers only.
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
   }
 
   function setMotion(on: boolean): void {
@@ -300,34 +322,18 @@ export function initFlight(): void {
   }
 
   motionBtn?.addEventListener("click", () => {
-    const next = !motion;
-    saveMotionPref(next);
-    setMotion(next);
+    saveMotionPref(!motion);
+    setMotion(!motion);
   });
   if (!has3D && motionBtn) motionBtn.hidden = true;
 
-  // Waypoint links fly to the exact stop rather than the section's top edge.
-  document.addEventListener("click", (e) => {
-    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href^='#']");
-    if (!a || !world) return;
-    const id = a.getAttribute("href")!.slice(1);
-    const el = document.getElementById(id);
-    const key = el?.dataset.flKey;
-    if (key === undefined) return;
-    e.preventDefault();
-    const y = anchorFor(Number(key));
-    const dist = Math.abs(y - window.scrollY) / window.innerHeight;
-    lenis?.scrollTo(y, { duration: Math.min(4, 1.2 + dist * 0.18) });
-    history.replaceState(null, "", `#${id}`);
-  });
-
-  let resizeTimer = 0;
-  window.addEventListener("resize", () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
+  let rt = 0;
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = window.setTimeout(() => {
+      stickers?.clamp();
       if (!world) return;
-      const nowMobile = window.innerWidth < MOBILE_BELOW;
-      if (nowMobile !== mobile) {
+      if (innerWidth < MOBILE_BELOW !== mobile) {
         stop();
         start();
       } else {
@@ -336,10 +342,8 @@ export function initFlight(): void {
       }
     }, 120);
   });
-  window.addEventListener("load", () => world && measure());
-
+  addEventListener("load", () => world && measure());
   document.addEventListener("visibilitychange", () => {
-    if (!world) return;
     if (document.hidden) cancelAnimationFrame(raf);
     else {
       last = performance.now();
@@ -348,4 +352,162 @@ export function initFlight(): void {
   });
 
   setMotion(motion);
+}
+
+/* ---------------------------------------------------------------------- */
+
+/** Local time in Manila, because "based in the Philippines" is more useful with a clock. */
+function initClock(): void {
+  const el = document.querySelector<HTMLElement>("[data-fl-clock]");
+  if (!el) return;
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" });
+  const tick = () => (el.textContent = `Manila ${fmt.format(new Date())}`);
+  tick();
+  setInterval(tick, 20000);
+}
+
+/** Copy-the-email button, with a mailto fallback when the clipboard is blocked. */
+function initCopyEmail(): void {
+  document.querySelectorAll<HTMLButtonElement>("[data-fl-copy]").forEach((btn) => {
+    const label = btn.querySelector("span") ?? btn;
+    const original = label.textContent;
+    btn.addEventListener("click", async () => {
+      const email = btn.dataset.flCopy!;
+      try {
+        await navigator.clipboard.writeText(email);
+        label.textContent = "Copied!";
+      } catch {
+        location.href = `mailto:${email}`;
+        return;
+      }
+      setTimeout(() => (label.textContent = original), 1600);
+    });
+  });
+}
+
+/** Testimonials arrive like messages: a typing indicator, then the quote. */
+function initChat(): void {
+  const msgs = [...document.querySelectorAll<HTMLElement>("[data-fl-msg]")];
+  if (!msgs.length || !("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  msgs.forEach((m) => m.setAttribute("data-wait", ""));
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      msgs.forEach((m, i) => {
+        setTimeout(() => m.setAttribute("data-typing", ""), i * 1500);
+        setTimeout(() => {
+          m.removeAttribute("data-typing");
+          m.removeAttribute("data-wait");
+        }, i * 1500 + 1000);
+      });
+    },
+    { threshold: 0.35 },
+  );
+  io.observe(msgs[0]!.parentElement!);
+}
+
+/** The tool icons in "what I do" are stickers: drag them, throw them, they bounce. */
+function initStickers(): { step(dt: number): void; clamp(): void } | null {
+  const box = document.querySelector<HTMLElement>("[data-fl-stickers]");
+  if (!box) return null;
+  const els = [...box.querySelectorAll<HTMLElement>("[data-fl-sticker]")];
+  const st = els.map((el) => ({
+    el,
+    x: Number(el.dataset.x) || 0,
+    y: Number(el.dataset.y) || 0,
+    vx: 0,
+    vy: 0,
+    r: Number(el.dataset.r) || 0,
+    vr: 0,
+    drag: false,
+    lx: 0,
+    ly: 0,
+    lt: 0,
+  }));
+  const bounds = () => {
+    const b = box.getBoundingClientRect();
+    return { w: b.width, h: b.height, left: b.left, top: b.top };
+  };
+  const place = (s: (typeof st)[number]) => {
+    s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`;
+  };
+  const clampAll = () => {
+    const b = bounds();
+    st.forEach((s) => {
+      const w = s.el.offsetWidth;
+      s.x = Math.min(Math.max(0, s.x * 1), b.w - w);
+      s.y = Math.min(Math.max(0, s.y), b.h - w);
+      place(s);
+    });
+  };
+  // Start spread around the box, as fractions of its size.
+  const b0 = bounds();
+  st.forEach((s) => {
+    s.x *= b0.w;
+    s.y *= b0.h;
+    place(s);
+  });
+  st.forEach((s) => {
+    s.el.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      s.el.setPointerCapture(e.pointerId);
+      s.drag = true;
+      s.vx = s.vy = 0;
+      s.lx = e.clientX;
+      s.ly = e.clientY;
+      s.lt = performance.now();
+      s.el.setAttribute("data-held", "");
+    });
+    s.el.addEventListener("pointermove", (e) => {
+      if (!s.drag) return;
+      const now = performance.now();
+      const dt = Math.max(1, now - s.lt) / 1000;
+      const dx = e.clientX - s.lx;
+      const dy = e.clientY - s.ly;
+      s.x += dx;
+      s.y += dy;
+      s.vx = dx / dt;
+      s.vy = dy / dt;
+      s.vr = dx * 0.6;
+      s.lx = e.clientX;
+      s.ly = e.clientY;
+      s.lt = now;
+      place(s);
+    });
+    const release = () => {
+      s.drag = false;
+      s.el.removeAttribute("data-held");
+    };
+    s.el.addEventListener("pointerup", release);
+    s.el.addEventListener("pointercancel", release);
+  });
+  return {
+    clamp: clampAll,
+    step(dt) {
+      const b = bounds();
+      for (const s of st) {
+        if (s.drag) continue;
+        if (Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.vr) < 2) continue;
+        const w = s.el.offsetWidth;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.r += s.vr * dt;
+        if (s.x < 0 || s.x > b.w - w) {
+          s.vx *= -0.7;
+          s.x = Math.min(Math.max(0, s.x), b.w - w);
+        }
+        if (s.y < 0 || s.y > b.h - w) {
+          s.vy *= -0.7;
+          s.y = Math.min(Math.max(0, s.y), b.h - w);
+        }
+        const f = Math.exp(-2.2 * dt);
+        s.vx *= f;
+        s.vy *= f;
+        s.vr *= Math.exp(-3 * dt);
+        place(s);
+      }
+    },
+  };
 }

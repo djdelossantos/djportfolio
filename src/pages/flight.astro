@@ -1,11 +1,12 @@
 ---
 /**
- * EXPERIMENT: "Flight Plan" homepage.
+ * EXPERIMENT: "Step inside" homepage.
  *
- * Same content as the classic homepage (index.astro), retold as one continuous
- * flight through a 3D world: a tangle you can comb straight, that resolves into
- * a product screen, then a drone-led tour past each case study to a landing
- * pad at the contact section. See scripts/flight/ for the scene.
+ * Same content as the classic homepage (index.astro), told as one trip:
+ * outside, DJ is a dot portrait that reacts to you; scrolling flies you into
+ * the portrait, into his head; inside are what he does and each project as a
+ * window you fly through; then past a locked NDA window and the testimonials,
+ * back outside to the portrait, where the contact details are.
  *
  * Everything readable is plain HTML. Motion off (OS setting, the toggle, or no
  * WebGL) removes the canvas and leaves a complete, static page.
@@ -16,65 +17,82 @@ import { STATEMENT_WORDS, isAccentWord } from "../data/statement";
 import { testimonials } from "../data/testimonials";
 import { withBase } from "../lib/paths";
 
-const stations = workCards.map((c, i) => ({ ...c, key: 3 + i, panelLeft: i % 2 === 0 }));
-const stationData = JSON.stringify(
-  workCards.map((c) => ({ slug: c.slug, title: c.title, src: withBase(c.image), href: withBase(`/work/${c.slug}/`) })),
-);
-const plan = [
-  { key: 0, id: "top", label: "Start" },
-  { key: 1, id: "hello", label: "Hello" },
-  ...stations.map((s) => ({ key: s.key, id: `case-${s.slug}`, label: s.title })),
-  { key: 8, id: "voices", label: "Voices" },
-  { key: 9, id: "contact", label: "Contact" },
+const ACCENT: Record<string, string> = {
+  "hey-uli": "#2683C6",
+  invoisure: "#E8A33D",
+  capchainx: "#3EA0EC",
+  "free-musictribe": "#E86A5B",
+};
+const projects = workCards.map((c, i) => ({ ...c, key: 3 + i, windowLeft: i % 2 === 0 }));
+const sceneData = JSON.stringify({
+  portrait: withBase("/assets/portrait-dots.png"),
+  windows: workCards.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    src: withBase(c.image),
+    href: withBase(`/work/${c.slug}/`),
+    accent: ACCENT[c.slug] ?? "#2683C6",
+  })),
+});
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2);
+const tools = [
+  { src: "/assets/tool-figma.webp", alt: "Figma", x: 0.08, y: 0.1, r: -10 },
+  { src: "/assets/tool-claude.webp", alt: "Claude", x: 0.62, y: 0.05, r: 8 },
+  { src: "/assets/tool-illustrator.webp", alt: "Illustrator", x: 0.18, y: 0.62, r: 7 },
+  { src: "/assets/tool-chatgpt.webp", alt: "ChatGPT", x: 0.7, y: 0.58, r: -8 },
 ];
 ---
 
 <BaseLayout
   title="DJ Delos Santos — Senior Product Designer"
   description="Dan Joseph (DJ) Delos Santos — Senior Product Designer with 13+ years in product design, turning complex fintech, SaaS, and AI products into clear, human experiences."
-  background="#0A1124"
+  background="#F3EEE4"
   selectionBg="#2683C6"
   selectionColor="#F5F1E8"
 >
-  {/* Start in the static layout; the flight script lifts it once WebGL is up. */}
+  {/* Start in the static layout; the scene script lifts it once WebGL is up. */}
   <script is:inline>document.documentElement.classList.add("fl-static");</script>
-  <script type="application/json" data-fl-stations set:html={stationData} />
+  <script type="application/json" data-fl-data set:html={sceneData} />
   <canvas class="fl-canvas" data-fl-canvas aria-hidden="true"></canvas>
-  <div class="fl-vignette" aria-hidden="true"></div>
+
+  <div class="fl-progress" aria-hidden="true"><span data-fl-bar></span></div>
 
   <header class="fl-top">
     <a class="fl-mark" href="#top">DJ Delos Santos</a>
+    <nav class="fl-nav" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#voices">Voices</a>
+      <a href="#contact">Contact</a>
+    </nav>
     <div class="fl-top-right">
+      <span class="fl-clock" data-fl-clock>Manila</span>
       <span class="fl-open"><span class="fl-pulse" aria-hidden="true"></span>Open to opportunities</span>
-      <button class="fl-motion" type="button" data-fl-motion aria-pressed="true">Motion on</button>
-      <a class="fl-top-link" href="#contact">Contact</a>
+      <button class="fl-chip" type="button" data-fl-motion aria-pressed="true">Motion on</button>
     </div>
   </header>
 
-  <nav class="fl-plan" aria-label="Flight plan">
-    <p class="fl-plan-title">Flight plan</p>
-    <ol>
-      {
-        plan.map((w) => (
-          <li>
-            <a href={`#${w.id}`} data-fl-way={w.key}>
-              <span class="fl-plan-n">{String(w.key).padStart(2, "0")}</span>
-              <span class="fl-plan-l">{w.label}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
+  <div class="fl-bubble" data-fl-bubble aria-hidden="true"><span>Hi, I'm DJ.</span></div>
+
+  <nav class="fl-dock" data-fl-dock aria-label="Projects">
+    {
+      projects.map((p) => (
+        <button type="button" data-fl-go={p.key} aria-label={`Fly to ${p.title}`}>
+          <img src={withBase(p.image)} alt="" />
+          <span class="fl-dock-label">{p.title}</span>
+        </button>
+      ))
+    }
   </nav>
 
-  <div class="fl-readout" aria-hidden="true">
-    <span data-fl-readout>WP 00 · START</span>
-    <span class="fl-bar"><span data-fl-bar></span></span>
-  </div>
-
   <main class="fl-main">
-    <!-- 00 HERO -->
-    <section id="top" class="fl-sec fl-hero" data-fl-key="0" data-fl-label="Start">
+    <!-- 00 OUTSIDE: HELLO -->
+    <section id="top" class="fl-sec fl-hero fl-out" data-fl-key="0">
       <div class="fl-hero-copy" data-fl-fade="0">
         <p class="fl-eyebrow">Senior Product Designer <span>· 13+ years in product design</span></p>
         <h1 class="fl-name">DJ Delos<br />Santos</h1>
@@ -82,52 +100,62 @@ const plan = [
         <p class="fl-loc">Based in the Philippines <span aria-hidden="true">&#127477;&#127469;</span></p>
       </div>
       <div class="fl-hint" data-fl-hint aria-hidden="true">
-        <p class="fl-hint-comb">
-          <span class="fl-hint-desk">Run your cursor through the tangle to untangle it.</span>
-          <span class="fl-hint-touch">Swipe sideways across the tangle to untangle it.</span>
-          <span class="fl-meter">Untangled <b data-fl-meter>0%</b></span>
-        </p>
-        <p class="fl-praise" data-fl-praise hidden>That's the job. Scroll to see it ship.</p>
-        <p class="fl-hint-scroll">Scroll to fly <span>&darr;</span></p>
+        <p class="fl-hint-desk">Hover over me. Click if you're curious.</p>
+        <p class="fl-hint-touch">Tap me if you're curious.</p>
+        <p class="fl-hint-go">Scroll to step inside <span>&darr;</span></p>
       </div>
     </section>
 
-    <!-- 01 HELLO -->
-    <section id="hello" class="fl-sec fl-sticky-sec" style="--h: 240vh;" data-fl-key="1" data-fl-label="Hello" data-fl-sticky>
+    <!-- 01 INSIDE: WHAT I DO -->
+    <section id="about" class="fl-sec fl-sticky fl-in" style="--h: 260vh;" data-fl-key="1" data-fl-sticky>
       <div class="fl-stick">
-        <div class="fl-intro" data-fl-fade="1">
-          <p class="fl-kicker">Hello, I'm DJ</p>
-          <h2 class="fl-statement">
+        <div class="fl-about" data-fl-fade="1">
+          <div class="fl-about-copy">
+            <p class="fl-kicker">Hello, I'm DJ</p>
+            <h2 class="fl-statement">
+              {
+                STATEMENT_WORDS.map((word) => (
+                  <span data-fl-word data-lit data-accent={isAccentWord(word) ? "" : undefined}>
+                    {word + " "}
+                  </span>
+                ))
+              }
+            </h2>
+            <p class="fl-body">
+              I've been designing since 2007, five of those years leading a design team, and most recently I led AI-native
+              product design. Most of the work happens before the first screen, while everyone still disagrees about what
+              we're building.
+            </p>
+            <ul class="fl-pills">
+              <li>Fintech</li>
+              <li>SaaS</li>
+              <li>AI-Powered Products</li>
+            </ul>
+          </div>
+          <div class="fl-stickers" data-fl-stickers>
             {
-              STATEMENT_WORDS.map((word) => (
-                <span data-fl-word data-lit data-accent={isAccentWord(word) ? "" : undefined}>
-                  {word + " "}
-                </span>
+              tools.map((t) => (
+                <img
+                  src={withBase(t.src)}
+                  alt={t.alt}
+                  title={t.alt}
+                  draggable="false"
+                  data-fl-sticker
+                  data-x={t.x}
+                  data-y={t.y}
+                  data-r={t.r}
+                  style={`transform: translate(calc(${t.x} * 100%), 0) rotate(${t.r}deg);`}
+                />
               ))
             }
-          </h2>
-          <p class="fl-body">
-            I've been designing since 2007, five of those years leading a design team, and most recently I led AI-native
-            product design. Most of the work happens before the first screen, while everyone still disagrees about what
-            we're building.
-          </p>
-          <div class="fl-id">
-            <img src={withBase("/assets/hero-portrait.webp")} alt="Dan Joseph Delos Santos" width="72" height="90" />
-            <div>
-              <p class="fl-id-name">Dan Joseph Delos Santos</p>
-              <ul class="fl-pills">
-                <li>Fintech</li>
-                <li>SaaS</li>
-                <li>AI-Powered Products</li>
-              </ul>
-            </div>
+            <p class="fl-stickers-note">My tools. Go on, throw one.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 02 WORK -->
-    <section id="work" class="fl-sec fl-sticky-sec" style="--h: 170vh;" data-fl-key="2" data-fl-label="Case studies" data-fl-sticky>
+    <!-- 02 INSIDE: WORK -->
+    <section id="work" class="fl-sec fl-sticky fl-in" style="--h: 170vh;" data-fl-key="2" data-fl-sticky>
       <div class="fl-stick">
         <div class="fl-work-head" data-fl-fade="2">
           <p class="fl-kicker">Selected work</p>
@@ -136,34 +164,28 @@ const plan = [
             Four products across AI support, SaaS operations, fintech, and community marketplaces — three shipped to
             production, one handed over mid-build.
           </p>
+          <p class="fl-aside">Each one is a window. Scroll to fly through.</p>
         </div>
       </div>
     </section>
 
-    <!-- 03-06 STATIONS -->
+    <!-- 03-06 INSIDE: PROJECTS -->
     {
-      stations.map((s) => (
-        <section
-          id={`case-${s.slug}`}
-          class="fl-sec fl-sticky-sec"
-          style="--h: 230vh;"
-          data-fl-key={s.key}
-          data-fl-label={s.title}
-          data-fl-sticky
-        >
+      projects.map((p) => (
+        <section id={`case-${p.slug}`} class="fl-sec fl-sticky fl-in" style="--h: 230vh;" data-fl-key={p.key} data-fl-sticky>
           <div class="fl-stick">
-            <article class={`fl-card ${s.panelLeft ? "fl-card-right" : "fl-card-left"}`} data-fl-fade={s.key}>
-              <img class="fl-card-shot" src={withBase(s.image)} alt={s.title} loading="lazy" />
-              <p class="fl-card-n">{s.number}</p>
-              <h3 class="fl-card-title">{s.title}</h3>
+            <article class={`fl-card ${p.windowLeft ? "fl-right" : "fl-left"}`} data-fl-fade={p.key}>
+              <img class="fl-card-shot" src={withBase(p.image)} alt={p.title} loading="lazy" />
+              <p class="fl-card-n">{p.number}</p>
+              <h3 class="fl-card-title">{p.title}</h3>
               <ul class="fl-tags">
-                {s.tags.map((t) => (
+                {p.tags.map((t) => (
                   <li>{t}</li>
                 ))}
               </ul>
-              <p class="fl-card-outcome">{s.outcome}</p>
-              <p class="fl-card-role">{s.role}</p>
-              <a class="fl-cta" href={withBase(`/work/${s.slug}/`)}>
+              <p class="fl-card-outcome">{p.outcome}</p>
+              <p class="fl-card-role">{p.role}</p>
+              <a class="fl-cta" href={withBase(`/work/${p.slug}/`)}>
                 Open case <span aria-hidden="true">&rarr;</span>
               </a>
             </article>
@@ -172,11 +194,11 @@ const plan = [
       ))
     }
 
-    <!-- 07 NDA -->
-    <section id="nda" class="fl-sec fl-sticky-sec" style="--h: 170vh;" data-fl-key="7" data-fl-label="Restricted" data-fl-sticky>
-      <div class="fl-stick">
+    <!-- 07 INSIDE: NDA -->
+    <section id="nda" class="fl-sec fl-sticky fl-in" style="--h: 170vh;" data-fl-key="7" data-fl-sticky>
+      <div class="fl-stick fl-stick-bottom">
         <div class="fl-nda" data-fl-fade="7">
-          <p class="fl-kicker">Restricted airspace</p>
+          <p class="fl-kicker">This one's locked</p>
           <p class="fl-nda-text">
             Not shown: several years of payment and transaction workflows for an enterprise payments platform, under NDA.
             Happy to talk through the thinking, without the screens.
@@ -185,35 +207,47 @@ const plan = [
       </div>
     </section>
 
-    <!-- 08 VOICES -->
-    <section id="voices" class="fl-sec fl-voices" data-fl-key="8" data-fl-label="Voices">
+    <!-- 08 INSIDE: VOICES -->
+    <section id="voices" class="fl-sec fl-voices fl-in" data-fl-key="8">
       <h2 class="fl-h2">In their <span>words</span></h2>
-      <div class="fl-quotes">
+      <div class="fl-chat">
         {
           testimonials.map((t) => (
-            <blockquote class="fl-quote">
-              <p>{t.quote}</p>
-              <footer>
-                <p class="fl-quote-name">{t.name}</p>
-                <p class="fl-quote-role">{t.role}</p>
-              </footer>
-            </blockquote>
+            <div class="fl-msg" data-fl-msg>
+              <span class="fl-avatar" aria-hidden="true">
+                {initials(t.name)}
+              </span>
+              <div class="fl-msg-body">
+                <p class="fl-msg-who">
+                  {t.name} <span>{t.role}</span>
+                </p>
+                <span class="fl-typing" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <blockquote>{t.quote}</blockquote>
+              </div>
+            </div>
           ))
         }
       </div>
     </section>
 
-    <!-- 09 CONTACT -->
-    <section id="contact" class="fl-sec fl-contact" data-fl-key="9" data-fl-label="Contact">
-      <div class="fl-contact-top">
-        <p class="fl-kicker">[Contact]</p>
-        <a class="fl-email" href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
+    <!-- 09 OUTSIDE AGAIN: CONTACT -->
+    <section id="contact" class="fl-sec fl-contact fl-out" data-fl-key="9">
+      <div class="fl-contact-copy" data-fl-fade="9">
+        <p class="fl-kicker">Contact</p>
+        <h2 class="fl-cta-line">I design what can <span>actually get built.</span></h2>
+        <div class="fl-contact-row">
+          <a class="fl-email" href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
+          <button class="fl-chip fl-copy" type="button" data-fl-copy="djdelossantos@gmail.com"><span>Copy</span></button>
+        </div>
         <div class="fl-links">
           <a href="https://www.linkedin.com/in/djdelossantos" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
           <a href="https://calendly.com/djdelossantos" target="_blank" rel="noopener noreferrer">Book a call &#8599;</a>
         </div>
       </div>
-      <h2 class="fl-cta-line">I design what can <span>actually get built.</span></h2>
       <div class="fl-meta">
         <span>BASED IN THE PHILIPPINES, FULL-TIME, REMOTE, OR RELOCATION</span>
         <span class="fl-meta-right">
@@ -232,22 +266,30 @@ const plan = [
 
 <style is:global>
   :root {
-    --fl-bg: #0a1124;
-    --fl-ink: #f5f1e8;
-    --fl-dim: rgba(245, 241, 232, 0.62);
-    --fl-blue: #2683c6;
-    --fl-blue-hi: #5fb2f0;
-    --fl-yellow: #fff379;
-    --fl-glass: rgba(10, 17, 36, 0.72);
-    --fl-line: rgba(245, 241, 232, 0.14);
+    --paper: #f3eee4;
+    --navy: #192a51;
+    --night: #0b1226;
+    --cream: #f5f1e8;
+    --blue: #2683c6;
+    --blue-hi: #5fb2f0;
+    --yellow: #fff379;
+    --muted-dark: rgba(25, 42, 81, 0.62);
+    --muted-light: rgba(245, 241, 232, 0.66);
+    --glass: rgba(11, 18, 38, 0.7);
+    --line-light: rgba(245, 241, 232, 0.16);
+    --line-dark: rgba(25, 42, 81, 0.16);
   }
   html[data-fl-hover],
   html[data-fl-hover] body {
     cursor: pointer;
   }
   body {
-    color: var(--fl-ink);
     font-family: "Roboto Slab", Georgia, serif;
+    color: var(--navy);
+  }
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
   }
   .fl-canvas {
     position: fixed;
@@ -258,45 +300,60 @@ const plan = [
     display: block;
     z-index: 0;
   }
-  .fl-vignette {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-      radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(4, 7, 18, 0.55) 100%),
-      linear-gradient(to bottom, rgba(4, 7, 18, 0.35), transparent 18%, transparent 82%, rgba(4, 7, 18, 0.45));
-  }
   .fl-static .fl-canvas,
-  .fl-static .fl-vignette,
   .fl-static .fl-hint,
-  .fl-static .fl-readout {
+  .fl-static .fl-bubble,
+  .fl-static .fl-dock,
+  .fl-static .fl-progress {
     display: none;
   }
   .fl-main {
     position: relative;
     z-index: 2;
   }
-  :focus-visible {
-    outline: 2px solid var(--fl-yellow);
-    outline-offset: 3px;
+  .fl-out {
+    color: var(--navy);
+  }
+  .fl-in {
+    color: var(--cream);
   }
 
   /* ---- Chrome ---------------------------------------------------------- */
+  .fl-progress {
+    position: fixed;
+    z-index: 11;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+  .fl-progress span {
+    display: block;
+    height: 100%;
+    background: var(--blue);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
   .fl-top {
     position: fixed;
     z-index: 10;
     top: 0;
     left: 0;
     right: 0;
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 22px 40px;
+    gap: 16px;
+    padding: 18px 32px;
     font-size: 12px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    color: var(--navy);
+    transition: color 0.5s ease;
     pointer-events: none;
+  }
+  [data-fl-inside] .fl-top {
+    color: var(--cream);
   }
   .fl-top a,
   .fl-top button {
@@ -307,139 +364,188 @@ const plan = [
     font-size: 20px;
     letter-spacing: 0;
     text-transform: none;
-    color: var(--fl-ink);
+    color: inherit;
     text-decoration: none;
+  }
+  .fl-nav {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid var(--line-dark);
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition:
+      background 0.5s ease,
+      border-color 0.5s ease;
+  }
+  [data-fl-inside] .fl-nav {
+    background: rgba(11, 18, 38, 0.55);
+    border-color: var(--line-light);
+  }
+  .fl-nav a {
+    color: inherit;
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    transition: background 0.2s ease;
+  }
+  .fl-nav a:hover {
+    background: rgba(38, 131, 198, 0.16);
   }
   .fl-top-right {
     display: flex;
-    gap: 22px;
+    gap: 18px;
     align-items: center;
+    justify-content: flex-end;
+  }
+  .fl-clock {
+    opacity: 0.7;
   }
   .fl-open {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--fl-dim);
   }
   .fl-pulse {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--fl-yellow);
-    box-shadow: 0 0 0 0 rgba(255, 243, 121, 0.6);
+    background: #2fb36b;
     animation: flPulse 2s infinite;
   }
   @keyframes flPulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(47, 179, 107, 0.5);
+    }
     70% {
-      box-shadow: 0 0 0 10px rgba(255, 243, 121, 0);
+      box-shadow: 0 0 0 9px rgba(47, 179, 107, 0);
     }
     100% {
-      box-shadow: 0 0 0 0 rgba(255, 243, 121, 0);
+      box-shadow: 0 0 0 0 rgba(47, 179, 107, 0);
     }
   }
-  .fl-motion,
-  .fl-top-link {
+  .fl-chip {
     font: inherit;
     letter-spacing: inherit;
     text-transform: inherit;
-    color: var(--fl-ink);
-    background: rgba(245, 241, 232, 0.06);
-    border: 1px solid var(--fl-line);
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
     border-radius: 999px;
-    padding: 8px 14px;
-    text-decoration: none;
+    padding: 7px 13px;
+    opacity: 0.85;
   }
-  .fl-motion[aria-pressed="false"] {
-    color: var(--fl-dim);
-  }
-  .fl-static .fl-pulse {
-    animation: none;
+  .fl-chip[aria-pressed="false"] {
+    opacity: 0.55;
   }
 
-  .fl-plan {
+  /* Speech bubble, pinned above the portrait's head by the script. */
+  .fl-bubble {
     position: fixed;
-    z-index: 9;
-    left: 40px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  .fl-plan-title {
-    margin: 0 0 14px;
-    color: var(--fl-blue-hi);
-  }
-  .fl-plan ol {
-    list-style: none;
-    margin: 0;
-    padding: 0 0 0 12px;
-    border-left: 1px solid var(--fl-line);
-    display: grid;
-    gap: 10px;
-  }
-  .fl-plan a {
-    display: flex;
-    gap: 10px;
-    color: rgba(245, 241, 232, 0.42);
-    text-decoration: none;
-    transition: color 0.3s ease;
-  }
-  .fl-plan a:hover,
-  .fl-plan a[data-active] {
-    color: var(--fl-ink);
-  }
-  .fl-plan a[data-active] .fl-plan-n {
-    color: var(--fl-yellow);
-  }
-  .fl-plan-l {
+    z-index: 5;
+    left: 0;
+    top: 0;
+    pointer-events: none;
     opacity: 0;
-    transform: translateX(-4px);
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease;
+    transition: opacity 0.3s ease;
   }
-  .fl-plan:hover .fl-plan-l,
-  .fl-plan a[data-active] .fl-plan-l,
-  .fl-plan a:focus-visible .fl-plan-l {
+  .fl-bubble[data-show] {
     opacity: 1;
-    transform: none;
   }
-  .fl-static .fl-plan {
-    display: none;
+  .fl-bubble span {
+    display: block;
+    transform: translate(-10%, -100%);
+    white-space: nowrap;
+    padding: 12px 18px;
+    border-radius: 18px 18px 18px 4px;
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+    box-shadow: 4px 4px 0 var(--navy);
+    font-size: 16px;
+    font-weight: 600;
+    animation: flBubble 3s ease-in-out infinite;
+  }
+  @keyframes flBubble {
+    50% {
+      margin-top: -5px;
+    }
   }
 
-  .fl-readout {
+  /* Dock: jump between projects, like an app dock. */
+  .fl-dock {
     position: fixed;
     z-index: 9;
-    left: 40px;
-    bottom: 26px;
+    left: 50%;
+    bottom: 22px;
     display: flex;
-    align-items: center;
-    gap: 14px;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    color: var(--fl-dim);
+    gap: 10px;
+    padding: 9px;
+    border-radius: 22px;
+    background: rgba(11, 18, 38, 0.6);
+    border: 1px solid var(--line-light);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transform: translate(-50%, 140%);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .fl-bar {
-    width: 120px;
-    height: 2px;
-    background: var(--fl-line);
-    overflow: hidden;
+  .fl-dock[data-show] {
+    transform: translate(-50%, 0);
   }
-  .fl-bar span {
-    display: block;
+  .fl-dock button {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    overflow: visible;
+    background: var(--cream);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .fl-dock button img {
+    width: 100%;
     height: 100%;
-    background: var(--fl-yellow);
-    transform-origin: left;
-    transform: scaleX(0);
+    object-fit: cover;
+    object-position: top left;
+    border-radius: 12px;
+    display: block;
+  }
+  .fl-dock button:hover {
+    transform: translateY(-8px) scale(1.18);
+  }
+  .fl-dock button[data-active] {
+    border-color: var(--yellow);
+  }
+  .fl-dock-label {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 12px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--navy);
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .fl-dock button:hover .fl-dock-label,
+  .fl-dock button:focus-visible .fl-dock-label {
+    opacity: 1;
   }
 
   /* ---- Sections -------------------------------------------------------- */
   .fl-sec {
     position: relative;
   }
-  .fl-sticky-sec {
+  .fl-sticky {
     height: var(--h, 200vh);
   }
   .fl-stick {
@@ -449,101 +555,106 @@ const plan = [
     height: 100svh;
     display: flex;
     align-items: center;
-    padding: 0 8vw 0 13vw;
+    padding: 0 7vw;
     box-sizing: border-box;
+  }
+  .fl-stick-bottom {
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 12vh;
   }
   [data-fl-fade] {
     will-change: opacity, transform;
   }
   .fl-kicker {
-    margin: 0 0 18px;
+    margin: 0 0 16px;
     font-size: 12px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--fl-blue-hi);
+    color: var(--blue);
+  }
+  .fl-in .fl-kicker {
+    color: var(--blue-hi);
   }
   .fl-h2 {
-    margin: 0 0 22px;
+    margin: 0 0 20px;
     font-family: "Caprasimo", serif;
     font-weight: 400;
     font-size: clamp(44px, 6vw, 88px);
     line-height: 0.95;
   }
   .fl-h2 span {
-    color: var(--fl-blue-hi);
+    color: var(--blue-hi);
   }
   .fl-body {
     margin: 0;
     max-width: 520px;
     font-size: 18px;
     line-height: 1.65;
-    color: var(--fl-dim);
+    color: var(--muted-light);
+  }
+  .fl-aside {
+    margin: 22px 0 0;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--yellow);
   }
 
-  /* Hero */
+  /* Hello */
   .fl-hero {
     height: 100vh;
     height: 100svh;
-    min-height: 600px;
+    min-height: 620px;
     display: flex;
     align-items: center;
-    padding: 0 8vw 0 13vw;
+    padding: 0 7vw;
     box-sizing: border-box;
     touch-action: pan-y;
   }
   .fl-hero-copy {
-    max-width: 640px;
+    max-width: 560px;
   }
   .fl-eyebrow {
-    margin: 0 0 22px;
+    margin: 0 0 20px;
     font-size: 13px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--fl-ink);
   }
   .fl-eyebrow span {
-    color: var(--fl-dim);
+    color: var(--muted-dark);
   }
   .fl-name {
     margin: 0;
     font-family: "Caprasimo", serif;
     font-weight: 400;
-    font-size: clamp(64px, 9.4vw, 150px);
+    font-size: clamp(64px, 8.6vw, 140px);
     line-height: 0.9;
-    letter-spacing: -0.01em;
-    color: var(--fl-ink);
+    color: var(--navy);
   }
   .fl-pitch {
-    margin: 28px 0 0;
-    max-width: 470px;
+    margin: 26px 0 0;
+    max-width: 440px;
     font-size: 21px;
     line-height: 1.5;
-    color: var(--fl-ink);
   }
   .fl-loc {
-    margin: 18px 0 0;
+    margin: 16px 0 0;
     font-size: 14px;
-    letter-spacing: 0.08em;
-    color: var(--fl-dim);
+    color: var(--muted-dark);
   }
   .fl-hint {
     position: absolute;
-    right: 8vw;
-    bottom: 7vh;
-    text-align: right;
+    left: 7vw;
+    bottom: 6vh;
     font-size: 12px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fl-dim);
+    color: var(--muted-dark);
     pointer-events: none;
   }
   .fl-hint p {
-    margin: 0 0 10px;
-  }
-  .fl-hint-comb {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    margin: 0 0 8px;
   }
   .fl-hint-touch {
     display: none;
@@ -553,20 +664,14 @@ const plan = [
       display: none;
     }
     .fl-hint-touch {
-      display: inline;
+      display: block;
     }
   }
-  .fl-meter b {
-    color: var(--fl-blue-hi);
+  .fl-hint-go {
+    color: var(--navy);
     font-weight: 600;
   }
-  .fl-praise {
-    color: var(--fl-yellow);
-  }
-  .fl-hint-scroll {
-    color: var(--fl-ink);
-  }
-  .fl-hint-scroll span {
+  .fl-hint-go span {
     display: inline-block;
     animation: flBob 1.6s ease-in-out infinite;
   }
@@ -576,15 +681,19 @@ const plan = [
     }
   }
 
-  /* Hello */
-  .fl-intro {
-    max-width: 560px;
+  /* About */
+  .fl-about {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 5vw;
+    align-items: center;
   }
   .fl-statement {
-    margin: 0 0 26px;
+    margin: 0 0 24px;
     font-family: "Caprasimo", serif;
     font-weight: 400;
-    font-size: clamp(30px, 3.4vw, 50px);
+    font-size: clamp(30px, 3.3vw, 50px);
     line-height: 1.12;
   }
   .fl-statement [data-fl-word] {
@@ -592,28 +701,10 @@ const plan = [
     transition: color 0.35s ease;
   }
   .fl-statement [data-fl-word][data-lit] {
-    color: var(--fl-ink);
+    color: var(--cream);
   }
   .fl-statement [data-fl-word][data-accent][data-lit] {
-    color: var(--fl-blue-hi);
-  }
-  .fl-id {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    margin-top: 28px;
-  }
-  .fl-id img {
-    width: 72px;
-    height: 90px;
-    object-fit: cover;
-    object-position: top;
-    border-radius: 10px;
-    border: 2px solid var(--fl-ink);
-  }
-  .fl-id-name {
-    margin: 0 0 8px;
-    font-size: 14px;
+    color: var(--blue-hi);
   }
   .fl-pills,
   .fl-tags {
@@ -621,7 +712,7 @@ const plan = [
     flex-wrap: wrap;
     gap: 8px;
     list-style: none;
-    margin: 0;
+    margin: 24px 0 0;
     padding: 0;
   }
   .fl-pills li,
@@ -630,8 +721,40 @@ const plan = [
     letter-spacing: 0.12em;
     text-transform: uppercase;
     padding: 6px 12px;
-    border: 1px solid rgba(245, 241, 232, 0.3);
+    border: 1px solid rgba(245, 241, 232, 0.32);
     border-radius: 999px;
+  }
+  .fl-stickers {
+    position: relative;
+    height: min(52vh, 440px);
+    border: 1px dashed var(--line-light);
+    border-radius: 24px;
+  }
+  .fl-stickers img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .fl-stickers img[data-held] {
+    cursor: grabbing;
+    filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.5));
+  }
+  .fl-stickers-note {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-light);
   }
 
   /* Work head */
@@ -639,59 +762,61 @@ const plan = [
     max-width: 560px;
   }
 
-  /* Case cards */
+  /* Project cards */
   .fl-card {
     width: min(440px, 100%);
-    padding: 34px 34px 30px;
-    background: var(--fl-glass);
-    border: 1px solid var(--fl-line);
-    border-radius: 20px;
+    padding: 32px 32px 28px;
+    background: var(--glass);
+    border: 1px solid var(--line-light);
+    border-radius: 22px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
     box-sizing: border-box;
   }
-  .fl-card-right {
+  .fl-right {
     margin-left: auto;
   }
-  .fl-card-left {
+  .fl-left {
     margin-right: auto;
   }
   .fl-card-shot {
     display: none;
   }
   .fl-card-n {
-    margin: 0 0 12px;
+    margin: 0 0 10px;
     font-size: 12px;
     letter-spacing: 0.22em;
-    color: var(--fl-yellow);
+    color: var(--yellow);
   }
   .fl-card-title {
-    margin: 0 0 18px;
+    margin: 0 0 16px;
     font-family: "Caprasimo", serif;
     font-weight: 400;
-    font-size: clamp(36px, 3.6vw, 54px);
+    font-size: clamp(36px, 3.5vw, 52px);
     line-height: 1;
   }
+  .fl-tags {
+    margin: 0;
+  }
   .fl-card-outcome {
-    margin: 20px 0 10px;
+    margin: 18px 0 10px;
     font-size: 17px;
     line-height: 1.6;
   }
   .fl-card-role {
-    margin: 0 0 24px;
+    margin: 0 0 22px;
     font-size: 13px;
-    letter-spacing: 0.06em;
-    color: var(--fl-dim);
+    color: var(--muted-light);
   }
   .fl-cta {
     display: inline-flex;
     gap: 10px;
     align-items: center;
-    padding: 14px 24px;
+    padding: 13px 22px;
     border-radius: 999px;
-    background: var(--fl-ink);
-    color: #10182f;
+    background: var(--cream);
+    color: var(--navy);
     font-size: 13px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -703,23 +828,18 @@ const plan = [
   }
 
   /* NDA */
-  .fl-stick:has(.fl-nda) {
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 10vh;
-  }
   .fl-nda {
     max-width: 620px;
-    padding: 26px 30px;
-    background: var(--fl-glass);
-    border: 1px dashed rgba(255, 243, 121, 0.45);
+    padding: 24px 28px;
+    background: var(--glass);
+    border: 1px dashed rgba(255, 243, 121, 0.5);
     border-radius: 16px;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     text-align: center;
   }
   .fl-nda .fl-kicker {
-    color: var(--fl-yellow);
+    color: var(--yellow);
   }
   .fl-nda-text {
     margin: 0;
@@ -727,46 +847,111 @@ const plan = [
     line-height: 1.6;
   }
 
-  /* Voices */
+  /* Voices, as a chat thread */
   .fl-voices {
-    padding: 30vh 8vw 40vh 13vw;
-  }
-  .fl-quotes {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    margin-top: 40px;
-  }
-  .fl-quote {
-    margin: 0;
-    padding: 30px 28px;
-    background: var(--fl-glass);
-    border: 1px solid var(--fl-line);
-    border-radius: 18px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    padding: 34vh 7vw 34vh;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    align-items: center;
+  }
+  .fl-chat {
+    width: min(680px, 100%);
+    display: grid;
     gap: 22px;
+    margin-top: 28px;
   }
-  .fl-quote > p {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.6;
+  .fl-msg {
+    display: flex;
+    gap: 14px;
+    align-items: flex-end;
+    transition:
+      opacity 0.4s ease,
+      transform 0.4s ease;
   }
-  .fl-quote-name {
-    margin: 0 0 4px;
+  .fl-msg:nth-child(2) {
+    flex-direction: row-reverse;
+  }
+  .fl-msg[data-wait]:not([data-typing]) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .fl-avatar {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--blue);
+    color: var(--cream);
+    font-size: 14px;
     font-weight: 600;
   }
-  .fl-quote-role {
-    margin: 0;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    color: var(--fl-dim);
+  .fl-msg:nth-child(2) .fl-avatar {
+    background: #e8a33d;
   }
-  .fl-quotes .fl-quote:nth-child(2) {
-    transform: translateY(48px);
+  .fl-msg:nth-child(3) .fl-avatar {
+    background: #e86a5b;
+  }
+  .fl-msg-body {
+    padding: 18px 22px;
+    border-radius: 20px 20px 20px 6px;
+    background: var(--glass);
+    border: 1px solid var(--line-light);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .fl-msg:nth-child(2) .fl-msg-body {
+    border-radius: 20px 20px 6px 20px;
+  }
+  .fl-msg-who {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .fl-msg-who span {
+    display: block;
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: var(--muted-light);
+  }
+  .fl-msg blockquote {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .fl-typing {
+    display: none;
+    gap: 5px;
+    padding: 6px 0;
+  }
+  .fl-typing i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cream);
+    opacity: 0.5;
+    animation: flType 1s infinite;
+  }
+  .fl-typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .fl-typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes flType {
+    50% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
+  }
+  .fl-msg[data-typing] .fl-typing {
+    display: flex;
+  }
+  .fl-msg[data-typing] blockquote {
+    display: none;
   }
 
   /* Contact */
@@ -776,41 +961,55 @@ const plan = [
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 120px 8vw 28px 13vw;
+    padding: 18vh 7vw 26px;
     box-sizing: border-box;
   }
+  .fl-contact-copy {
+    max-width: 800px;
+  }
+  .fl-cta-line {
+    margin: 0 0 30px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(48px, 6.6vw, 110px);
+    line-height: 0.95;
+  }
+  .fl-cta-line span {
+    display: block;
+    color: var(--blue);
+  }
+  .fl-contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
   .fl-email {
-    font-size: clamp(22px, 2.6vw, 34px);
-    color: var(--fl-ink);
+    font-size: clamp(20px, 2.2vw, 30px);
+    color: var(--navy);
     text-decoration: none;
-    border-bottom: 1px solid rgba(245, 241, 232, 0.4);
+    border-bottom: 1.5px solid var(--navy);
+  }
+  .fl-copy {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--navy);
   }
   .fl-links {
     display: flex;
-    gap: 28px;
+    gap: 26px;
     margin-top: 22px;
     font-size: 12px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
   .fl-links a {
-    color: var(--fl-dim);
+    color: var(--muted-dark);
     text-decoration: none;
   }
   .fl-links a:hover {
-    color: var(--fl-ink);
-  }
-  .fl-cta-line {
-    margin: 0;
-    font-family: "Caprasimo", serif;
-    font-weight: 400;
-    font-size: clamp(48px, 8vw, 132px);
-    line-height: 0.95;
-    text-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-  }
-  .fl-cta-line span {
-    display: block;
-    color: var(--fl-blue-hi);
+    color: var(--navy);
   }
   .fl-meta {
     display: flex;
@@ -818,10 +1017,10 @@ const plan = [
     flex-wrap: wrap;
     gap: 12px 24px;
     padding-top: 18px;
-    border-top: 1px solid var(--fl-line);
+    border-top: 1px solid var(--line-dark);
     font-size: 10px;
     letter-spacing: 0.1em;
-    color: rgba(245, 241, 232, 0.5);
+    color: var(--muted-dark);
   }
   .fl-meta-right {
     display: flex;
@@ -831,11 +1030,15 @@ const plan = [
 
   /* ---- Motion off: a plain, complete document --------------------------- */
   .fl-static body {
-    background:
-      radial-gradient(80% 60% at 80% 0%, rgba(38, 131, 198, 0.18), transparent 60%),
-      var(--fl-bg);
+    background: var(--paper);
   }
-  .fl-static .fl-sticky-sec {
+  .fl-static .fl-in {
+    background: var(--night);
+  }
+  .fl-static .fl-top {
+    position: absolute;
+  }
+  .fl-static .fl-sticky {
     height: auto;
   }
   .fl-static .fl-stick {
@@ -855,107 +1058,113 @@ const plan = [
     object-fit: cover;
     object-position: top;
     border-radius: 12px;
-    margin-bottom: 24px;
-    border: 2px solid var(--fl-ink);
+    margin-bottom: 22px;
+    border: 2px solid var(--cream);
   }
-  .fl-static .fl-stick:has(.fl-nda) {
+  .fl-static .fl-stick-bottom {
     justify-content: flex-start;
   }
   .fl-static .fl-nda {
     text-align: left;
   }
+  .fl-static .fl-aside {
+    display: none;
+  }
   .fl-static .fl-voices {
-    padding-top: 10vh;
-    padding-bottom: 14vh;
+    padding: 12vh 7vw;
+  }
+  .fl-static .fl-contact {
+    min-height: 0;
+    gap: 12vh;
   }
 
   /* ---- Narrow screens ---------------------------------------------------- */
+  @media (max-width: 1080px) {
+    .fl-clock,
+    .fl-open {
+      display: none;
+    }
+  }
   @media (max-width: 860px) {
     .fl-top {
-      padding: 16px 18px;
+      grid-template-columns: 1fr auto;
+      padding: 14px 16px;
     }
-    .fl-open,
-    .fl-top-link {
+    .fl-nav {
       display: none;
-    }
-    .fl-plan {
-      display: none;
-    }
-    .fl-readout {
-      left: 18px;
-      bottom: 14px;
     }
     .fl-hero {
       align-items: flex-end;
-      padding: 0 20px 22vh;
+      padding: 0 20px 18vh;
     }
     .fl-name {
-      font-size: clamp(56px, 16vw, 90px);
+      font-size: clamp(54px, 15vw, 88px);
     }
     .fl-pitch {
-      font-size: 18px;
+      font-size: 17px;
     }
     .fl-hint {
       left: 20px;
-      right: 20px;
-      bottom: 6vh;
-      text-align: left;
-    }
-    .fl-hint-comb {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 4px 12px;
+      bottom: 5vh;
     }
     .fl-stick {
       align-items: flex-end;
-      padding: 0 16px 9vh;
+      padding: 0 14px 12vh;
     }
-    .fl-intro,
+    .fl-about {
+      grid-template-columns: 1fr;
+    }
+    .fl-stickers {
+      display: none;
+    }
+    .fl-about-copy,
     .fl-work-head {
       padding: 22px;
-      background: var(--fl-glass);
-      border: 1px solid var(--fl-line);
+      background: var(--glass);
+      border: 1px solid var(--line-light);
       border-radius: 18px;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
     }
     .fl-statement {
-      font-size: 26px;
+      font-size: 25px;
     }
     .fl-body {
       font-size: 15px;
     }
-    .fl-id {
-      display: none;
-    }
     .fl-card {
       margin: 0 auto;
-      padding: 24px 22px;
+      padding: 22px 20px;
     }
     .fl-card-title {
-      font-size: 34px;
+      font-size: 32px;
     }
     .fl-card-outcome {
       font-size: 15px;
       margin-top: 14px;
     }
-    .fl-stick:has(.fl-nda) {
-      padding-bottom: 9vh;
+    .fl-dock {
+      bottom: 12px;
+      gap: 8px;
+      padding: 7px;
+    }
+    .fl-dock button {
+      width: 42px;
+      height: 42px;
     }
     .fl-voices {
-      padding: 20vh 16px 30vh;
-    }
-    .fl-quotes {
-      grid-template-columns: 1fr;
-    }
-    .fl-quotes .fl-quote:nth-child(2) {
-      transform: none;
+      padding: 20vh 16px 26vh;
     }
     .fl-contact {
-      padding: 100px 20px 24px;
+      padding: 14vh 20px 22px;
+      justify-content: flex-end;
+      gap: 6vh;
     }
     .fl-static .fl-stick {
       padding: 8vh 16px;
+    }
+    .fl-static .fl-stickers {
+      display: none;
     }
   }
 </style>

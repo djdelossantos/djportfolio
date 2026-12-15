@@ -1,127 +1,128 @@
 import * as THREE from "three";
 
 /**
- * The flight plan: one camera keyframe per page section, in page order.
+ * The journey, as camera keyframes.
  *
- * Index matters. main.ts maps scroll position to a fractional keyframe index
- * `u` (0 = hero, 1 = intro, ... 9 = contact), and every animation in the scene
- * keys off that same number, so section k and keyframe k always line up.
+ * `u` is a fractional section index driven by scroll (0 = hello ... 9 =
+ * contact). Each section has a keyframe at its whole number, and some flights
+ * between sections pass through extra "via" points: that is how the camera
+ * flies into the portrait, and then through each project window into the next.
+ *
+ *   outside        inside DJ's head                                   outside
+ *   0 hello -> 1 about -> 2 work -> 3..6 projects -> 7 nda -> 8 voices -> 9 contact
  */
-export const KF = {
-  hero: 0,
-  intro: 1,
+export const S = {
+  hello: 0,
+  about: 1,
   work: 2,
-  station0: 3, // Hey Uli
-  station1: 4, // Invoisure
-  station2: 5, // CapChainX
-  station3: 6, // Free MusicTribe
+  first: 3, // first project window; 3..6
   nda: 7,
   voices: 8,
   contact: 9,
 } as const;
 
-export const FLOOR_Y = -2;
-
 export interface Layout {
   mobile: boolean;
-  /** Centre of the tangle / wireframe screen. */
-  tangle: THREE.Vector3;
-  /** Scale of the tangle and the screen it resolves into. */
-  tangleScale: number;
-  /** Where the drone idles in the hero, before the cursor pulls it about. */
-  droneHome: THREE.Vector3;
-  /** Where it perches once the tangle has become a screen. */
-  dronePerch: THREE.Vector3;
-  stations: THREE.Vector3[];
+  /** Where the portrait stands at the start, and where it re-forms at the end. */
+  portraitStart: THREE.Vector3;
+  portraitEnd: THREE.Vector3;
+  portraitScale: number;
+  windows: THREE.Vector3[];
   nda: THREE.Vector3;
-  pad: THREE.Vector3;
-  cam: THREE.Vector3[];
-  look: THREE.Vector3[];
+  keys: { u: number; cam: THREE.Vector3; look: THREE.Vector3 }[];
 }
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 export function buildLayout(mobile: boolean): Layout {
-  const pad = v(0, FLOOR_Y, -122);
+  const keys: Layout["keys"] = [];
+  const key = (u: number, cam: THREE.Vector3, look: THREE.Vector3) => keys.push({ u, cam, look });
 
   if (!mobile) {
-    // Desktop: copy sits on the left, so the scene leans right; case panels
-    // alternate sides and the HTML card takes the other half of the screen.
-    const tangle = v(3.05, 0.15, 0);
-    const stations = [v(-4.3, 0.7, -24), v(4.3, 0.7, -42), v(-4.3, 0.7, -60), v(4.3, 0.7, -78)];
-    const nda = v(0, 0.9, -94);
-    const cam: THREE.Vector3[] = [];
-    const look: THREE.Vector3[] = [];
-    cam[KF.hero] = v(0.9, 0.25, 9.5);
-    look[KF.hero] = v(0.9, 0.05, 0);
-    // Pull back so the finished screen sits whole in the right half.
-    cam[KF.intro] = v(-0.3, 0.2, 10.2);
-    look[KF.intro] = v(-0.3, 0.1, 0);
-    cam[KF.work] = v(2.2, 0.6, -5);
-    look[KF.work] = v(-6.5, 0.4, -24);
-    stations.forEach((s, i) => {
-      const side = Math.sign(s.x); // -1 panel on the left, +1 on the right
-      cam[KF.station0 + i] = v(-side * 0.9, 1.1, s.z + 10.6);
-      // Aim past the panel toward the middle so it sits in its own half of
-      // the frame, leaving the other half for the HTML card.
-      look[KF.station0 + i] = v(s.x * 0.33, 0.75, s.z);
+    const P0 = v(2.7, -0.1, 0);
+    const PE = v(2.7, -0.1, -190);
+    const windows = [v(-2.5, 0.35, -40), v(2.5, 0.35, -64), v(-2.5, 0.35, -88), v(2.5, 0.35, -112)];
+    const nda = v(0, 0.35, -138);
+
+    key(S.hello, v(0.2, 0, 10.5), v(0.2, 0, 0));
+    // Into the head: straight at the face, then through it.
+    key(0.55, v(2.4, 0.35, 3.2), v(2.7, 0.3, -6));
+    key(S.about, v(2.0, 0.4, -9), v(0.8, 0.3, -30));
+    key(S.work, v(0.6, 0.5, -22), v(-6, 0.35, -40));
+    windows.forEach((w, i) => {
+      const k = S.first + i;
+      // Hold: window in one half of the frame, card in the other.
+      key(k, v(-w.x * 0.2, 0.5, w.z + 11), v(w.x * 0.32, 0.35, w.z));
+      // Then fly straight through it, toward whatever comes next.
+      const next = windows[i + 1] ?? nda;
+      key(k + 0.55, v(w.x, 0.35, w.z - 0.2), v(next.x * 0.5, 0.35, next.z));
     });
-    cam[KF.nda] = v(0, 1.0, nda.z + 7.4);
-    look[KF.nda] = v(0, 0.55, nda.z);
-    cam[KF.voices] = v(0, 9.5, -100);
-    look[KF.voices] = v(0, 0, -121);
-    cam[KF.contact] = v(0, 2.8, pad.z + 11);
-    look[KF.contact] = v(-4.6, -0.9, pad.z);
-    return { mobile, tangle, tangleScale: 1, droneHome: v(3.9, 1.95, 1.2), dronePerch: v(4.25, 1.95, 0.5), stations, nda, pad, cam, look };
+    key(S.nda, v(0, 0.5, nda.z + 8.5), v(0, -0.1, nda.z));
+    // The NDA window is locked, so we go over it instead of through.
+    key(7.55, v(0, 4.2, nda.z - 0.5), v(0, 0.5, nda.z - 20));
+    key(S.voices, v(0, 2.2, -158), v(0, 0.8, -175));
+    key(S.contact, v(0.2, 0, PE.z + 10.5), v(0.2, 0, PE.z));
+    return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 1, windows, nda, keys };
   }
 
-  // Mobile: one column. The scene sits in the top half, copy in the bottom.
-  const tangle = v(0, 2.6, 0);
-  const stations = [v(0, 1.5, -24), v(0, 1.5, -42), v(0, 1.5, -60), v(0, 1.5, -78)];
-  const nda = v(0, 1.4, -94);
-  const cam: THREE.Vector3[] = [];
-  const look: THREE.Vector3[] = [];
-  cam[KF.hero] = v(0, 0.2, 11.5);
-  look[KF.hero] = v(0, 0.1, 0);
-  cam[KF.intro] = v(0, 0.4, 10.5);
-  look[KF.intro] = v(0, -0.4, 0);
-  cam[KF.work] = v(0, 0.8, -5);
-  look[KF.work] = v(0, 0.4, -22);
-  stations.forEach((s, i) => {
-    const sway = i % 2 === 0 ? -0.6 : 0.6;
-    cam[KF.station0 + i] = v(sway, 0.7, s.z + 9.5);
-    look[KF.station0 + i] = v(0, -0.6, s.z);
+  // Phone: one column. The scene lives in the top half, copy in the bottom.
+  const P0 = v(0, 2.05, 0);
+  const PE = v(0, 2.05, -190);
+  const windows = [v(0, 1.4, -40), v(0, 1.4, -64), v(0, 1.4, -88), v(0, 1.4, -112)];
+  const nda = v(0, 1.4, -138);
+  key(S.hello, v(0, 0.2, 11), v(0, 0.2, 0));
+  key(0.55, v(0, 1.6, 3.4), v(0, 1.6, -6));
+  key(S.about, v(0, 0.6, -9), v(0, 0.2, -30));
+  key(S.work, v(0, 0.6, -22), v(0, 0.3, -40));
+  windows.forEach((w, i) => {
+    const k = S.first + i;
+    key(k, v(0, 0.2, w.z + 10.5), v(0, -0.6, w.z));
+    const next = windows[i + 1] ?? nda;
+    key(k + 0.55, v(0, w.y, w.z - 0.2), v(0, 0.3, next.z));
   });
-  cam[KF.nda] = v(0, 0.6, nda.z + 9);
-  look[KF.nda] = v(0, -0.6, nda.z);
-  cam[KF.voices] = v(0, 10, -98);
-  look[KF.voices] = v(0, 0, -121);
-  cam[KF.contact] = v(0, 3.2, pad.z + 12);
-  look[KF.contact] = v(0, -3.6, pad.z);
-  return { mobile, tangle, tangleScale: 0.74, droneHome: v(1.4, 3.6, 2.8), dronePerch: v(1.55, 3.75, 0.6), stations, nda, pad, cam, look };
+  key(S.nda, v(0, 0.2, nda.z + 10.5), v(0, -0.6, nda.z));
+  key(7.55, v(0, 5, nda.z - 0.5), v(0, 1, nda.z - 20));
+  key(S.voices, v(0, 2.2, -158), v(0, 0.8, -175));
+  key(S.contact, v(0, 0.2, PE.z + 11), v(0, 0.2, PE.z));
+  return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 0.62, windows, nda, keys };
 }
 
-/** Smooth curves through the keyframes, sampled by fractional index. */
-export class FlightPath {
-  private camCurve: THREE.CatmullRomCurve3;
-  private lookCurve: THREE.CatmullRomCurve3;
-  readonly count: number;
+/** Smooth camera curve through the keyframes, addressed by section index u. */
+export class Path {
+  private cam: THREE.CatmullRomCurve3;
+  private look: THREE.CatmullRomCurve3;
+  private us: number[];
 
   constructor(layout: Layout) {
-    this.count = layout.cam.length;
-    this.camCurve = new THREE.CatmullRomCurve3(layout.cam, false, "centripetal", 0.5);
-    this.lookCurve = new THREE.CatmullRomCurve3(layout.look, false, "centripetal", 0.5);
+    const keys = [...layout.keys].sort((a, b) => a.u - b.u);
+    this.us = keys.map((k) => k.u);
+    this.cam = new THREE.CatmullRomCurve3(
+      keys.map((k) => k.cam),
+      false,
+      "centripetal",
+    );
+    this.look = new THREE.CatmullRomCurve3(
+      keys.map((k) => k.look),
+      false,
+      "centripetal",
+    );
   }
 
+  /** Section index -> curve parameter, piecewise linear over the key list. */
   private t(u: number): number {
-    return Math.min(1, Math.max(0, u / (this.count - 1)));
+    const us = this.us;
+    const n = us.length;
+    if (u <= us[0]!) return 0;
+    if (u >= us[n - 1]!) return 1;
+    let i = 0;
+    while (i < n - 2 && u > us[i + 1]!) i++;
+    const f = (u - us[i]!) / (us[i + 1]! - us[i]!);
+    return (i + f) / (n - 1);
   }
 
-  cam(u: number, out: THREE.Vector3): THREE.Vector3 {
-    return this.camCurve.getPoint(this.t(u), out);
-  }
-
-  look(u: number, out: THREE.Vector3): THREE.Vector3 {
-    return this.lookCurve.getPoint(this.t(u), out);
+  at(u: number, cam: THREE.Vector3, look: THREE.Vector3): void {
+    const t = this.t(u);
+    this.cam.getPoint(t, cam);
+    this.look.getPoint(t, look);
   }
 }

@@ -1,0 +1,195 @@
+import * as THREE from "three";
+
+/**
+ * DJ as a halftone dot portrait, in 3D.
+ *
+ * Built from his photo (pre-processed into public/assets/portrait-dots.png:
+ * R = ink, G = shirt, A = subject mask). Every dot sits on a gently domed head
+ * shape, so when the portrait turns toward the cursor it reads as volume, not
+ * a flat image. The cursor works as a lens that lifts and enlarges the dots
+ * under it, a click scatters them for a moment, and scrolling blows them out
+ * past the camera: that is the "fly into my head" transition. At the end of
+ * the page the same dots gather back into the portrait.
+ */
+
+const VERT = /* glsl */ `
+  attribute float aInk;
+  attribute float aShirt;
+  attribute vec3 aDir;
+  attribute float aSeed;
+  uniform float uTime;
+  uniform float uExplode;
+  uniform float uBurst;
+  uniform vec3 uMouse;
+  uniform float uMouseOn;
+  uniform float uScale;
+  uniform float uDot;
+  uniform vec3 uInk;
+  uniform vec3 uShirt;
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    vec3 p = position;
+    p.z += sin(uTime * 1.3 + aSeed * 6.2831) * 0.015;
+
+    // Lens: dots near the cursor lift toward you and swell, like a magnifier.
+    vec2 d = p.xy - uMouse.xy;
+    float dist = length(d);
+    float lens = uMouseOn * (1.0 - smoothstep(0.0, 0.85, dist));
+    p.xy += (d / max(dist, 1e-3)) * lens * 0.045;
+    p.z += lens * 0.55;
+
+    // Scatter (click) and explode (scroll), each dot on its own path.
+    float ex = uExplode + uBurst * (0.35 + aSeed * 0.4);
+    p += aDir * ex * (5.0 + aSeed * 9.0);
+
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float s = mix(0.16, 1.0, aInk) * (1.0 + lens * 0.9) + lens * 0.25;
+    gl_PointSize = clamp(s * uDot * uScale / -mv.z, 1.0, 18.0);
+    vColor = mix(uInk, uShirt, aShirt);
+    // Fade dots that are about to hit the lens of the camera.
+    vAlpha = smoothstep(0.25, 1.4, -mv.z);
+  }
+`;
+
+const FRAG = /* glsl */ `
+  uniform float uOpacity;
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    vec2 c = gl_PointCoord - 0.5;
+    float r = length(c);
+    float a = 1.0 - smoothstep(0.42, 0.5, r);
+    if (a <= 0.0) discard;
+    gl_FragColor = vec4(vColor, a * vAlpha * uOpacity);
+    #include <colorspace_fragment>
+  }
+`;
+
+export class Portrait {
+  readonly group = new THREE.Group();
+  readonly points: THREE.Points;
+  readonly material: THREE.ShaderMaterial;
+  /** Half extents of the portrait in local units, for hit tests and anchors. */
+  readonly halfW = 2.6;
+  readonly halfH = 2.6;
+  private turn = new THREE.Vector2();
+  ready = false;
+
+  constructor(src: string) {
+    this.material = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uExplode: { value: 0 },
+        uBurst: { value: 0 },
+        uMouse: { value: new THREE.Vector3(99, 99, 0) },
+        uMouseOn: { value: 0 },
+        uScale: { value: 800 },
+        uDot: { value: 0.034 },
+        uInk: { value: new THREE.Color(0x192a51) },
+        uShirt: { value: new THREE.Color(0x2683c6) },
+        uOpacity: { value: 1 },
+      },
+    });
+    this.points = new THREE.Points(new THREE.BufferGeometry(), this.material);
+    this.points.frustumCulled = false;
+    this.group.add(this.points);
+    this.load(src);
+  }
+
+  private load(src: string): void {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      const N = img.width;
+      const c = document.createElement("canvas");
+      c.width = N;
+      c.height = img.height;
+      const ctx = c.getContext("2d", { willReadFrequently: true })!;
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, N, img.height).data;
+      const pos: number[] = [];
+      const ink: number[] = [];
+      const shirt: number[] = [];
+      const dir: number[] = [];
+      const seed: number[] = [];
+      const step = (this.halfW * 2) / N;
+      let s = 7;
+      const rand = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+      for (let y = 0; y < img.height; y++) {
+        for (let x = 0; x < N; x++) {
+          const i = (y * N + x) * 4;
+          if (data[i + 3]! < 128) continue;
+          const u = x / N;
+          const v = y / img.height;
+          const px = (x - N / 2) * step;
+          const py = (img.height / 2 - y) * step;
+          // Domed head and a shallower curve across the shoulders.
+          const hx = (u - 0.5) / 0.27;
+          const hy = (v - 0.4) / 0.36;
+          const head = Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy));
+          const sx = (u - 0.5) / 0.6;
+          const shoulders = v > 0.72 ? Math.sqrt(Math.max(0, 1 - sx * sx)) * 0.35 : 0;
+          const pz = Math.max(head * 0.95, shoulders);
+          pos.push(px, py, pz);
+          ink.push(data[i]! / 255);
+          shirt.push(data[i + 1]! > 128 ? 1 : 0);
+          // Mostly outward from the face, plus toward the viewer, so the burst
+          // streams past the camera as it flies in.
+          const d = new THREE.Vector3(px + (rand() - 0.5) * 2.5, py + (rand() - 0.5) * 2.5, 1.5 + rand() * 2.5).normalize();
+          dir.push(d.x, d.y, d.z);
+          seed.push(rand());
+        }
+      }
+      const g = this.points.geometry;
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("aInk", new THREE.Float32BufferAttribute(ink, 1));
+      g.setAttribute("aShirt", new THREE.Float32BufferAttribute(shirt, 1));
+      g.setAttribute("aDir", new THREE.Float32BufferAttribute(dir, 3));
+      g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
+      this.ready = true;
+    };
+    img.src = src;
+  }
+
+  /** Viewport height in device pixels over the projection's vertical span. */
+  setViewport(heightPx: number, fovDeg: number): void {
+    this.material.uniforms.uScale!.value = heightPx / (2 * Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2));
+  }
+
+  /**
+   * @param ndc pointer in NDC, or null (portrait looks ahead)
+   * @param local pointer on the portrait plane in local units, or null
+   */
+  update(dt: number, time: number, ndc: THREE.Vector2 | null, local: THREE.Vector3 | null, explode: number, burst: number): void {
+    const u = this.material.uniforms;
+    u.uTime!.value = time;
+    u.uExplode!.value = explode;
+    u.uBurst!.value = burst;
+    const on = local && Math.abs(local.x) < this.halfW * 1.1 && Math.abs(local.y) < this.halfH * 1.1 ? 1 : 0;
+    u.uMouseOn!.value += (on - u.uMouseOn!.value) * Math.min(1, dt * 8);
+    if (local) (u.uMouse!.value as THREE.Vector3).copy(local);
+    // Turn toward the cursor, a little, like someone glancing over.
+    const tx = ndc ? ndc.x * 0.32 : 0;
+    const ty = ndc ? -ndc.y * 0.18 : 0;
+    this.turn.x += (tx - this.turn.x) * Math.min(1, dt * 3);
+    this.turn.y += (ty - this.turn.y) * Math.min(1, dt * 3);
+    this.points.rotation.set(this.turn.y, this.turn.x, 0);
+  }
+
+  setColors(ink: THREE.Color, shirt: THREE.Color, opacity: number): void {
+    (this.material.uniforms.uInk!.value as THREE.Color).copy(ink);
+    (this.material.uniforms.uShirt!.value as THREE.Color).copy(shirt);
+    this.material.uniforms.uOpacity!.value = opacity;
+  }
+
+  dispose(): void {
+    this.points.geometry.dispose();
+    this.material.dispose();
+  }
+}
