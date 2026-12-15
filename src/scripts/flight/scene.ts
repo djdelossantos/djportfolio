@@ -52,6 +52,7 @@ export class Scene3D {
   private sway = new THREE.Vector2();
   private bg = new THREE.Color();
   private ink = new THREE.Color();
+  private lookAt = new THREE.Vector3();
   private plane = new THREE.Plane();
   private tmp = new THREE.Vector3();
   private shake = 0;
@@ -106,6 +107,21 @@ export class Scene3D {
     const hit = this.raycaster.ray.intersectPlane(this.plane, out);
     if (!hit) return null;
     return this.portrait.points.worldToLocal(hit);
+  }
+
+  /**
+   * Where the figure should look, in its own local frame: the cursor, pushed
+   * out in front of it, or the camera when there is no cursor.
+   */
+  private lookTarget(ndc: THREE.Vector2 | null, out: THREE.Vector3): THREE.Vector3 {
+    const g = this.portrait.group;
+    if (ndc) {
+      this.raycaster.setFromCamera(ndc, this.camera);
+      const front = g.position.clone().add(new THREE.Vector3(0, 0, 3.5 * g.scale.x));
+      this.plane.setFromNormalAndCoplanarPoint(this.tmp.set(0, 0, 1), front);
+      if (this.raycaster.ray.intersectPlane(this.plane, out)) return g.worldToLocal(out);
+    }
+    return g.worldToLocal(out.copy(this.camera.position));
   }
 
   /** Project window under the pointer while we are parked at it. */
@@ -168,7 +184,8 @@ export class Scene3D {
     if (this.portrait.group.visible) {
       this.ink.copy(INK_OUT).lerp(INK_IN, this.inside);
       this.portrait.setColors(this.ink, SHIRT, 1);
-      this.portrait.update(dt, time, outside ? ndc : null, outside ? local : null, explode, burst);
+      const look = this.lookTarget(outside ? ndc : null, this.lookAt);
+      this.portrait.update(dt, time, look, outside ? local : null, explode, burst);
     }
 
     // Thoughts only show inside.

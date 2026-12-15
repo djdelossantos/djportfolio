@@ -6,7 +6,7 @@ import * as THREE from "three";
  * Built from his bobblehead avatar (pre-processed into
  * public/assets/portrait-dots.png: R = ink, G = denim, B = red accents,
  * A = subject mask). Every dot sits on a domed head and a rounded body, so
- * when the figure turns toward the cursor it reads as volume, not a flat
+ * when the figure turns to look at the cursor it reads as volume, not a flat
  * image. The cursor works as a lens that lifts and enlarges the dots
  * under it, a click scatters them for a moment, and scrolling blows them out
  * past the camera: that is the "fly into my head" transition. At the end of
@@ -19,7 +19,12 @@ const VERT = /* glsl */ `
   attribute float aAccent;
   attribute vec3 aDir;
   attribute float aSeed;
+  attribute float aHead;
   uniform float uTime;
+  uniform vec2 uHeadRot;
+  uniform vec2 uBodyRot;
+  uniform vec3 uNeck;
+  uniform vec3 uHip;
   uniform float uExplode;
   uniform float uBurst;
   uniform vec3 uMouse;
@@ -31,9 +36,22 @@ const VERT = /* glsl */ `
   uniform vec3 uAccent;
   varying vec3 vColor;
   varying float vAlpha;
+
+  // Yaw (x) turns the face toward +x, pitch (y) tips it down.
+  vec3 turn(vec3 q, vec2 r) {
+    float cy = cos(r.x), sy = sin(r.x), cp = cos(r.y), sp = sin(r.y);
+    q = vec3(q.x, q.y * cp - q.z * sp, q.y * sp + q.z * cp);
+    return vec3(q.x * cy + q.z * sy, q.y, -q.x * sy + q.z * cy);
+  }
+
   void main() {
     vec3 p = position;
     p.z += sin(uTime * 1.3 + aSeed * 6.2831) * 0.015;
+
+    // Look at the cursor: the head turns on the neck (it's a bobblehead),
+    // the body follows a little.
+    p = mix(p, uNeck + turn(p - uNeck, uHeadRot - uBodyRot), aHead);
+    p = uHip + turn(p - uHip, uBodyRot);
 
     // Lens: dots near the cursor lift toward you and swell, like a magnifier.
     vec2 d = p.xy - uMouse.xy;
@@ -77,7 +95,11 @@ export class Portrait {
   /** Half extents of the figure in local units, for hit tests and anchors. */
   halfW = 1.6;
   halfH = 3.2;
-  private turn = new THREE.Vector2();
+  private head = new THREE.Vector2();
+  private headVel = new THREE.Vector2();
+  private body = new THREE.Vector2();
+  private headCenterY = 1.3;
+  private want = new THREE.Vector2();
   ready = false;
 
   constructor(src: string, private height = 6.4) {
@@ -97,6 +119,10 @@ export class Portrait {
         uInk: { value: new THREE.Color(0x192a51) },
         uShirt: { value: new THREE.Color(0x2683c6) },
         uAccent: { value: new THREE.Color(0xe86a5b) },
+        uHeadRot: { value: new THREE.Vector2() },
+        uBodyRot: { value: new THREE.Vector2() },
+        uNeck: { value: new THREE.Vector3() },
+        uHip: { value: new THREE.Vector3() },
         uOpacity: { value: 1 },
       },
     });
@@ -121,12 +147,18 @@ export class Portrait {
       const ink: number[] = [];
       const shirt: number[] = [];
       const accent: number[] = [];
+      const isHead: number[] = [];
       const dir: number[] = [];
       const seed: number[] = [];
       const step = this.height / img.height;
       this.halfW = (N * step) / 2;
       this.halfH = this.height / 2;
       this.material.uniforms.uDot!.value = step * 1.15;
+      // Pivots, from where the neck and hips sit in the artwork.
+      const yAt = (v: number) => this.halfH * (1 - 2 * v);
+      (this.material.uniforms.uNeck!.value as THREE.Vector3).set(0, yAt(0.56), 0);
+      (this.material.uniforms.uHip!.value as THREE.Vector3).set(0, yAt(0.8), 0);
+      this.headCenterY = yAt(0.29);
       let s = 7;
       const rand = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
       for (let y = 0; y < img.height; y++) {
@@ -148,6 +180,7 @@ export class Portrait {
           ink.push(data[i]! / 255);
           shirt.push(data[i + 1]! > 128 ? 1 : 0);
           accent.push(data[i + 2]! > 128 ? 1 : 0);
+          isHead.push(1 - THREE.MathUtils.smoothstep(v, 0.52, 0.58));
           // Mostly outward from the face, plus toward the viewer, so the burst
           // streams past the camera as it flies in.
           const d = new THREE.Vector3(px * 1.4 + (rand() - 0.5) * 2.5, py * 0.8 + (rand() - 0.5) * 2.5, 1.5 + rand() * 2.5).normalize();
@@ -160,6 +193,7 @@ export class Portrait {
       g.setAttribute("aInk", new THREE.Float32BufferAttribute(ink, 1));
       g.setAttribute("aShirt", new THREE.Float32BufferAttribute(shirt, 1));
       g.setAttribute("aAccent", new THREE.Float32BufferAttribute(accent, 1));
+      g.setAttribute("aHead", new THREE.Float32BufferAttribute(isHead, 1));
       g.setAttribute("aDir", new THREE.Float32BufferAttribute(dir, 3));
       g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
       this.ready = true;
@@ -173,10 +207,10 @@ export class Portrait {
   }
 
   /**
-   * @param ndc pointer in NDC, or null (portrait looks ahead)
-   * @param local pointer on the portrait plane in local units, or null
+   * @param look what to look at, in the group's local frame (the cursor, or the camera when there is none)
+   * @param local pointer on the portrait plane in local units, or null (for the lens)
    */
-  update(dt: number, time: number, ndc: THREE.Vector2 | null, local: THREE.Vector3 | null, explode: number, burst: number): void {
+  update(dt: number, time: number, look: THREE.Vector3, local: THREE.Vector3 | null, explode: number, burst: number): void {
     const u = this.material.uniforms;
     u.uTime!.value = time;
     u.uExplode!.value = explode;
@@ -184,12 +218,25 @@ export class Portrait {
     const on = local && Math.abs(local.x) < this.halfW * 1.1 && Math.abs(local.y) < this.halfH * 1.1 ? 1 : 0;
     u.uMouseOn!.value += (on - u.uMouseOn!.value) * Math.min(1, dt * 8);
     if (local) (u.uMouse!.value as THREE.Vector3).copy(local);
-    // Turn toward the cursor, a little, like someone glancing over.
-    const tx = ndc ? ndc.x * 0.32 : 0;
-    const ty = ndc ? -ndc.y * 0.18 : 0;
-    this.turn.x += (tx - this.turn.x) * Math.min(1, dt * 3);
-    this.turn.y += (ty - this.turn.y) * Math.min(1, dt * 3);
-    this.points.rotation.set(this.turn.y, this.turn.x, 0);
+    // Face the cursor: aim from the middle of the head at the look point.
+    const dx = look.x;
+    const dy = look.y - this.headCenterY;
+    const dz = Math.max(0.5, look.z - 0.6);
+    const clampTo = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+    this.want.set(clampTo(Math.atan2(dx, dz), 0.55), clampTo(-Math.atan2(dy, Math.hypot(dx, dz)), 0.36));
+    // Head on a spring, so it overshoots and settles like a bobblehead.
+    const k = 70;
+    const c = 9;
+    this.headVel.x += ((this.want.x - this.head.x) * k - this.headVel.x * c) * dt;
+    this.headVel.y += ((this.want.y - this.head.y) * k - this.headVel.y * c) * dt;
+    this.head.x += this.headVel.x * dt;
+    this.head.y += this.headVel.y * dt;
+    // Body turns less and lags behind.
+    const f = Math.min(1, dt * 3);
+    this.body.x += (this.want.x * 0.3 - this.body.x) * f;
+    this.body.y += (this.want.y * 0.15 - this.body.y) * f;
+    (u.uHeadRot!.value as THREE.Vector2).copy(this.head);
+    (u.uBodyRot!.value as THREE.Vector2).copy(this.body);
   }
 
   setColors(ink: THREE.Color, shirt: THREE.Color, opacity: number): void {
