@@ -7,7 +7,8 @@ import * as THREE from "three";
  * public/assets/portrait-dots.png: R = ink, G = denim, B = red accents,
  * A = subject mask). Every dot sits on a domed head and a rounded body, so
  * when the figure turns to look at the cursor it reads as volume, not a flat
- * image. The cursor works as a lens that lifts and enlarges the dots
+ * image. Moving the cursor across it knocks the dots loose (they spring back),
+ * and it works as a lens that lifts and enlarges the dots
  * under it, a click scatters them for a moment, and scrolling blows them out
  * past the camera: that is the "fly into my head" transition. At the end of
  * the page the same dots gather back into the portrait.
@@ -29,6 +30,9 @@ const VERT = /* glsl */ `
   uniform float uBurst;
   uniform vec3 uMouse;
   uniform float uMouseOn;
+  #define TRAIL 16
+  // Recent pointer positions: xy on the portrait plane, z = age (s), w = strength.
+  uniform vec4 uTrail[TRAIL];
   uniform float uScale;
   uniform float uDot;
   uniform vec3 uInk;
@@ -52,6 +56,26 @@ const VERT = /* glsl */ `
     // the body follows a little.
     p = mix(p, uNeck + turn(p - uNeck, uHeadRot - uBodyRot), aHead);
     p = uHip + turn(p - uHip, uBodyRot);
+
+    // Scatter: where the cursor passes, dots are knocked loose in random
+    // directions, then spring back into place over a second or so.
+    vec2 rnd = vec2(fract(sin(aSeed * 91.37) * 43758.55), fract(sin(aSeed * 37.71) * 12345.67)) * 2.0 - 1.0;
+    vec3 kick = vec3(0.0);
+    for (int k = 0; k < TRAIL; k++) {
+      vec4 t = uTrail[k];
+      if (t.z > 1.6 || t.w <= 0.0) continue;
+      vec2 away = p.xy - t.xy;
+      float dd = length(away);
+      float fall = 1.0 - smoothstep(0.0, 0.65, dd);
+      if (fall <= 0.0) continue;
+      float life = exp(-t.z * 2.6) * cos(t.z * 10.0);
+      float a = fall * life * t.w;
+      kick.xy += (away / max(dd, 1e-3) * 0.1 + rnd * 0.28) * a;
+      kick.z += a * 0.3 * fract(aSeed * 7.13);
+    }
+    float kl = length(kick.xy);
+    if (kl > 0.5) kick.xy *= 0.5 / kl;
+    p += kick;
 
     // Lens: dots near the cursor lift toward you and swell, like a magnifier.
     vec2 d = p.xy - uMouse.xy;
@@ -100,6 +124,9 @@ export class Portrait {
   private body = new THREE.Vector2();
   private headCenterY = 1.3;
   private want = new THREE.Vector2();
+  /** Pointer trail for the scatter effect: newest first. */
+  private trail: { x: number; y: number; t: number; s: number }[] = [];
+  private lastTrail = new THREE.Vector2(99, 99);
   ready = false;
 
   constructor(src: string, private height = 6.4) {
@@ -114,6 +141,7 @@ export class Portrait {
         uBurst: { value: 0 },
         uMouse: { value: new THREE.Vector3(99, 99, 0) },
         uMouseOn: { value: 0 },
+        uTrail: { value: Array.from({ length: 16 }, () => new THREE.Vector4(99, 99, 99, 0)) },
         uScale: { value: 800 },
         uDot: { value: 0.034 },
         uInk: { value: new THREE.Color(0x192a51) },
@@ -223,6 +251,24 @@ export class Portrait {
     const on = local && Math.abs(local.x) < this.halfW * 1.1 && Math.abs(local.y) < this.halfH * 1.1 ? 1 : 0;
     u.uMouseOn!.value += (on - u.uMouseOn!.value) * Math.min(1, dt * 8);
     if (local) (u.uMouse!.value as THREE.Vector3).copy(local);
+
+    // Drop a trail point whenever the cursor has moved a little over the figure;
+    // faster strokes knock the dots further.
+    if (local && on) {
+      const moved = Math.hypot(local.x - this.lastTrail.x, local.y - this.lastTrail.y);
+      if (moved > 0.06 && moved < 3) {
+        const speed = moved / Math.max(dt, 1 / 120);
+        this.trail.unshift({ x: local.x, y: local.y, t: time, s: Math.min(1, 0.35 + speed / 8) });
+        if (this.trail.length > 16) this.trail.length = 16;
+      }
+      if (moved > 0.06) this.lastTrail.set(local.x, local.y);
+    }
+    const tr = u.uTrail!.value as THREE.Vector4[];
+    for (let k = 0; k < 16; k++) {
+      const t = this.trail[k];
+      if (t) tr[k]!.set(t.x, t.y, time - t.t, t.s);
+      else tr[k]!.set(99, 99, 99, 0);
+    }
     // Face the cursor: aim from the middle of the head at the look point.
     const dx = look.x;
     const dy = look.y - this.headCenterY;
