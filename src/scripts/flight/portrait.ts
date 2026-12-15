@@ -24,15 +24,17 @@ const EYES = [
   { u: 0.785, v: 0.3 },
 ];
 const EYE_RX = 0.072;
-const EYE_RY = 0.0125;
-const IRIS_R = 0.026;
-const GAZE_X = 0.045; // furthest the iris travels sideways
-const GAZE_Y = 0.008; // and up or down
+const EYE_RY = 0.016;
+const IRIS_R = 0.026; // sideways radius; the iris is drawn shorter than the opening so it can move up and down
+const IRIS_RY = 0.0115;
+const GAZE_X = 0.042; // furthest the iris travels sideways
+const GAZE_Y = 0.0085; // and up or down
 
 const VERT = /* glsl */ `
   #define EYE_RX ${EYE_RX.toFixed(4)}
   #define EYE_RY ${EYE_RY.toFixed(4)}
   #define IRIS_R ${IRIS_R.toFixed(4)}
+  #define IRIS_RY ${IRIS_RY.toFixed(4)}
   attribute float aInk;
   attribute float aShirt;
   attribute float aAccent;
@@ -119,7 +121,7 @@ const VERT = /* glsl */ `
     if (aEye > 0.5) {
       vec2 e = aEyeUV / vec2(EYE_RX, EYE_RY);
       if (length(e) < 0.86) {
-        vec2 q = (aEyeUV - uGaze) / vec2(IRIS_R, IRIS_R * 0.75);
+        vec2 q = (aEyeUV - uGaze) / vec2(IRIS_R, IRIS_RY);
         float iris = 1.0 - smoothstep(0.85, 1.05, length(q));
         vec2 g = (aEyeUV - uGaze - vec2(-0.008, -0.004)) / 0.0075;
         float glint = 1.0 - step(1.0, length(g));
@@ -361,11 +363,23 @@ export class Portrait {
     const clampTo = (v: number, m: number) => Math.max(-m, Math.min(m, v));
     const yaw = clampTo(Math.atan2(dx, dz), 0.55);
     const pitch = clampTo(-Math.atan2(dy, Math.hypot(dx, dz)), 0.36);
-    // The head only turns side to side, and only part of the way: the eyes
-    // do the rest, including all of the looking up and down.
-    this.want.set(yaw * 0.6, 0);
-    const gx = clampTo(yaw / 0.45, 1) * GAZE_X;
-    const gy = clampTo(pitch / 0.3, 1) * GAZE_Y;
+    // The head barely moves, just a hint of a turn; the eyes do the looking.
+    this.want.set(yaw * 0.12, pitch * 0.06);
+    // Gaze from where the cursor is relative to the eyes themselves, so it
+    // looks right, left, up and down even when the cursor is over the face.
+    let gx: number;
+    let gy: number;
+    if (local) {
+      const eyeX = ((EYES[0]!.u + EYES[1]!.u) / 2 - 0.5) * this.halfW * 2;
+      const eyeY = this.halfH * (1 - 2 * EYES[0]!.v);
+      gx = clampTo((local.x - eyeX) / (this.halfW * 0.85), 1);
+      gy = clampTo(-(local.y - eyeY) / (this.halfH * 0.4), 1);
+    } else {
+      gx = clampTo(yaw / 0.45, 1);
+      gy = clampTo(pitch / 0.3, 1);
+    }
+    gx *= GAZE_X;
+    gy *= GAZE_Y;
     const gaze = u.uGaze!.value as THREE.Vector2;
     const fe = Math.min(1, dt * 14);
     gaze.x += (gx - gaze.x) * fe;
