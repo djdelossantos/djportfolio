@@ -29,7 +29,7 @@ interface Anchor {
   end: number;
 }
 
-const GREETINGS = ["Hi, I'm DJ.", "Kumusta!", "Mabuhay!", "Scroll down. Let's go inside."];
+const GREETINGS = ["Hi, I'm DJ.", "Kumusta!", "Mabuhay!"];
 
 function readMotionPref(): boolean {
   try {
@@ -75,9 +75,7 @@ export function initFlight(): void {
   const dock = document.querySelector<HTMLElement>("[data-fl-dock]");
   const dockBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-fl-go]")];
   const bar = document.querySelector<HTMLElement>("[data-fl-bar]");
-  const hint = document.querySelector<HTMLElement>("[data-fl-hint]");
 
-  initClock();
   initCopyEmail();
   initChat();
   const stickers = initStickers();
@@ -173,7 +171,6 @@ export function initFlight(): void {
     words.forEach((w, i) => w.toggleAttribute("data-lit", i < lit));
     root.toggleAttribute("data-fl-inside", inside > 0.5);
     if (bar) bar.style.transform = `scaleX(${clamp(u / S.contact)})`;
-    if (hint) hint.style.opacity = String(1 - smooth(0.02, 0.2, u));
     const showDock = u > S.work + 0.4 && u < S.nda - 0.4;
     dock?.toggleAttribute("data-show", showDock);
     dockBtns.forEach((b) => b.toggleAttribute("data-active", Math.abs(u - Number(b.dataset.flGo)) < 0.5));
@@ -359,16 +356,6 @@ export function initFlight(): void {
 }
 
 /* ---------------------------------------------------------------------- */
-
-/** Local time in Manila, because "based in the Philippines" is more useful with a clock. */
-function initClock(): void {
-  const el = document.querySelector<HTMLElement>("[data-fl-clock]");
-  if (!el) return;
-  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" });
-  const tick = () => (el.textContent = `Manila ${fmt.format(new Date())}`);
-  tick();
-  setInterval(tick, 20000);
-}
 
 /** Copy-the-email button, with a mailto fallback when the clipboard is blocked. */
 function initCopyEmail(): void {

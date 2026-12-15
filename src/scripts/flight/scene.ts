@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { buildLayout, Path, S, type Layout } from "./path";
 import { Portrait } from "./portrait";
-import { lockedWindow, ProjectWindow, type WindowInfo } from "./windows";
+import { faceSquare, lockedWindow, ProjectWindow, type WindowInfo } from "./windows";
 import { smooth } from "./util";
 
 const OUTSIDE = new THREE.Color(0xf3eee4);
@@ -81,13 +81,15 @@ export class Scene3D {
     infos.forEach((info, i) => {
       const at = this.layout.windows[i]!;
       const hold = this.layout.keys.find((k) => k.u === S.first + i)!;
-      const w = new ProjectWindow(info, at, hold.cam, winScale, loader);
+      const w = new ProjectWindow(info, at, hold.cam, hold.look, winScale, loader);
       this.windows.push(w);
       this.scene.add(w.group);
     });
 
     this.nda = lockedWindow(winScale);
     this.nda.group.position.copy(this.layout.nda);
+    const ndaHold = this.layout.keys.find((k) => k.u === S.nda)!;
+    faceSquare(this.nda.group, ndaHold.cam, ndaHold.look);
     this.scene.add(this.nda.group);
   }
 
@@ -138,7 +140,8 @@ export class Scene3D {
   /** Screen position (px) of a point just above the portrait's head, for the speech bubble. */
   bubbleAnchor(out: THREE.Vector2, w: number, h: number): boolean {
     const P = this.portrait;
-    const p = this.tmp.set(P.halfW * 0.72, P.halfH * 0.9, 0.9);
+    // Beside the head, at eye level (the eyes sit 30% down the artwork).
+    const p = this.tmp.set(P.halfW * (this.layout.mobile ? 1.05 : 0.92), P.halfH * 0.42, 0.9);
     this.portrait.points.localToWorld(p).project(this.camera);
     out.set(((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h);
     return p.z < 1;

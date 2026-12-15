@@ -2,10 +2,9 @@ import * as THREE from "three";
 import { damp, rng } from "./util";
 
 /**
- * A project as a window you fly up to, read about, then fly through into the
- * next one. The window is the real product screen in a simple app frame
- * (title bar with three dots and the project name), so it reads as "this is a
- * product I worked on" at a glance.
+ * A project as a floating screen you fly up to, read about, then pass on the
+ * way to the next one. It is the real product screen, unframed, turned to sit
+ * square to the camera at its stop so it reads flat, with no perspective skew.
  */
 
 export interface WindowInfo {
@@ -13,37 +12,15 @@ export interface WindowInfo {
   title: string;
   src: string;
   href: string;
-  accent: string;
 }
 
 const W = 6.0;
 const H = 3.75;
-const BAR = 0.34;
 
-function titleBar(title: string, accent: string): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = Math.round((1024 * BAR) / W);
-  const x = c.getContext("2d")!;
-  x.fillStyle = "#F5F1E8";
-  x.fillRect(0, 0, c.width, c.height);
-  const r = c.height * 0.16;
-  ["#E86A5B", "#F2C14E", "#6CC08B"].forEach((col, i) => {
-    x.beginPath();
-    x.arc(c.height * 0.55 + i * r * 3, c.height / 2, r, 0, Math.PI * 2);
-    x.fillStyle = col;
-    x.fill();
-  });
-  x.fillStyle = "#192A51";
-  x.font = `600 ${Math.round(c.height * 0.42)}px 'Roboto Slab', Georgia, serif`;
-  x.textAlign = "center";
-  x.textBaseline = "middle";
-  x.fillText(title, c.width / 2, c.height / 2 + 1);
-  x.fillStyle = accent;
-  x.fillRect(c.width - c.height * 1.3, c.height * 0.3, c.height * 0.8, c.height * 0.4);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+/** Turn `obj` so its front is square to a camera at `cam` looking at `look`. */
+export function faceSquare(obj: THREE.Object3D, cam: THREE.Vector3, look: THREE.Vector3): void {
+  const back = new THREE.Vector3().subVectors(cam, look).normalize();
+  obj.lookAt(obj.position.clone().add(back));
 }
 
 export class ProjectWindow {
@@ -51,17 +28,22 @@ export class ProjectWindow {
   readonly hit: THREE.Mesh;
   readonly href: string;
   private mats: (THREE.MeshBasicMaterial & { userData: { base: number } })[] = [];
-  private frame: THREE.MeshBasicMaterial;
+  private base = 1;
   private hover = 0;
   private hovered = false;
   private bob: number;
 
-  constructor(info: WindowInfo, at: THREE.Vector3, face: THREE.Vector3, scale: number, loader: THREE.TextureLoader) {
+  /**
+   * @param cam camera position at this window's stop
+   * @param look where the camera looks at that stop
+   */
+  constructor(info: WindowInfo, at: THREE.Vector3, cam: THREE.Vector3, look: THREE.Vector3, scale: number, loader: THREE.TextureLoader) {
     this.href = info.href;
     this.bob = at.z * 0.37;
     this.group.position.copy(at);
     this.group.scale.setScalar(scale);
-    this.group.lookAt(face.x, at.y, face.z);
+    this.base = scale;
+    faceSquare(this.group, cam, look);
 
     const mk = (m: THREE.MeshBasicMaterial, base = 1) => {
       m.transparent = true;
@@ -71,13 +53,8 @@ export class ProjectWindow {
       return m;
     };
 
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.2, H + BAR + 0.2), mk(new THREE.MeshBasicMaterial({ color: 0x000000 }), 0.35));
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mk(new THREE.MeshBasicMaterial({ color: 0x000000 }), 0.35));
     shadow.position.set(0.22, -0.26, -0.3);
-    this.frame = mk(new THREE.MeshBasicMaterial({ color: 0xf5f1e8 }));
-    const frame = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.1, H + BAR + 0.1), this.frame);
-    frame.position.set(0, BAR / 2, -0.01);
-    const bar = new THREE.Mesh(new THREE.PlaneGeometry(W, BAR), mk(new THREE.MeshBasicMaterial({ map: titleBar(info.title, info.accent) })));
-    bar.position.set(0, H / 2 + BAR / 2, 0);
     const shotMat = mk(new THREE.MeshBasicMaterial({ color: 0x24335e }));
     const shot = new THREE.Mesh(new THREE.PlaneGeometry(W, H), shotMat);
     loader.load(info.src, (tex) => {
@@ -97,7 +74,7 @@ export class ProjectWindow {
       shotMat.color.set(0xffffff);
       shotMat.needsUpdate = true;
     });
-    this.group.add(shadow, frame, bar, shot);
+    this.group.add(shadow, shot);
     this.hit = shot;
   }
 
@@ -111,7 +88,7 @@ export class ProjectWindow {
     if (!visible) return;
     this.hover = damp(this.hover, this.hovered ? 1 : 0, 10, dt);
     this.group.children.forEach((c) => (c.position.y = (c.userData.y0 ??= c.position.y) + Math.sin(time * 0.9 + this.bob) * 0.05 + this.hover * 0.08));
-    this.frame.color.set(0xf5f1e8).lerp(new THREE.Color(0xfff379), this.hover);
+    this.group.scale.setScalar(this.base * (1 + this.hover * 0.025));
     const fade = THREE.MathUtils.smoothstep(camDist, 0.6, 3.2) * appear;
     for (const m of this.mats) m.opacity = m.userData.base * fade;
   }
@@ -161,8 +138,8 @@ export function lockedWindow(scale: number): { group: THREE.Group; shake(): void
   tex.colorSpace = THREE.SRGBColorSpace;
   const group = new THREE.Group();
   const inner = new THREE.Group();
-  const frame = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.1, H + BAR + 0.1), new THREE.MeshBasicMaterial({ color: 0x2a3555 }));
-  frame.position.set(0, BAR / 2, -0.01);
+  const frame = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.1, H + 0.1), new THREE.MeshBasicMaterial({ color: 0x2a3555 }));
+  frame.position.set(0, 0, -0.01);
   const doc = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex }));
   inner.add(frame, doc);
   group.add(inner);
