@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { backTone, CU, CV, frontDepth, glassesLift, NECK_V, P, RU, RV, skull, skullNormal } from "./head";
 
 /**
  * DJ as a halftone dot figure, in 3D.
@@ -75,11 +76,21 @@ const VERT = /* glsl */ `
     // dots face away from the camera, so turning it never shows through.
     float facing = dot(normalize(normalMatrix * n), normalize(-mv.xyz));
     float hidden = aCull * step(facing, 0.0) * (1.0 - step(0.05, ex));
-    float s = max(mix(0.16, 1.0, aInk), aAccent * 0.8) * (1.0 + lens * 0.9) + lens * 0.25;
+    // Light from just above the viewer: whatever turns away from you (the
+    // sides of the face, under the nose and chin) gets bigger, darker dots.
+    // That is what draws the contours of the head as it turns.
+    vec3 L = normalize(vec3(0.08, 0.42, 0.9));
+    float lit = max(dot(normalize(normalMatrix * n), L), 0.0);
+    float ink = clamp(aInk + (0.86 - lit) * 0.85 * aCull, 0.0, 1.0);
+    float s = max(mix(0.16, 1.0, ink), aAccent * 0.8) * (1.0 + lens * 0.9) + lens * 0.25;
     gl_PointSize = clamp(s * uDot * uScale / -mv.z, 1.0, 18.0);
     vColor = mix(mix(uInk, uShirt, aShirt), uAccent, aAccent);
     // Fade dots that are about to hit the lens of the camera.
     vAlpha = smoothstep(0.25, 1.4, -mv.z) * (1.0 - hidden);
+    // The sides and back of the head fade out as it scatters, so a burst
+    // looks like the artwork breaking up, not a screenful of ink.
+    float shell = aCull * step(aNormal.z, 0.45);
+    vAlpha *= 1.0 - shell * smoothstep(0.03, 0.35, ex);
     if (hidden > 0.5) gl_PointSize = 0.0;
   }
 `;
@@ -168,68 +179,127 @@ export class Portrait {
       this.material.uniforms.uDot!.value = step * 1.15;
       // Pivots, from where the neck and hips sit in the artwork.
       const yAt = (v: number) => this.halfH * (1 - 2 * v);
-      // The head runs down to the bottom of the chin; everything below it is body.
-      const NECK = 0.59;
-      (this.material.uniforms.uNeck!.value as THREE.Vector3).set(0, yAt(NECK), 0);
+      (this.material.uniforms.uNeck!.value as THREE.Vector3).set(0, yAt(NECK_V), 0);
       (this.material.uniforms.uHip!.value as THREE.Vector3).set(0, yAt(0.8), 0);
       this.headCenterY = yAt(0.29);
-      // Head ellipsoid semi-axes, in local units.
-      const RX = 0.47 * this.halfW * 2;
-      const RY = 0.3 * this.halfH * 2;
-      const RZ = 1.25;
+      // Head depth scales with the figure, so phone and desktop match.
+      const DEPTH = this.height * 0.205;
+      const H = img.height;
+      const toX = (u: number) => (u - 0.5) * N * step;
+      const toY = (v: number) => (0.5 - v) * H * step;
+      const du = 1 / N;
+      const dv = 1 / H;
+      // Surface normal from the depth function, by finite differences.
       const nrm = new THREE.Vector3();
+      const normalOf = (f: (u: number, v: number) => number, u: number, v: number, back: boolean) => {
+        const dzdx = (f(u + du, v) - f(u - du, v)) / (2 * du * N * step);
+        const dzdy = -(f(u, v + dv) - f(u, v - dv)) / (2 * dv * H * step);
+        if (back) nrm.set(dzdx, dzdy, -1);
+        else nrm.set(-dzdx, -dzdy, 1);
+        if (!Number.isFinite(nrm.lengthSq())) nrm.set(0, 0, back ? -1 : 1);
+        return nrm.normalize();
+      };
+      const front = (u: number, v: number) => frontDepth(u, v, DEPTH);
+      // Skull semi-axes in local units, for the sides-and-back shell.
+      const AX = RU * N * step;
+      const AY = RV * H * step;
+      const cy = toY(CV);
+      const axes: [number, number, number] = [AX, AY, DEPTH];
+      const FACE_NZ = 0.45; // grid dots cover the face; the shell covers the rest
+      const sn = new THREE.Vector3();
       let s = 7;
       const rand = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
-      for (let y = 0; y < img.height; y++) {
+      const push = (px: number, py: number, pz: number, inkV: number, sh: number, ac: number, head: number, n: THREE.Vector3 | null, d: THREE.Vector3) => {
+        pos.push(px, py, pz);
+        ink.push(inkV);
+        shirt.push(sh);
+        accent.push(ac);
+        isHead.push(head);
+        if (n) {
+          normal.push(n.x, n.y, n.z);
+          cull.push(1);
+        } else {
+          normal.push(0, 0, 1);
+          cull.push(0);
+        }
+        dir.push(d.x, d.y, d.z);
+        seed.push(rand());
+      };
+      const burstDir = (px: number, py: number, back: boolean) =>
+        new THREE.Vector3(px * 1.4 + (rand() - 0.5) * 2.5, py * 0.8 + (rand() - 0.5) * 2.5, (1.5 + rand() * 2.5) * (back ? 0.5 : 1)).normalize();
+
+      // 1. The artwork, dot for dot: the face, plus the body below the neck.
+      for (let y = 0; y < H; y++) {
         for (let x = 0; x < N; x++) {
           const i = (y * N + x) * 4;
           if (data[i + 3]! < 128) continue;
           const u = x / N;
-          const v = y / img.height;
-          const px = (x - N / 2) * step;
-          const py = (img.height / 2 - y) * step;
-          // A big domed head (it is a bobblehead) over a rounded body.
-          const inHead = v < NECK;
-          const hx = (u - 0.5) / 0.47;
-          const hy = (v - 0.29) / 0.3;
-          const head = inHead ? Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy)) : 0;
-          const bx = (u - 0.5) / 0.3;
-          const body = inHead ? 0 : Math.sqrt(Math.max(0, 1 - bx * bx)) * 0.4;
-          const pz = Math.max(head * RZ, body);
-          pos.push(px, py, pz);
-          // Face dots on the ellipsoid get its normal, so they can hide when turned away.
-          if (head > 0.02) {
-            nrm.set(px / (RX * RX), (py - this.headCenterY) / (RY * RY), pz / (RZ * RZ)).normalize();
-            normal.push(nrm.x, nrm.y, nrm.z);
-            cull.push(1);
+          const v = y / H;
+          const px = toX(u);
+          const py = toY(v);
+          const inkV = data[i]! / 255;
+          const inHead = v < NECK_V;
+          const sk = inHead ? skull(u, v) : 0;
+          if (sk > 0.02) {
+            // Skip what faces sideways: the shell below draws the sides evenly.
+            skullNormal(px / AX, (py - cy) / AY, sk, axes, sn);
+            if (sn.normalize().z < FACE_NZ) continue;
+            const pz = front(u, v) + glassesLift(u, v, inkV) * sk;
+            push(px, py, pz, inkV, 0, data[i + 2]! > 128 ? 1 : 0, 1, normalOf(front, u, v, false).clone(), burstDir(px, py, false));
           } else {
-            normal.push(0, 0, 1);
-            cull.push(0);
+            const bx = (u - 0.5) / 0.3;
+            const pz = inHead ? 0 : Math.sqrt(Math.max(0, 1 - bx * bx)) * 0.4;
+            push(px, py, pz, inkV, data[i + 1]! > 128 ? 1 : 0, data[i + 2]! > 128 ? 1 : 0, inHead ? 1 : 0, null, burstDir(px, py, false));
           }
-          ink.push(data[i]! / 255);
-          shirt.push(data[i + 1]! > 128 ? 1 : 0);
-          accent.push(data[i + 2]! > 128 ? 1 : 0);
-          isHead.push(inHead ? 1 : 0);
-          // Mostly outward from the face, plus toward the viewer, so the burst
-          // streams past the camera as it flies in.
-          const d = new THREE.Vector3(px * 1.4 + (rand() - 0.5) * 2.5, py * 0.8 + (rand() - 0.5) * 2.5, 1.5 + rand() * 2.5).normalize();
-          dir.push(d.x, d.y, d.z);
-          seed.push(rand());
+        }
+      }
 
-          // Back of the head: a mirrored shell of hair, so it is solid all round.
-          if (head > 0.02) {
-            const bz = -head * RZ;
-            pos.push(px, py, bz);
-            ink.push(0.8 + rand() * 0.2);
-            shirt.push(0);
-            accent.push(0);
-            isHead.push(1);
-            nrm.set(px / (RX * RX), (py - this.headCenterY) / (RY * RY), bz / (RZ * RZ)).normalize();
-            normal.push(nrm.x, nrm.y, nrm.z);
-            cull.push(1);
-            dir.push(d.x, d.y, -d.z * 0.5);
-            seed.push(rand());
+      // 2. Sides and back of the head: rings around the skull, row by row,
+      // spaced like the artwork's dots so the head reads as one solid surface.
+      const pixel = (u: number, v: number) => {
+        const x = Math.round(u * N);
+        const y = Math.round(v * H);
+        if (x < 0 || x >= N || y < 0 || y >= H) return -1;
+        const i = (y * N + x) * 4;
+        return data[i + 3]! < 128 ? -1 : data[i]! / 255;
+      };
+      for (let y = 0; y < H; y++) {
+        const v = y / H;
+        if (v >= NECK_V) break;
+        const b = Math.abs((v - CV) / RV);
+        const k = 1 - Math.pow(b, P);
+        if (k <= 0) continue;
+        const r = Math.pow(k, 1 / P);
+        const Xm = AX * r;
+        const Zm = DEPTH * r;
+        const py = toY(v);
+        const perim = 2 * Math.PI * Math.sqrt((Xm * Xm + Zm * Zm) / 2);
+        const count = Math.max(8, Math.ceil(perim / (step * 1.2)));
+        for (let j = 0; j < count; j++) {
+          const t = ((j + 0.5) / count) * Math.PI * 2;
+          const c = Math.cos(t);
+          const sN = Math.sin(t);
+          const px = Xm * Math.sign(c) * Math.pow(Math.abs(c), 2 / P);
+          const pz = Zm * Math.sign(sN) * Math.pow(Math.abs(sN), 2 / P);
+          skullNormal(px / AX, (py - cy) / AY, pz / DEPTH, axes, sn);
+          sn.normalize();
+          if (sn.z >= FACE_NZ) continue; // the face is already drawn
+          const u = CU + px / (N * step);
+          let inkV: number;
+          let out = 0;
+          if (pz > 0) {
+            // Front half of a side: take the artwork's colour there (hair, ear, cheek).
+            const a = pixel(u, v);
+            inkV = a >= 0 ? a : backTone(u, v, rand()).ink;
+          } else {
+            const tone = backTone(u, v, rand());
+            inkV = tone.ink;
+            out = tone.push;
           }
+          // Arms of the glasses, running back from the frames to the ears.
+          if (v > 0.272 && v < 0.29 && pz > -0.2 * Zm) inkV = 0.95;
+          // Shorter burst for the shell, so a click scatters the face, not the whole screen.
+          push(px + Math.sign(px) * out, py, pz, inkV, 0, 0, 1, sn.clone(), burstDir(px, py, pz < 0).multiplyScalar(0.45));
         }
       }
       const g = this.points.geometry;
