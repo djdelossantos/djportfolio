@@ -77,6 +77,7 @@ export function initFlight(): void {
   const bar = document.querySelector<HTMLElement>("[data-fl-bar]");
 
   initCopyEmail();
+  initMenu();
   initChat();
   const stickers = initStickers();
 
@@ -165,7 +166,9 @@ export function initFlight(): void {
       const vis = k === S.hello ? 1 - smooth(0.06, 0.32, u) : k === S.contact ? smooth(8.55, 8.95, u) : 1 - smooth(0.2, 0.46, Math.abs(u - k));
       el.style.opacity = String(vis);
       el.style.transform = `translateY(${(u < k ? 1 : -1) * (1 - vis) * 26}px)`;
-      el.style.visibility = vis < 0.01 ? "hidden" : "visible";
+      // Faded-out copy stays in the page for keyboards and screen readers;
+      // it only stops catching the mouse.
+      el.style.pointerEvents = vis < 0.05 ? "none" : "";
     }
     const lit = Math.round(smooth(0.55, 0.98, u) * words.length);
     words.forEach((w, i) => w.toggleAttribute("data-lit", i < lit));
@@ -173,6 +176,8 @@ export function initFlight(): void {
     if (bar) bar.style.transform = `scaleX(${clamp(u / S.contact)})`;
     const showDock = u > S.work + 0.4 && u < S.nda - 0.4;
     dock?.toggleAttribute("data-show", showDock);
+    // Off-screen dock buttons should not take keyboard focus.
+    dock?.toggleAttribute("inert", !showDock);
     dockBtns.forEach((b) => b.toggleAttribute("data-active", Math.abs(u - Number(b.dataset.flGo)) < 0.5));
   }
 
@@ -270,6 +275,21 @@ export function initFlight(): void {
     flyTo(Number(key));
   });
 
+  // Keyboard: when focus moves into a section that is off-screen (Tab from the
+  // header to "Open case", the email, ...), take the journey to that stop.
+  document.addEventListener("focusin", (e) => {
+    if (!world) return;
+    const sec = (e.target as HTMLElement).closest<HTMLElement>("[data-fl-key]");
+    if (!sec) return;
+    const key = Number(sec.dataset.flKey);
+    if (Math.abs(scrollToU(scrollY) - key) < 0.25) return;
+    requestAnimationFrame(() => {
+      const y = anchorFor(key);
+      if (lenis) lenis.scrollTo(y, { immediate: true });
+      else scrollTo(0, y);
+    });
+  });
+
   // ---- Lifecycle ------------------------------------------------------
   function size(): void {
     if (!world) return;
@@ -302,11 +322,12 @@ export function initFlight(): void {
     for (const el of fades) {
       el.style.opacity = "";
       el.style.transform = "";
-      el.style.visibility = "";
+      el.style.pointerEvents = "";
     }
     words.forEach((w) => w.setAttribute("data-lit", ""));
     bubble?.removeAttribute("data-show");
     dock?.removeAttribute("data-show");
+    dock?.setAttribute("inert", "");
     // Keep the loop alive for the stickers only.
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
@@ -367,12 +388,46 @@ function initCopyEmail(): void {
       try {
         await navigator.clipboard.writeText(email);
         label.textContent = "Copied!";
+        announce("Email address copied.");
       } catch {
         location.href = `mailto:${email}`;
         return;
       }
       setTimeout(() => (label.textContent = original), 1600);
     });
+  });
+}
+
+/** Say something to screen readers through the page's polite live region. */
+function announce(text: string): void {
+  const status = document.querySelector<HTMLElement>("[data-fl-status]");
+  if (!status) return;
+  status.textContent = "";
+  setTimeout(() => (status.textContent = text), 50);
+}
+
+/** Phones: the section links open from a Menu chip in the header. */
+function initMenu(): void {
+  const btn = document.querySelector<HTMLButtonElement>("[data-fl-menu]");
+  const top = document.querySelector<HTMLElement>(".fl-top");
+  const nav = document.getElementById("fl-nav");
+  if (!btn || !top || !nav) return;
+  const set = (open: boolean, refocus = false) => {
+    top.toggleAttribute("data-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "Close" : "Menu";
+    if (open) nav.querySelector<HTMLElement>("a")?.focus();
+    else if (refocus) btn.focus();
+  };
+  btn.addEventListener("click", () => set(!top.hasAttribute("data-open")));
+  nav.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("a")) set(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && top.hasAttribute("data-open")) set(false, true);
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (top.hasAttribute("data-open") && !top.contains(e.target as Node)) set(false);
   });
 }
 
