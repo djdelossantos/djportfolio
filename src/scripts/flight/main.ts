@@ -224,7 +224,11 @@ export function initFlight(): void {
     let over = false;
     if (hasPointer && outside) {
       const hit = world.pointerOnPortrait(ndc, local);
-      if (hit) over = Math.abs(hit.x) < 2.2 && Math.abs(hit.y) < 2.6;
+      if (hit) {
+        // The head is most of the figure: a generous box around it counts.
+        const P = world.portrait;
+        over = Math.abs(hit.x) < P.halfW * 0.95 && Math.abs(hit.y) < P.halfH;
+      }
     }
     if (over && !wasOver && u < 0.12) greet++;
     wasOver = over;

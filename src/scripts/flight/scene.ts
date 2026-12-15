@@ -67,7 +67,7 @@ export class Scene3D {
     this.path = new Path(this.layout);
     this.scene.fog = new THREE.Fog(INSIDE, 18, 60);
 
-    this.portrait = new Portrait(portraitSrc);
+    this.portrait = new Portrait(portraitSrc, mobile ? 5.6 : 6.1);
     this.portrait.group.scale.setScalar(this.layout.portraitScale);
     this.portrait.group.position.copy(this.layout.portraitStart);
     this.scene.add(this.portrait.group);
@@ -121,7 +121,8 @@ export class Scene3D {
 
   /** Screen position (px) of a point just above the portrait's head, for the speech bubble. */
   bubbleAnchor(out: THREE.Vector2, w: number, h: number): boolean {
-    const p = this.tmp.set(1.25, 2.25, 0.8);
+    const P = this.portrait;
+    const p = this.tmp.set(P.halfW * 0.72, P.halfH * 0.9, 0.9);
     this.portrait.points.localToWorld(p).project(this.camera);
     out.set(((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h);
     return p.z < 1;

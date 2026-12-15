@@ -39,8 +39,8 @@ export function buildLayout(mobile: boolean): Layout {
   const key = (u: number, cam: THREE.Vector3, look: THREE.Vector3) => keys.push({ u, cam, look });
 
   if (!mobile) {
-    const P0 = v(2.7, -0.1, 0);
-    const PE = v(2.7, -0.1, -190);
+    const P0 = v(2.6, -0.05, 0);
+    const PE = v(2.6, -0.05, -190);
     const windows = [v(-2.5, 0.35, -40), v(2.5, 0.35, -64), v(-2.5, 0.35, -88), v(2.5, 0.35, -112)];
     const nda = v(0, 0.35, -138);
 
@@ -66,8 +66,8 @@ export function buildLayout(mobile: boolean): Layout {
   }
 
   // Phone: one column. The scene lives in the top half, copy in the bottom.
-  const P0 = v(0, 2.05, 0);
-  const PE = v(0, 2.05, -190);
+  const P0 = v(0, 2.25, 0);
+  const PE = v(0, 2.25, -190);
   const windows = [v(0, 1.4, -40), v(0, 1.4, -64), v(0, 1.4, -88), v(0, 1.4, -112)];
   const nda = v(0, 1.4, -138);
   key(S.hello, v(0, 0.2, 11), v(0, 0.2, 0));
@@ -84,7 +84,7 @@ export function buildLayout(mobile: boolean): Layout {
   key(7.55, v(0, 5, nda.z - 0.5), v(0, 1, nda.z - 20));
   key(S.voices, v(0, 2.2, -158), v(0, 0.8, -175));
   key(S.contact, v(0, 0.2, PE.z + 11), v(0, 0.2, PE.z));
-  return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 0.62, windows, nda, keys };
+  return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 0.58, windows, nda, keys };
 }
 
 /** Smooth camera curve through the keyframes, addressed by section index u. */

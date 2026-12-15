@@ -1,12 +1,13 @@
 import * as THREE from "three";
 
 /**
- * DJ as a halftone dot portrait, in 3D.
+ * DJ as a halftone dot figure, in 3D.
  *
- * Built from his photo (pre-processed into public/assets/portrait-dots.png:
- * R = ink, G = shirt, A = subject mask). Every dot sits on a gently domed head
- * shape, so when the portrait turns toward the cursor it reads as volume, not
- * a flat image. The cursor works as a lens that lifts and enlarges the dots
+ * Built from his bobblehead avatar (pre-processed into
+ * public/assets/portrait-dots.png: R = ink, G = denim, B = red accents,
+ * A = subject mask). Every dot sits on a domed head and a rounded body, so
+ * when the figure turns toward the cursor it reads as volume, not a flat
+ * image. The cursor works as a lens that lifts and enlarges the dots
  * under it, a click scatters them for a moment, and scrolling blows them out
  * past the camera: that is the "fly into my head" transition. At the end of
  * the page the same dots gather back into the portrait.
@@ -15,6 +16,7 @@ import * as THREE from "three";
 const VERT = /* glsl */ `
   attribute float aInk;
   attribute float aShirt;
+  attribute float aAccent;
   attribute vec3 aDir;
   attribute float aSeed;
   uniform float uTime;
@@ -26,6 +28,7 @@ const VERT = /* glsl */ `
   uniform float uDot;
   uniform vec3 uInk;
   uniform vec3 uShirt;
+  uniform vec3 uAccent;
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
@@ -45,9 +48,9 @@ const VERT = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    float s = mix(0.16, 1.0, aInk) * (1.0 + lens * 0.9) + lens * 0.25;
+    float s = max(mix(0.16, 1.0, aInk), aAccent * 0.8) * (1.0 + lens * 0.9) + lens * 0.25;
     gl_PointSize = clamp(s * uDot * uScale / -mv.z, 1.0, 18.0);
-    vColor = mix(uInk, uShirt, aShirt);
+    vColor = mix(mix(uInk, uShirt, aShirt), uAccent, aAccent);
     // Fade dots that are about to hit the lens of the camera.
     vAlpha = smoothstep(0.25, 1.4, -mv.z);
   }
@@ -71,13 +74,13 @@ export class Portrait {
   readonly group = new THREE.Group();
   readonly points: THREE.Points;
   readonly material: THREE.ShaderMaterial;
-  /** Half extents of the portrait in local units, for hit tests and anchors. */
-  readonly halfW = 2.6;
-  readonly halfH = 2.6;
+  /** Half extents of the figure in local units, for hit tests and anchors. */
+  halfW = 1.6;
+  halfH = 3.2;
   private turn = new THREE.Vector2();
   ready = false;
 
-  constructor(src: string) {
+  constructor(src: string, private height = 6.4) {
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
@@ -93,6 +96,7 @@ export class Portrait {
         uDot: { value: 0.034 },
         uInk: { value: new THREE.Color(0x192a51) },
         uShirt: { value: new THREE.Color(0x2683c6) },
+        uAccent: { value: new THREE.Color(0xe86a5b) },
         uOpacity: { value: 1 },
       },
     });
@@ -116,9 +120,13 @@ export class Portrait {
       const pos: number[] = [];
       const ink: number[] = [];
       const shirt: number[] = [];
+      const accent: number[] = [];
       const dir: number[] = [];
       const seed: number[] = [];
-      const step = (this.halfW * 2) / N;
+      const step = this.height / img.height;
+      this.halfW = (N * step) / 2;
+      this.halfH = this.height / 2;
+      this.material.uniforms.uDot!.value = step * 1.15;
       let s = 7;
       const rand = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
       for (let y = 0; y < img.height; y++) {
@@ -129,19 +137,20 @@ export class Portrait {
           const v = y / img.height;
           const px = (x - N / 2) * step;
           const py = (img.height / 2 - y) * step;
-          // Domed head and a shallower curve across the shoulders.
-          const hx = (u - 0.5) / 0.27;
-          const hy = (v - 0.4) / 0.36;
+          // A big domed head (it is a bobblehead) over a rounded body.
+          const hx = (u - 0.5) / 0.47;
+          const hy = (v - 0.29) / 0.28;
           const head = Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy));
-          const sx = (u - 0.5) / 0.6;
-          const shoulders = v > 0.72 ? Math.sqrt(Math.max(0, 1 - sx * sx)) * 0.35 : 0;
-          const pz = Math.max(head * 0.95, shoulders);
+          const bx = (u - 0.5) / 0.3;
+          const body = v > 0.55 ? Math.sqrt(Math.max(0, 1 - bx * bx)) * 0.4 : 0;
+          const pz = Math.max(head * 1.25, body);
           pos.push(px, py, pz);
           ink.push(data[i]! / 255);
           shirt.push(data[i + 1]! > 128 ? 1 : 0);
+          accent.push(data[i + 2]! > 128 ? 1 : 0);
           // Mostly outward from the face, plus toward the viewer, so the burst
           // streams past the camera as it flies in.
-          const d = new THREE.Vector3(px + (rand() - 0.5) * 2.5, py + (rand() - 0.5) * 2.5, 1.5 + rand() * 2.5).normalize();
+          const d = new THREE.Vector3(px * 1.4 + (rand() - 0.5) * 2.5, py * 0.8 + (rand() - 0.5) * 2.5, 1.5 + rand() * 2.5).normalize();
           dir.push(d.x, d.y, d.z);
           seed.push(rand());
         }
@@ -150,6 +159,7 @@ export class Portrait {
       g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute("aInk", new THREE.Float32BufferAttribute(ink, 1));
       g.setAttribute("aShirt", new THREE.Float32BufferAttribute(shirt, 1));
+      g.setAttribute("aAccent", new THREE.Float32BufferAttribute(accent, 1));
       g.setAttribute("aDir", new THREE.Float32BufferAttribute(dir, 3));
       g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
       this.ready = true;
