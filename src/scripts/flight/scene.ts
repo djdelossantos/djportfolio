@@ -68,8 +68,8 @@ export class Scene3D {
     this.path = new Path(this.layout);
     this.scene.fog = new THREE.Fog(INSIDE, 18, 60);
 
-    this.portrait = new Portrait(portraitSrc, mobile ? 5.6 : 6.1);
-    this.portrait.group.scale.setScalar(this.layout.portraitScale);
+    this.portrait = new Portrait(portraitSrc, mobile ? 5.6 : 6.1, this.layout.headOnly);
+    this.portrait.setGroupScale(this.layout.portraitScale);
     this.portrait.group.position.copy(this.layout.portraitStart);
     this.scene.add(this.portrait.group);
 
@@ -121,9 +121,9 @@ export class Scene3D {
       this.raycaster.setFromCamera(ndc, this.camera);
       const front = g.position.clone().add(new THREE.Vector3(0, 0, 3.5 * g.scale.x));
       this.plane.setFromNormalAndCoplanarPoint(this.tmp.set(0, 0, 1), front);
-      if (this.raycaster.ray.intersectPlane(this.plane, out)) return g.worldToLocal(out);
+      if (this.raycaster.ray.intersectPlane(this.plane, out)) return this.portrait.points.worldToLocal(out);
     }
-    return g.worldToLocal(out.copy(this.camera.position));
+    return this.portrait.points.worldToLocal(out.copy(this.camera.position));
   }
 
   /** Project window under the pointer while we are parked at it. */
@@ -141,7 +141,10 @@ export class Scene3D {
   bubbleAnchor(out: THREE.Vector2, w: number, h: number): boolean {
     const P = this.portrait;
     // Beside the head, at eye level (the eyes sit 30% down the artwork).
-    const p = this.tmp.set(P.halfW * (this.layout.mobile ? 1.05 : 0.92), P.halfH * 0.42, 0.9);
+    // Head-only: the bubble goes on the left, toward the copy, since the
+    // head runs off the right edge of the screen.
+    const x = P.headOnly ? -P.halfW * 0.98 : P.halfW * (this.layout.mobile ? 1.05 : 0.92);
+    const p = this.tmp.set(x, P.halfH * 0.42, 0.9);
     this.portrait.points.localToWorld(p).project(this.camera);
     out.set(((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h);
     return p.z < 1;
@@ -182,6 +185,8 @@ export class Scene3D {
     // re-formed at the end.
     const atEnd = u > 4.5;
     this.portrait.group.position.copy(atEnd ? L.portraitEnd : L.portraitStart);
+    const sc = atEnd ? L.portraitEndScale : L.portraitScale;
+    if (this.portrait.group.scale.x !== sc) this.portrait.setGroupScale(sc);
     const explode = atEnd ? 1 - smooth(8.1, 8.9, u) : smooth(0.08, 0.75, u);
     this.portrait.group.visible = explode < 0.999;
     if (this.portrait.group.visible) {

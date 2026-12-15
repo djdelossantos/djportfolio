@@ -129,7 +129,13 @@ export class Portrait {
   private lastTrail = new THREE.Vector2(99, 99);
   ready = false;
 
-  constructor(src: string, private height = 6.4) {
+  /** Head-only mode: just the head, centred on the group's origin. */
+  readonly headOnly: boolean;
+  private dotBase = 0.034;
+  private groupScale = 1;
+
+  constructor(src: string, private height = 6.4, headOnly = false) {
+    this.headOnly = headOnly;
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
@@ -181,7 +187,8 @@ export class Portrait {
       const step = this.height / img.height;
       this.halfW = (N * step) / 2;
       this.halfH = this.height / 2;
-      this.material.uniforms.uDot!.value = step * 1.15;
+      this.dotBase = step * 1.15;
+      this.material.uniforms.uDot!.value = this.dotBase * this.groupScale;
       // Pivots, from where the neck and hips sit in the artwork.
       const yAt = (v: number) => this.halfH * (1 - 2 * v);
       // The head runs down to the bottom of the chin; everything below it is body.
@@ -203,6 +210,7 @@ export class Portrait {
           // The chin belongs to the head, all of it: splitting it between head
           // and body is what sheared it when the head turned.
           const inHead = v < NECK;
+          if (this.headOnly && !inHead) continue;
           const hx = (u - 0.5) / 0.47;
           const hy = (v - 0.29) / 0.3;
           const head = inHead ? Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy)) : 0;
@@ -229,9 +237,31 @@ export class Portrait {
       g.setAttribute("aHead", new THREE.Float32BufferAttribute(isHead, 1));
       g.setAttribute("aDir", new THREE.Float32BufferAttribute(dir, 3));
       g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
+      // Head-only: shift the dots so the middle of the head sits on the origin.
+      if (this.headOnly) this.points.position.y = -yAt(0.3) * 1;
       this.ready = true;
     };
     img.src = src;
+  }
+
+  /**
+   * Keep dots the right size when the whole figure is scaled up (dot size is
+   * in local units, but the group's scale only moves positions).
+   */
+  setGroupScale(s: number): void {
+    this.groupScale = s;
+    this.group.scale.setScalar(s);
+    this.material.uniforms.uDot!.value = this.dotBase * s;
+  }
+
+  /** Is a point on the figure's plane (in the dots' local frame) over the figure? */
+  contains(p: THREE.Vector3): boolean {
+    if (this.headOnly) {
+      const dx = p.x / (this.halfW * 0.95);
+      const dy = (p.y - this.headCenterY) / (this.halfH * 0.62);
+      return dx * dx + dy * dy < 1;
+    }
+    return Math.abs(p.x) < this.halfW * 0.95 && Math.abs(p.y) < this.halfH;
   }
 
   /** Viewport height in device pixels over the projection's vertical span. */
@@ -248,7 +278,7 @@ export class Portrait {
     u.uTime!.value = time;
     u.uExplode!.value = explode;
     u.uBurst!.value = burst;
-    const on = local && Math.abs(local.x) < this.halfW * 1.1 && Math.abs(local.y) < this.halfH * 1.1 ? 1 : 0;
+    const on = local && (this.headOnly ? this.contains(local) : Math.abs(local.x) < this.halfW * 1.1 && Math.abs(local.y) < this.halfH * 1.1) ? 1 : 0;
     u.uMouseOn!.value += (on - u.uMouseOn!.value) * Math.min(1, dt * 8);
     if (local) (u.uMouse!.value as THREE.Vector3).copy(local);
 
@@ -284,8 +314,10 @@ export class Portrait {
     this.head.y += this.headVel.y * dt;
     // Body turns less and lags behind.
     const f = Math.min(1, dt * 3);
-    this.body.x += (this.want.x * 0.3 - this.body.x) * f;
-    this.body.y += (this.want.y * 0.15 - this.body.y) * f;
+    // With no body there is nothing to turn below the neck.
+    const bodyShare = this.headOnly ? 0 : 1;
+    this.body.x += (this.want.x * 0.3 * bodyShare - this.body.x) * f;
+    this.body.y += (this.want.y * 0.15 * bodyShare - this.body.y) * f;
     (u.uHeadRot!.value as THREE.Vector2).copy(this.head);
     (u.uBodyRot!.value as THREE.Vector2).copy(this.body);
   }

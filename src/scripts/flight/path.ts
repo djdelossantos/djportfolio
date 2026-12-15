@@ -27,6 +27,10 @@ export interface Layout {
   portraitStart: THREE.Vector3;
   portraitEnd: THREE.Vector3;
   portraitScale: number;
+  /** Scale when it re-forms at the contact section (smaller, to clear the copy). */
+  portraitEndScale: number;
+  /** Desktop experiment: just a huge head, no body. Set false to bring the body back. */
+  headOnly: boolean;
   windows: THREE.Vector3[];
   nda: THREE.Vector3;
   keys: { u: number; cam: THREE.Vector3; look: THREE.Vector3 }[];
@@ -39,8 +43,9 @@ export function buildLayout(mobile: boolean): Layout {
   const key = (u: number, cam: THREE.Vector3, look: THREE.Vector3) => keys.push({ u, cam, look });
 
   if (!mobile) {
-    const P0 = v(2.6, -0.05, 0);
-    const PE = v(2.6, -0.05, -190);
+    // A huge head on the right, partly off the edge of the screen.
+    const P0 = v(3.7, 0.2, 0);
+    const PE = v(4.3, 0.55, -190);
     const windows = [v(-2.5, 0.35, -40), v(2.5, 0.35, -64), v(-2.5, 0.35, -88), v(2.5, 0.35, -112)];
     const nda = v(0, 0.35, -138);
 
@@ -63,7 +68,7 @@ export function buildLayout(mobile: boolean): Layout {
     key(7.55, v(0, 4.2, nda.z - 0.5), v(0, 0.5, nda.z - 20));
     key(S.voices, v(0, 2.2, -158), v(0, 0.8, -175));
     key(S.contact, v(0.2, 0, PE.z + 10.5), v(0.2, 0, PE.z));
-    return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 1, windows, nda, keys };
+    return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 1.7, portraitEndScale: 1.4, headOnly: true, windows, nda, keys };
   }
 
   // Phone: one column. The scene lives in the top half, copy in the bottom.
@@ -86,7 +91,7 @@ export function buildLayout(mobile: boolean): Layout {
   key(7.55, v(0, 5, nda.z - 0.5), v(0, 1, nda.z - 20));
   key(S.voices, v(0, 2.2, -158), v(0, 0.8, -175));
   key(S.contact, v(0, 0.2, PE.z + 11), v(0, 0.2, PE.z));
-  return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 0.7, windows, nda, keys };
+  return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 0.7, portraitEndScale: 0.7, headOnly: false, windows, nda, keys };
 }
 
 /** Smooth camera curve through the keyframes, addressed by section index u. */

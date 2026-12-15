@@ -453,6 +453,12 @@ const tools = [
     font-weight: 600;
     animation: flBubble 3s ease-in-out infinite;
   }
+  /* Bubble to the left of its anchor, tail pointing right at the face. */
+  .fl-bubble[data-left] span {
+    transform: translate(-100%, -100%);
+    border-radius: 18px 18px 4px 18px;
+    box-shadow: -4px 4px 0 var(--navy);
+  }
   @keyframes flBubble {
     50% {
       margin-top: -5px;
