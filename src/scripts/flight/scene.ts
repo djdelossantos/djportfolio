@@ -196,8 +196,9 @@ export class Scene3D {
     this.windows.forEach((w, i) => {
       const k = S.first + i;
       const near = u > k - 1.45 && u < k + 0.75;
-      // Fade in from the distance rather than popping into view.
-      const appear = smooth(k - 1.45, k - 0.7, u);
+      // Fade in from the distance rather than popping into view, and be fully
+      // there by the time the camera stops at the section before it.
+      const appear = smooth(k - 1.45, k - 1.02, u);
       w.update(dt, time, this.camera.position.distanceTo(w.group.position), near, appear);
     });
     this.nda.update(dt);
