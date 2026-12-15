@@ -278,7 +278,9 @@ export class Portrait {
           const head = inHead ? Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy)) : 0;
           const bx = (u - 0.5) / 0.3;
           const body = inHead ? 0 : Math.sqrt(Math.max(0, 1 - bx * bx)) * 0.4;
-          const pz = Math.max(head * 1.25, body);
+          // Big on screen, the head-only artwork gets a shallow dome: a deep one
+          // puffs the face toward you and shrinks the outline into an egg.
+          const pz = Math.max(head * (this.headOnly ? 0.35 : 1.25), body);
           pos.push(px, py, pz);
           ink.push(data[i]! / 255);
           shirt.push(data[i + 1]! > 128 ? 1 : 0);
