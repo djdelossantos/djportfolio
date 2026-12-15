@@ -225,7 +225,11 @@ const tools = [
     <section id="contact" class="fl-sec fl-contact fl-out" data-fl-key="9">
       <div class="fl-contact-copy" data-fl-fade="9">
         <p class="fl-kicker">Contact</p>
-        <h2 class="fl-cta-line">I design what can <span>actually get built.</span></h2>
+        <h2 class="fl-cta-line">
+          <span class="fl-l">I design</span>{" "}
+          <span class="fl-l">what can</span>{" "}
+          <span class="fl-blue"><span class="fl-l">actually</span>{" "}<span class="fl-l">get built.</span></span>
+        </h2>
         <div class="fl-contact-row">
           <a class="fl-email" href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
           <button class="fl-chip fl-copy" type="button" data-fl-copy="djdelossantos@gmail.com"><span>Copy</span></button>
@@ -942,8 +946,11 @@ const tools = [
     font-size: clamp(48px, 6.6vw, 110px);
     line-height: 0.95;
   }
-  .fl-cta-line span {
+  /* Desktop: one short phrase per line. Phones let it flow (see below). */
+  .fl-cta-line .fl-l {
     display: block;
+  }
+  .fl-cta-line .fl-blue {
     color: var(--blue);
   }
   .fl-contact-row {
@@ -1125,6 +1132,9 @@ const tools = [
     }
     .fl-cta-line {
       font-size: clamp(38px, 11vw, 56px);
+    }
+    .fl-cta-line .fl-l {
+      display: inline;
     }
     /* Leave room for the project dock under the cards. */
     .fl-stick {
