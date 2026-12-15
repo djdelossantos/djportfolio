@@ -195,8 +195,10 @@ export class Scene3D {
     // Windows.
     this.windows.forEach((w, i) => {
       const k = S.first + i;
-      const near = u > k - 1.3 && u < k + 0.75;
-      w.update(dt, time, this.camera.position.distanceTo(w.group.position), near);
+      const near = u > k - 1.45 && u < k + 0.75;
+      // Fade in from the distance rather than popping into view.
+      const appear = smooth(k - 1.45, k - 0.7, u);
+      w.update(dt, time, this.camera.position.distanceTo(w.group.position), near, appear);
     });
     this.nda.update(dt);
     this.nda.group.visible = u > S.nda - 1.4 && u < S.voices;

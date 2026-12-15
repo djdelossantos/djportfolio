@@ -53,9 +53,10 @@ export function buildLayout(mobile: boolean): Layout {
       const k = S.first + i;
       // Hold: window in one half of the frame, card in the other.
       key(k, v(-w.x * 0.2, 0.5, w.z + 11), v(w.x * 0.32, 0.35, w.z));
-      // Then fly straight through it, toward whatever comes next.
+      // Then fly past it on the far side, so the window slides out toward its
+      // own edge of the screen as it gets close, instead of filling the view.
       const next = windows[i + 1] ?? nda;
-      key(k + 0.55, v(w.x, 0.35, w.z - 0.2), v(next.x * 0.5, 0.35, next.z));
+      key(k + 0.55, v(-w.x * 1.15, 0.5, w.z - 0.5), v(next.x * 0.5, 0.35, next.z));
     });
     key(S.nda, v(0, 0.5, nda.z + 8.5), v(0, -0.1, nda.z));
     // The NDA window is locked, so we go over it instead of through.
@@ -77,8 +78,9 @@ export function buildLayout(mobile: boolean): Layout {
   windows.forEach((w, i) => {
     const k = S.first + i;
     key(k, v(0, 0.2, w.z + 10.5), v(0, -0.6, w.z));
+    // Pass on the right, so the window slides out to the left.
     const next = windows[i + 1] ?? nda;
-    key(k + 0.55, v(0, w.y, w.z - 0.2), v(0, 0.3, next.z));
+    key(k + 0.55, v(2.7, 0.6, w.z - 0.5), v(0, 0.3, next.z));
   });
   key(S.nda, v(0, 0.2, nda.z + 10.5), v(0, -0.6, nda.z));
   key(7.55, v(0, 5, nda.z - 0.5), v(0, 1, nda.z - 20));

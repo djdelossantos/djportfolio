@@ -106,13 +106,13 @@ export class ProjectWindow {
   }
 
   /** @param camDist distance from camera, so the window dissolves as we pass through */
-  update(dt: number, time: number, camDist: number, visible: boolean): void {
+  update(dt: number, time: number, camDist: number, visible: boolean, appear = 1): void {
     this.group.visible = visible;
     if (!visible) return;
     this.hover = damp(this.hover, this.hovered ? 1 : 0, 10, dt);
     this.group.children.forEach((c) => (c.position.y = (c.userData.y0 ??= c.position.y) + Math.sin(time * 0.9 + this.bob) * 0.05 + this.hover * 0.08));
     this.frame.color.set(0xf5f1e8).lerp(new THREE.Color(0xfff379), this.hover);
-    const fade = THREE.MathUtils.smoothstep(camDist, 0.6, 3.2);
+    const fade = THREE.MathUtils.smoothstep(camDist, 0.6, 3.2) * appear;
     for (const m of this.mats) m.opacity = m.userData.base * fade;
   }
 }
