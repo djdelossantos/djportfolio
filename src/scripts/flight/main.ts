@@ -401,7 +401,8 @@ function initChat(): void {
 
 /**
  * The tool icons in "what I do" are stickers: drag them, throw them, they
- * bounce off the walls and knock into each other. Each one is a disc of equal
+ * fly anywhere in the section, bounce off its edges (and the header) and knock
+ * into each other. Each one is a disc of equal
  * mass; the one being dragged acts like a hand (it pushes, nothing pushes it).
  */
 function initStickers(): { step(dt: number): void; clamp(): void } | null {
@@ -423,9 +424,16 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
   }));
   const RESTITUTION = 0.82; // how bouncy a sticker-on-sticker hit is
   const HIT = 0.72; // contact distance as a share of the icon box (the artwork has padding and rounded corners)
+  // The whole section is the playground. Positions stay relative to the
+  // stickers' starting box, so the walls are the section's edges measured
+  // from that box.
+  const arena = box.closest<HTMLElement>(".fl-stick") ?? box;
+  const header = document.querySelector<HTMLElement>(".fl-top");
   const bounds = () => {
     const b = box.getBoundingClientRect();
-    return { w: b.width, h: b.height, left: b.left, top: b.top };
+    const a = arena.getBoundingClientRect();
+    const top = Math.max(a.top, header ? header.getBoundingClientRect().bottom : a.top);
+    return { x0: a.left - b.left, x1: a.right - b.left, y0: top - b.top, y1: a.bottom - b.top, w: b.width, h: b.height };
   };
   const place = (s: (typeof st)[number]) => {
     s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`;
@@ -434,8 +442,8 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
     const b = bounds();
     st.forEach((s) => {
       const w = s.el.offsetWidth;
-      s.x = Math.min(Math.max(0, s.x * 1), b.w - w);
-      s.y = Math.min(Math.max(0, s.y), b.h - w);
+      s.x = Math.min(Math.max(b.x0, s.x), b.x1 - w);
+      s.y = Math.min(Math.max(b.y0, s.y), b.y1 - w);
       place(s);
     });
   };
@@ -552,13 +560,13 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
       for (const s of st) {
         if (s.drag) continue;
         const w = s.el.offsetWidth;
-        if (s.x < 0 || s.x > b.w - w) {
+        if (s.x < b.x0 || s.x > b.x1 - w) {
           s.vx *= -0.7;
-          s.x = Math.min(Math.max(0, s.x), b.w - w);
+          s.x = Math.min(Math.max(b.x0, s.x), b.x1 - w);
         }
-        if (s.y < 0 || s.y > b.h - w) {
+        if (s.y < b.y0 || s.y > b.y1 - w) {
           s.vy *= -0.7;
-          s.y = Math.min(Math.max(0, s.y), b.h - w);
+          s.y = Math.min(Math.max(b.y0, s.y), b.y1 - w);
         }
         place(s);
       }

@@ -672,11 +672,11 @@ const tools = [
     border: 1px solid rgba(245, 241, 232, 0.32);
     border-radius: 999px;
   }
+  /* Where the stickers start; once thrown they can go anywhere in the section. */
   .fl-stickers {
     position: relative;
+    z-index: 2;
     height: min(52vh, 440px);
-    border: 1px dashed var(--line-light);
-    border-radius: 24px;
   }
   .fl-stickers img {
     position: absolute;
