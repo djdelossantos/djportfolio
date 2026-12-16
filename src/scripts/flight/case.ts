@@ -175,36 +175,59 @@ function land(shot: HTMLElement | null, copy: HTMLElement | null): void {
   );
 }
 
-/** The homepage's halftone head, drawn once as flat dots. */
+/**
+ * The homepage's halftone head, as flat dots.
+ *
+ * The dots are laid out on the canvas's real pixels at the size it is shown,
+ * with a pitch of about 3 CSS px like the homepage, so no scaling happens
+ * after drawing. (Drawing a fine grid and letting CSS shrink it is what made
+ * a moiré of gaps across the face.) Redrawn when its size changes.
+ */
+const DOT_PITCH = 3.2;
 function drawHead(canvas: HTMLCanvasElement | null): void {
   if (!canvas) return;
   const img = new Image();
-  img.onload = () => {
+  const paint = () => {
+    const cssW = canvas.clientWidth;
+    if (!cssW || !img.width) return;
+    const cssH = (cssW * img.height) / img.width;
+    const dpr = Math.min(devicePixelRatio || 1, 3);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    // Resample the artwork to one sample per dot.
+    // Small heads get a slightly finer pitch so the face still reads.
+    const pitch = Math.min(DOT_PITCH, Math.max(2.2, cssW / 75));
+    const cols = Math.max(20, Math.round(cssW / pitch));
+    const rows = Math.round((cols * img.height) / img.width);
     const src = document.createElement("canvas");
-    src.width = img.width;
-    src.height = img.height;
+    src.width = cols;
+    src.height = rows;
     const sctx = src.getContext("2d", { willReadFrequently: true });
-    if (!sctx) return;
-    sctx.drawImage(img, 0, 0);
-    const data = sctx.getImageData(0, 0, img.width, img.height).data;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const cell = Math.min(canvas.width / img.width, canvas.height / img.height);
-    const ox = (canvas.width - img.width * cell) / 2;
-    const oy = canvas.height - img.height * cell;
+    if (!sctx || !ctx) return;
+    sctx.imageSmoothingQuality = "high";
+    sctx.drawImage(img, 0, 0, cols, rows);
+    const data = sctx.getImageData(0, 0, cols, rows).data;
+    const cell = canvas.width / cols;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#192a51";
-    for (let y = 0; y < img.height; y++) {
-      for (let x = 0; x < img.width; x++) {
-        const i = (y * img.width + x) * 4;
-        if (data[i + 3]! < 128) continue;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4;
+        const a = data[i + 3]! / 255;
+        if (a < 0.5) continue;
         const ink = data[i]! / 255;
-        const rad = (0.16 + 0.84 * ink) * cell * 0.56;
+        const rad = (0.16 + 0.84 * ink) * cell * 0.55;
         ctx.beginPath();
-        ctx.arc(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, rad, 0, Math.PI * 2);
+        ctx.arc((x + 0.5) * cell, (y + 0.5) * cell, rad, 0, Math.PI * 2);
         ctx.fill();
       }
     }
+  };
+  img.onload = () => {
+    canvas.style.aspectRatio = `${img.width} / ${img.height}`;
+    paint();
+    new ResizeObserver(paint).observe(canvas);
   };
   img.src = withBase("/assets/portrait-head.png");
 }
