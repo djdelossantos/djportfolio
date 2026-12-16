@@ -54,7 +54,9 @@ export function buildLayout(mobile: boolean): Layout {
     // Into the head: straight at the face, then through it.
     key(0.55, v(2.4, 0.35, 3.2), v(2.7, 0.3, -6));
     key(S.about, v(2.0, 0.4, -9), v(0.8, 0.3, -30));
-    key(S.work, v(0.6, 0.5, -22), v(-6, 0.35, -40));
+    // From a little above and to the left, so Invoisure peeks out behind
+    // Hey Uli: the first view of the work already says there is more than one.
+    key(S.work, v(-2.75, 2.5, -22), v(-5.68, 0.27, -40));
     windows.forEach((w, i) => {
       const k = S.first + i;
       // Hold: window in one half of the frame, card in the other.
@@ -80,7 +82,8 @@ export function buildLayout(mobile: boolean): Layout {
   key(S.hello, v(0, 0.2, 11), v(0, 0.2, 0));
   key(0.55, v(0, 1.6, 3.4), v(0, 1.6, -6));
   key(S.about, v(0, 0.6, -9), v(0, 0.2, -30));
-  key(S.work, v(0, 0.6, -22), v(0, 0.3, -40));
+  // Above and to the right, so Invoisure peeks out behind Hey Uli.
+  key(S.work, v(1.25, 3.25, -22), v(0, 0.22, -40));
   windows.forEach((w, i) => {
     const k = S.first + i;
     key(k, v(0, 0.2, w.z + 10.5), v(0, -1.0, w.z));

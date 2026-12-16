@@ -211,10 +211,13 @@ export class Scene3D {
     // Windows.
     this.windows.forEach((w, i) => {
       const k = S.first + i;
-      const near = u > k - 1.45 && u < k + 0.75;
+      const near = u > (i === 1 ? S.work - 0.45 : k - 1.45) && u < k + 0.75;
       // Fade in from the distance rather than popping into view, and be fully
       // there by the time the camera stops at the section before it.
-      const appear = smooth(k - 1.45, k - 1.02, u);
+      let appear = smooth(k - 1.45, k - 1.02, u);
+      // The second project fades in with the first, peeking out behind it at
+      // the "Case Studies" stop.
+      if (i === 1) appear = Math.max(appear, 0.9 * smooth(S.work - 0.45, S.work - 0.02, u));
       w.update(dt, time, this.camera.position.distanceTo(w.group.position), near, appear);
     });
     this.nda.update(dt);
