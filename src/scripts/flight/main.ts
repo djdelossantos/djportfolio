@@ -535,8 +535,15 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
     const top = Math.max(a.top, header ? header.getBoundingClientRect().bottom : a.top);
     return { x0: a.left - b.left, x1: a.right - b.left, y0: top - b.top, y1: a.bottom - b.top, w: b.width, h: b.height };
   };
+  // "Throw me" rides on the Illustrator sticker until any sticker is picked up.
+  const tip = box.querySelector<HTMLElement>("[data-fl-tip]");
+  const tipOn = els.find((el) => el.getAttribute("alt") === "Illustrator") ?? els[0];
   const place = (s: (typeof st)[number]) => {
     s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`;
+    if (tip && s.el === tipOn) {
+      const w = s.el.offsetWidth;
+      tip.style.transform = `translate(${s.x + w * 0.72}px, ${s.y + w * 0.06}px)`;
+    }
   };
   const clampAll = () => {
     const b = bounds();
@@ -565,6 +572,7 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
     s.el.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       touched = true;
+      tip?.setAttribute("data-gone", "");
       s.el.setPointerCapture(e.pointerId);
       s.drag = true;
       s.vx = s.vy = 0;
