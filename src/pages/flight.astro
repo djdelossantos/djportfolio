@@ -25,7 +25,7 @@ const sceneData = JSON.stringify({
     slug: c.slug,
     title: c.title,
     src: withBase(c.image),
-    href: withBase(`/work/${c.slug}/`),
+    href: withBase(`/flight/work/${c.slug}/`),
   })),
 });
 const initials = (name: string) =>
@@ -194,7 +194,7 @@ const tools = [
               </ul>
               <p class="fl-card-outcome">{p.outcome}</p>
               <p class="fl-card-role">{p.role}</p>
-              <a class="fl-cta" href={withBase(`/work/${p.slug}/`)}>
+              <a class="fl-cta" href={withBase(`/flight/work/${p.slug}/`)} data-fl-dive={withBase(p.image)}>
                 Open case<span class="fl-sr"> study: {p.title}</span> <span aria-hidden="true">&rarr;</span>
               </a>
             </article>

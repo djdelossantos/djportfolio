@@ -4,6 +4,7 @@ import { Scene3D } from "./scene";
 import { S } from "./path";
 import type { WindowInfo } from "./windows";
 import { clamp, smooth } from "./util";
+import { diveTo } from "./dive";
 
 /**
  * "Step inside": the page scrolls as normal HTML while the scroll position
@@ -286,10 +287,19 @@ export function initFlight(): void {
   window.addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest("a, button, [data-fl-sticker]")) return;
     if (hoveredHref) {
-      location.href = hoveredHref;
+      const w = data.windows.find((x) => x.href === hoveredHref);
+      diveTo(hoveredHref, w?.src ?? "");
       return;
     }
     if (world && root.hasAttribute("data-fl-hover") && burstT < 0) burstT = 0;
+  });
+
+  // "Open case": fly into the project's screen on the way to its case study.
+  document.addEventListener("click", (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-fl-dive]");
+    if (!a || !world || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    diveTo(a.href, a.dataset.flDive || "");
   });
 
   // In-page links and the dock fly to the exact stop.
@@ -339,6 +349,13 @@ export function initFlight(): void {
     size();
     measure();
     uSmooth = scrollToU(scrollY);
+    // Arriving at a section link (e.g. back from a case study to #work):
+    // land exactly on that stop.
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target?.dataset.flKey !== undefined) {
+      scrollTo(0, anchorFor(Number(target.dataset.flKey)));
+      uSmooth = scrollToU(scrollY);
+    }
     if (!introPlayed && scrollY < 20 && !location.hash) {
       intro = 0;
       introCopy = 0;

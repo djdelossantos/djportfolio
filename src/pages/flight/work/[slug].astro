@@ -1,0 +1,1180 @@
+---
+/**
+ * Case study, in the Flight Plan design (the 3D homepage's look).
+ *
+ * The homepage is the trip; this is a stop to read at. Same copy and order as
+ * the classic case-study pages (all of it from caseStudies.ts), with the
+ * homepage's palette, type and header, and a few quiet moments:
+ *   - arriving from the homepage, you fly into the project's screen (dive.ts)
+ *   - the approach is a route of numbered stops that draws as you scroll
+ *   - the key insight is said by DJ's dot head, in a speech bubble
+ *   - the next project peeks out behind the "next stop" card
+ * Motion off (toggle or OS setting) keeps all of it static.
+ */
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { caseStudies, nextCaseStudy } from "../../../data/caseStudies";
+import { slotFrameStyle, HERO_ASPECT, GALLERY_ASPECT } from "../../../lib/slotFrame";
+import { withBase } from "../../../lib/paths";
+
+export function getStaticPaths() {
+  return caseStudies.map((c) => ({ params: { slug: c.slug }, props: { study: c } }));
+}
+
+const { study } = Astro.props;
+const next = nextCaseStudy(study.slug);
+const caseHref = (slug: string) => withBase(`/flight/work/${slug}/`);
+const home = withBase("/flight/");
+
+// The "on this page" index. Labels are short; ids match the sections below.
+const toc = [
+  { id: "problem", label: "Problem" },
+  { id: "approach", label: "Approach" },
+  { id: "screens", label: "Screens" },
+  { id: "signals", label: "Signals" },
+  { id: "solution", label: "Solution" },
+  { id: "outcomes", label: "Outcomes" },
+  { id: "learnings", label: "Reflections" },
+];
+---
+
+<BaseLayout title={`${study.title}, a case study by DJ Delos Santos`} description={study.tagline} background="#0b1226" selectionBg="#2683C6" selectionColor="#F5F1E8">
+  <script is:inline>
+    (function () {
+      var s = null;
+      try {
+        s = localStorage.getItem("fl-motion");
+      } catch (e) {}
+      var off = s === "off" || (s !== "on" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (off) document.documentElement.classList.add("cs-still");
+    })();
+  </script>
+
+  <div class="cs-progress" aria-hidden="true"><span data-cs-bar></span></div>
+
+  <header class="cs-top">
+    <a class="cs-mark" href={home}>DJ Delos Santos</a>
+    <a class="cs-back" href={`${home}#work`}><span aria-hidden="true">&larr;</span> All case studies</a>
+    <button class="cs-chip" type="button" data-cs-motion aria-pressed="true">Motion on</button>
+  </header>
+
+  <nav class="cs-toc" aria-label="On this page" data-cs-toc>
+    <ol>
+      {
+        toc.map((t) => (
+          <li>
+            <a href={`#${t.id}`} data-cs-toc-link={t.id} aria-label={t.label}>
+              <span>{t.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <section class="cs-hero cs-night">
+      <div class="cs-wrap cs-hero-grid">
+        <div class="cs-hero-copy" data-cs-hero-copy>
+          <p class="cs-kicker">{study.eyebrow}</p>
+          <h1 class="cs-title">{study.title}</h1>
+          <p class="cs-tagline">{study.tagline}</p>
+        </div>
+        <div class="cs-hero-shot" data-cs-hero-shot>
+          <button type="button" class="cs-shot" data-zoom data-zoom-src={withBase(study.heroImage.src)} data-zoom-caption={study.title} aria-label={`Enlarge ${study.title}`}>
+            <span class="cs-frame" style={`aspect-ratio: ${HERO_ASPECT};`} data-zoom-frame>
+              <img src={withBase(study.heroImage.src)} alt={study.title} style={slotFrameStyle(study.heroImage.frame, HERO_ASPECT)} />
+            </span>
+          </button>
+        </div>
+      </div>
+      <dl class="cs-wrap cs-meta" data-cs-reveal>
+        {
+          study.meta.map((m) => (
+            <div>
+              <dt>{m.label}</dt>
+              <dd>{m.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <!-- PROBLEM + CHALLENGE -->
+    <section id="problem" class="cs-sec cs-paper">
+      <div class="cs-wrap cs-two">
+        {
+          [study.problem, study.challenge].map((col) => (
+            <div data-cs-reveal>
+              <p class="cs-kicker">{col.eyebrow}</p>
+              <h2 class="cs-h2">{col.heading}</h2>
+              <p class="cs-lead">{col.lead}</p>
+              <p class="cs-body" set:html={col.body} />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- APPROACH: a route of stops -->
+    <section id="approach" class="cs-sec cs-paper2">
+      <div class="cs-wrap">
+        <div class="cs-head" data-cs-reveal>
+          <p class="cs-kicker">{study.approachHead.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.approachHead.heading}</h2>
+        </div>
+        <div class="cs-route-wrap" data-cs-route>
+        <span class="cs-route-line" aria-hidden="true"><span data-cs-route-fill></span></span>
+        <ol class="cs-route">
+          {
+            study.approach.map((step) => (
+              <li class="cs-stop" data-cs-stop>
+                <span class="cs-stop-n" aria-hidden="true">
+                  {step.num}
+                </span>
+                <div class="cs-stop-body" data-cs-reveal>
+                  <h3 class="cs-h3">
+                    <span class="cs-sr">Step {step.num}: </span>
+                    {step.phase}
+                  </h3>
+                  <p class="cs-body">{step.description}</p>
+                  <ul class="cs-arrows">
+                    {step.details.map((d) => (
+                      <li>{d}</li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEY SCREENS -->
+    <section id="screens" class="cs-sec cs-night">
+      <div class="cs-wrap">
+        <div class="cs-head" data-cs-reveal>
+          <p class="cs-kicker">{study.galleryHead.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.galleryHead.heading}</h2>
+        </div>
+        <div class="cs-gallery">
+          {
+            study.gallery.map((g) => (
+              <figure data-cs-reveal>
+                <button type="button" class="cs-shot" data-zoom data-zoom-src={withBase(g.src)} data-zoom-caption={`${g.phase}: ${g.caption}`} aria-label={`Enlarge ${g.phase}`}>
+                  <span class="cs-frame" style={`aspect-ratio: ${GALLERY_ASPECT};`} data-zoom-frame>
+                    <img src={withBase(g.src)} alt={`${study.title}, ${g.phase}`} loading="lazy" style={slotFrameStyle(g.frame, GALLERY_ASPECT)} />
+                  </span>
+                </button>
+                <figcaption>
+                  <strong>{g.phase}.</strong> {g.caption}
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- SIGNALS (+ AI behaviour on Hey Uli) -->
+    <section id="signals" class="cs-sec cs-paper">
+      <div class="cs-wrap">
+        {
+          study.evidenceHeading ? (
+            <>
+              <div class="cs-head" data-cs-reveal>
+                <p class="cs-kicker">{study.evidenceLabel}</p>
+                <h2 class="cs-h2">{study.evidenceHeading}</h2>
+              </div>
+              <div class="cs-cards">
+                {study.evidence.map((e) => (
+                  <div class="cs-card" data-cs-reveal>
+                    <h3 class="cs-card-t">{e.signal}</h3>
+                    <p>{e.description}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div class="cs-two">
+              <div data-cs-reveal>
+                <h2 class="cs-kicker cs-kicker-h">{study.evidenceLabel}</h2>
+                <div class="cs-signals">
+                  {study.evidence.map((e) => (
+                    <div>
+                      <h3 class="cs-card-t">{e.signal}</h3>
+                      <p>{e.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {study.aiDecisions && (
+                <div data-cs-reveal>
+                  <h2 class="cs-kicker cs-kicker-h">{study.aiDecisionsLabel}</h2>
+                  <ul class="cs-diamonds">
+                    {study.aiDecisions.map((d) => (
+                      <li>{d}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- KEY INSIGHT, said by DJ -->
+    <section class="cs-sec cs-paper2 cs-insight">
+      <div class="cs-wrap cs-say" data-cs-reveal>
+        <canvas class="cs-head-dots" data-cs-head width="300" height="384" aria-hidden="true"></canvas>
+        <figure class="cs-bubble">
+          <figcaption class="cs-kicker">{study.insight.eyebrow}</figcaption>
+          <blockquote set:html={study.insight.text} />
+        </figure>
+      </div>
+    </section>
+
+    <!-- SOLUTION -->
+    <section id="solution" class="cs-sec cs-night">
+      <div class="cs-wrap cs-solution">
+        <div data-cs-reveal>
+          <p class="cs-kicker">{study.solution.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.solution.heading}</h2>
+          <div class="cs-prose">
+            {study.solution.paragraphs.map((p) => <p set:html={p.html} />)}
+          </div>
+        </div>
+        {
+          study.solution.listLabel && study.handoff && (
+            <div class="cs-ticket" data-cs-reveal>
+              <h3 class="cs-kicker cs-kicker-h">{study.solution.listLabel}</h3>
+              <ul>
+                {study.handoff.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- OUTCOMES -->
+    <section id="outcomes" class="cs-sec cs-night cs-joined">
+      <div class="cs-wrap">
+        <div class="cs-head" data-cs-reveal>
+          <p class="cs-kicker">{study.outcomesHead.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.outcomesHead.heading}</h2>
+        </div>
+        <div class="cs-outcomes">
+          {
+            study.outcomes.map((o) => (
+              <div class="cs-outcome" data-cs-reveal>
+                <h3 class="cs-card-t">{o.metric}</h3>
+                <p>{o.description}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- LEARNINGS -->
+    <section id="learnings" class="cs-sec cs-paper">
+      <div class="cs-wrap">
+        <div class="cs-head" data-cs-reveal>
+          <p class="cs-kicker">{study.learningsHead.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.learningsHead.heading}</h2>
+        </div>
+        <ol class="cs-learn">
+          {
+            study.learnings.map((l) => (
+              <li data-cs-reveal>
+                <span aria-hidden="true">{l.n}</span>
+                <p>{l.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- NEXT STOP -->
+    <section class="cs-sec cs-night cs-next">
+      <div class="cs-wrap">
+        <a class="cs-next-link" href={caseHref(next.slug)} data-cs-next data-img={withBase(next.heroImage.src)}>
+          <span class="cs-next-peek" aria-hidden="true">
+            <img src={withBase(next.heroImage.src)} alt="" loading="lazy" />
+          </span>
+          <span class="cs-next-card">
+            <span class="cs-kicker">Next stop &middot; {next.number}</span>
+            <span class="cs-next-title">{next.title}</span>
+            <span class="cs-next-go">Fly in <span aria-hidden="true">&rarr;</span></span>
+          </span>
+        </a>
+        <p class="cs-next-back">
+          <a href={`${home}#work`}><span aria-hidden="true">&larr;</span> All case studies</a>
+        </p>
+      </div>
+      <footer class="cs-wrap cs-foot">
+        <span>&copy; 2026 DJ Delos Santos</span>
+        <span>Designed by DJ &middot; Built with Astro and Claude Code</span>
+      </footer>
+    </section>
+  </main>
+</BaseLayout>
+
+<style is:global>
+  :root {
+    --paper: #f3eee4;
+    --paper2: #ebe4d6;
+    --navy: #192a51;
+    --night: #0b1226;
+    --cream: #f5f1e8;
+    --blue: #2683c6;
+    --blue-hi: #5fb2f0;
+    --blue-ink: #1d6aa5;
+    --ink-soft: #454039;
+    --muted-dark: rgba(25, 42, 81, 0.72);
+    --muted-light: rgba(245, 241, 232, 0.72);
+    --line-light: rgba(245, 241, 232, 0.16);
+    --line-dark: rgba(25, 42, 81, 0.16);
+  }
+  body {
+    font-family: "Roboto Slab", Georgia, serif;
+    color: var(--cream);
+    background: var(--night);
+  }
+  :focus-visible {
+    outline: 2px solid var(--blue-hi);
+    outline-offset: 3px;
+  }
+  .cs-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Progress + header (the homepage's, simplified) */
+  .cs-progress {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    pointer-events: none;
+  }
+  .cs-progress span {
+    display: block;
+    height: 100%;
+    background: var(--blue);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .cs-top {
+    position: fixed;
+    z-index: 20;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 32px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cream);
+    background: rgba(11, 18, 38, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-light);
+  }
+  .cs-mark {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -6px 0;
+    font-family: "Caprasimo", serif;
+    font-size: 20px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: inherit;
+    text-decoration: none;
+  }
+  .cs-back {
+    color: inherit;
+    text-decoration: none;
+    padding: 9px 16px;
+    border: 1px solid var(--line-light);
+    border-radius: 999px;
+    background: rgba(11, 18, 38, 0.55);
+  }
+  .cs-back:hover {
+    background: rgba(38, 131, 198, 0.22);
+  }
+  .cs-chip {
+    justify-self: end;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    padding: 7px 13px;
+    cursor: pointer;
+  }
+  .cs-chip[aria-pressed="false"] {
+    opacity: 0.75;
+  }
+
+  /* "On this page": a column of dots on the left. The current section's
+     label shows where there is room; all labels show on hover or focus. */
+  .cs-toc {
+    position: fixed;
+    z-index: 15;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    padding: 8px 6px;
+    border-radius: 18px;
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      background 0.2s ease;
+  }
+  .cs-toc[data-show] {
+    opacity: 1;
+  }
+  .cs-toc:hover,
+  .cs-toc:focus-within {
+    background: rgba(11, 18, 38, 0.9);
+    border-color: var(--line-light);
+  }
+  .cs-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-toc a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    border-radius: 999px;
+    mix-blend-mode: normal;
+  }
+  .cs-toc a::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(140, 150, 170, 0.75);
+    box-shadow: 0 0 0 2px rgba(11, 18, 38, 0.35);
+  }
+  .cs-toc a span {
+    display: none;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(11, 18, 38, 0.85);
+  }
+  .cs-toc:hover a span,
+  .cs-toc:focus-within a span {
+    display: inline;
+    background: none;
+    padding: 0;
+  }
+  .cs-toc a[aria-current="true"]::before {
+    background: var(--blue-hi);
+    box-shadow: 0 0 0 4px rgba(95, 178, 240, 0.25);
+  }
+  @media (min-width: 1100px) {
+    .cs-toc {
+      display: block;
+    }
+  }
+  @media (min-width: 1440px) {
+    .cs-toc a[aria-current="true"] span {
+      display: inline;
+    }
+  }
+
+  /* Sections */
+  .cs-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .cs-sec {
+    padding: 120px 0;
+  }
+  .cs-night {
+    background-color: var(--night);
+    /* A few fixed stars, as on the homepage's inside. */
+    background-image:
+      radial-gradient(1.2px 1.2px at 12% 18%, rgba(245, 241, 232, 0.5), transparent),
+      radial-gradient(1px 1px at 72% 34%, rgba(245, 241, 232, 0.4), transparent),
+      radial-gradient(1.4px 1.4px at 38% 76%, rgba(245, 241, 232, 0.45), transparent),
+      radial-gradient(1px 1px at 88% 82%, rgba(245, 241, 232, 0.35), transparent),
+      radial-gradient(1px 1px at 55% 10%, rgba(245, 241, 232, 0.35), transparent),
+      radial-gradient(1.2px 1.2px at 22% 52%, rgba(95, 178, 240, 0.5), transparent);
+    background-size: 640px 520px;
+    color: var(--cream);
+  }
+  .cs-paper {
+    background: var(--paper);
+    color: var(--navy);
+  }
+  .cs-paper2 {
+    background: var(--paper2);
+    color: var(--navy);
+  }
+  .cs-joined {
+    padding-top: 0;
+  }
+  .cs-kicker {
+    margin: 0 0 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blue-ink);
+  }
+  .cs-night .cs-kicker {
+    color: var(--blue-hi);
+  }
+  .cs-kicker-h {
+    font-family: inherit;
+  }
+  .cs-h2 {
+    margin: 0 0 22px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(30px, 3.4vw, 46px);
+    line-height: 1.06;
+  }
+  .cs-h2-lg {
+    font-size: clamp(36px, 4.4vw, 62px);
+    line-height: 1.02;
+  }
+  .cs-h3 {
+    margin: 0 0 12px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.12;
+  }
+  .cs-head {
+    max-width: 760px;
+    margin-bottom: 56px;
+  }
+  .cs-lead {
+    margin: 0 0 16px;
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .cs-body {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .cs-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+  }
+
+  /* Hero */
+  .cs-hero {
+    padding: 150px 0 90px;
+    overflow: hidden;
+  }
+  .cs-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .cs-title {
+    margin: 0 0 24px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(56px, 7.4vw, 112px);
+    line-height: 0.94;
+  }
+  .cs-tagline {
+    margin: 0;
+    max-width: 520px;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--muted-light);
+  }
+  .cs-hero-shot {
+    perspective: 1400px;
+  }
+  .cs-shot {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    border-radius: 8px;
+  }
+  .cs-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #10172e;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-paper .cs-frame,
+  .cs-paper2 .cs-frame {
+    box-shadow: 0 24px 50px rgba(25, 42, 81, 0.22);
+  }
+  .cs-shot:hover .cs-frame {
+    transform: translateY(-4px);
+  }
+  .cs-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 72px;
+    margin-bottom: 0;
+  }
+  .cs-meta div {
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: rgba(11, 18, 38, 0.7);
+    border: 1px solid var(--line-light);
+  }
+  .cs-meta dt {
+    margin: 0 0 8px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--muted-light);
+  }
+  .cs-meta dd {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  /* Approach route */
+  .cs-route-wrap {
+    position: relative;
+    padding-left: 92px;
+  }
+  .cs-route {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+  }
+  .cs-route-line {
+    position: absolute;
+    left: 27px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: var(--line-dark);
+  }
+  .cs-route-line span {
+    position: absolute;
+    inset: 0;
+    background: var(--blue);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+  .cs-stop {
+    position: relative;
+    max-width: 760px;
+  }
+  .cs-stop-n {
+    position: absolute;
+    left: -92px;
+    top: -6px;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-family: "Caprasimo", serif;
+    font-size: 20px;
+    color: var(--navy);
+    background: var(--paper2);
+    border: 2px solid var(--line-dark);
+    transition:
+      background 0.35s ease,
+      color 0.35s ease,
+      border-color 0.35s ease;
+  }
+  .cs-stop[data-on] .cs-stop-n {
+    color: var(--cream);
+    background: var(--navy);
+    border-color: var(--navy);
+    box-shadow: 4px 4px 0 var(--blue);
+  }
+  .cs-arrows {
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cs-arrows li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .cs-arrows li::before {
+    content: "\2192";
+    position: absolute;
+    left: 0;
+    color: var(--blue-ink);
+  }
+
+  /* Screens */
+  .cs-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px 40px;
+  }
+  .cs-gallery figure {
+    margin: 0;
+  }
+  .cs-gallery figcaption {
+    margin-top: 16px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted-light);
+  }
+  .cs-gallery figcaption strong {
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  /* Signals */
+  .cs-card-t {
+    margin: 0 0 8px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.15;
+  }
+  .cs-signals {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .cs-signals > div {
+    padding-left: 20px;
+    border-left: 3px solid var(--blue);
+  }
+  .cs-signals p,
+  .cs-cards p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .cs-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+  }
+  .cs-card {
+    padding: 28px 26px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1.5px solid var(--navy);
+    box-shadow: 4px 4px 0 var(--navy);
+  }
+  .cs-diamonds {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .cs-diamonds li {
+    position: relative;
+    padding-left: 28px;
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .cs-diamonds li::before {
+    content: "\25C6";
+    position: absolute;
+    left: 0;
+    color: var(--blue-ink);
+  }
+
+  /* Insight: DJ says it */
+  .cs-say {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 34px;
+    align-items: end;
+  }
+  .cs-head-dots {
+    width: 170px;
+    height: auto;
+    aspect-ratio: 300 / 384;
+    animation: csBob 3.4s ease-in-out infinite;
+  }
+  @keyframes csBob {
+    50% {
+      transform: translateY(-6px) rotate(-1.5deg);
+    }
+  }
+  .cs-bubble {
+    position: relative;
+    margin: 0 0 70px;
+    padding: 40px 44px;
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+    border-radius: 28px 28px 28px 6px;
+    box-shadow: 6px 6px 0 var(--blue);
+  }
+  .cs-bubble blockquote {
+    margin: 0;
+    font-family: "Caprasimo", serif;
+    font-size: clamp(22px, 2.5vw, 34px);
+    line-height: 1.3;
+  }
+  .cs-bubble blockquote em {
+    color: var(--blue-ink) !important;
+  }
+
+  /* Solution */
+  .cs-solution {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .cs-prose p {
+    margin: 0 0 22px !important;
+    font-size: 17.5px !important;
+    line-height: 1.7 !important;
+    color: var(--muted-light) !important;
+  }
+  .cs-prose strong {
+    color: var(--cream);
+  }
+  .cs-ticket {
+    padding: 28px 28px 24px;
+    border-radius: 18px;
+    background: var(--cream);
+    color: var(--navy);
+    box-shadow: 6px 6px 0 var(--blue);
+  }
+  .cs-ticket .cs-kicker {
+    color: var(--blue-ink);
+    letter-spacing: 0.16em;
+  }
+  .cs-ticket ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-ticket li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px dashed var(--line-dark);
+    font-size: 16px;
+  }
+  .cs-ticket li::before {
+    content: "\2713";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--cream);
+    font-size: 12px;
+  }
+
+  /* Outcomes */
+  .cs-outcomes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .cs-outcome {
+    padding: 30px 26px;
+    border-radius: 18px;
+    background: rgba(245, 241, 232, 0.05);
+    border: 1px solid var(--line-light);
+  }
+  .cs-outcome p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted-light);
+  }
+
+  /* Learnings */
+  .cs-learn {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-learn li {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 16px;
+    padding: 26px 0;
+    border-top: 1px solid var(--line-dark);
+  }
+  .cs-learn span {
+    font-family: "Caprasimo", serif;
+    font-size: 22px;
+    color: var(--blue-ink);
+  }
+  .cs-learn p {
+    margin: 0;
+    max-width: 780px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  /* Next stop: the next project's screen peeks out behind the card */
+  .cs-next {
+    padding: 110px 0 90px;
+  }
+  .cs-next-link {
+    position: relative;
+    display: block;
+    max-width: 720px;
+    margin: 0 auto;
+    padding-top: 70px;
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .cs-next-peek {
+    position: absolute;
+    top: 0;
+    right: -40px;
+    width: 62%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    transform: rotate(4deg);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-next-peek img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+  .cs-next-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 460px;
+    padding: 30px 32px;
+    border-radius: 22px;
+    background: rgba(11, 18, 38, 0.86);
+    border: 1px solid var(--line-light);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .cs-next-card .cs-kicker {
+    margin: 0;
+  }
+  .cs-next-title {
+    font-family: "Caprasimo", serif;
+    font-size: clamp(36px, 5vw, 60px);
+    line-height: 1;
+  }
+  .cs-next-go {
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue-hi);
+  }
+  .cs-next-link:hover .cs-next-peek {
+    transform: rotate(1deg) translate(-12px, -10px);
+  }
+  .cs-next-back {
+    margin: 60px 0 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .cs-next-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--muted-light);
+    text-decoration: none;
+  }
+  .cs-next-back a:hover {
+    color: var(--cream);
+  }
+
+  .cs-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 24px;
+    margin-top: 70px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-light);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+  }
+
+  /* Reveal on scroll (the script sets data-cs-in) */
+  html:not(.cs-still) [data-cs-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html:not(.cs-still) [data-cs-reveal][data-cs-in] {
+    opacity: 1;
+    transform: none;
+  }
+  html.cs-still .cs-head-dots {
+    animation: none;
+  }
+
+  /* Zoom hint, as on the classic pages */
+  [data-zoom] {
+    position: relative;
+  }
+
+  @media (max-width: 900px) {
+    .cs-top {
+      grid-template-columns: 1fr auto;
+      padding: 12px 16px;
+    }
+    .cs-back {
+      display: none;
+    }
+    .cs-wrap {
+      padding: 0 20px;
+    }
+    .cs-sec {
+      padding: 84px 0;
+    }
+    .cs-joined {
+      padding-top: 0;
+    }
+    .cs-hero {
+      padding: 110px 0 64px;
+    }
+    .cs-hero-grid,
+    .cs-two,
+    .cs-solution {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .cs-meta {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 48px;
+    }
+    .cs-gallery {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .cs-route-wrap {
+      padding-left: 64px;
+    }
+    .cs-route {
+      gap: 48px;
+    }
+    .cs-route-line {
+      left: 19px;
+    }
+    .cs-stop-n {
+      left: -64px;
+      width: 40px;
+      height: 40px;
+      font-size: 15px;
+      top: -2px;
+    }
+    .cs-say {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .cs-head-dots {
+      order: 2;
+      width: 120px;
+      margin-top: -8px;
+    }
+    .cs-bubble {
+      margin: 0;
+      padding: 28px 24px;
+    }
+    .cs-next-peek {
+      right: -10px;
+      width: 70%;
+    }
+  }
+  @media (max-width: 520px) {
+    .cs-meta {
+      grid-template-columns: 1fr;
+    }
+    .cs-learn li {
+      grid-template-columns: 44px 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { initCase } from "../../../scripts/flight/case";
+  import { initLightbox } from "../../../scripts/lightbox";
+  initCase();
+  initLightbox();
+</script>
