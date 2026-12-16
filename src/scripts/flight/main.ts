@@ -181,7 +181,13 @@ export function initFlight(): void {
       // it only stops catching the mouse.
       el.style.pointerEvents = vis < 0.05 ? "none" : "";
     }
-    const lit = Math.round(smooth(0.55, 0.98, u) * words.length);
+    // The statement lights word by word, paced by scroll: from midway through
+    // the approach to halfway through the pause on "Hello, I'm DJ", so each
+    // word gets room to land.
+    const about = anchors.find((x) => x.key === S.about);
+    const y0 = about ? about.start * 0.62 : 0;
+    const y1 = about ? about.start + (about.end - about.start) * 0.65 : 1;
+    const lit = Math.round(clamp((scrollY - y0) / Math.max(1, y1 - y0)) * words.length);
     words.forEach((w, i) => w.toggleAttribute("data-lit", i < lit));
     root.toggleAttribute("data-fl-inside", inside > 0.5);
     if (bar) bar.style.transform = `scaleX(${clamp(u / S.contact)})`;
