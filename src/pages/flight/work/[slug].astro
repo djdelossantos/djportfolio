@@ -126,38 +126,66 @@ const toc = [
       </div>
     </section>
 
-    <!-- APPROACH: a route of stops -->
-    <section id="approach" class="cs-sec cs-paper2">
-      <div class="cs-wrap">
-        <div class="cs-head" data-cs-reveal>
-          <p class="cs-kicker">{study.approachHead.eyebrow}</p>
-          <h2 class="cs-h2 cs-h2-lg">{study.approachHead.heading}</h2>
-        </div>
-        <div class="cs-route-wrap" data-cs-route>
-        <span class="cs-route-line" aria-hidden="true"><span data-cs-route-fill></span></span>
-        <ol class="cs-route">
-          {
-            study.approach.map((step) => (
-              <li class="cs-stop" data-cs-stop>
-                <span class="cs-stop-n" aria-hidden="true">
-                  {step.num}
-                </span>
-                <div class="cs-stop-body" data-cs-reveal>
-                  <h3 class="cs-h3">
-                    <span class="cs-sr">Step {step.num}: </span>
-                    {step.phase}
-                  </h3>
-                  <p class="cs-body">{step.description}</p>
-                  <ul class="cs-arrows">
-                    {step.details.map((d) => (
-                      <li>{d}</li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
+    <!-- APPROACH: on wide screens a stepper that holds while you scroll
+         (one step at a time beside the route); otherwise a route list. -->
+    <section id="approach" class="cs-sec cs-paper2 cs-approach" data-cs-approach style={`--steps: ${study.approach.length};`}>
+      <div class="cs-ap-stick">
+        <div class="cs-wrap cs-ap-grid">
+          <div class="cs-ap-side">
+            <div class="cs-head" data-cs-reveal>
+              <p class="cs-kicker">{study.approachHead.eyebrow}</p>
+              <h2 class="cs-h2 cs-h2-lg">{study.approachHead.heading}</h2>
+            </div>
+            <div class="cs-ap-navwrap">
+              <span class="cs-ap-line" aria-hidden="true"><span data-cs-ap-fill></span></span>
+              <ol class="cs-ap-nav" aria-label="Steps">
+                {
+                  study.approach.map((step, i) => (
+                    <li>
+                      <button type="button" data-cs-go={i}>
+                        <span class="cs-ap-n" aria-hidden="true">
+                          {step.num}
+                        </span>
+                        <span class="cs-ap-t">
+                          <span class="cs-sr">Step {step.num}: </span>
+                          {step.phase}
+                        </span>
+                      </button>
+                    </li>
+                  ))
+                }
+              </ol>
+            </div>
+          </div>
+          <div class="cs-route-wrap" data-cs-route>
+            <span class="cs-route-line" aria-hidden="true"><span data-cs-route-fill></span></span>
+            <ol class="cs-route">
+              {
+                study.approach.map((step) => (
+                  <li class="cs-stop" data-cs-stop>
+                    <span class="cs-stop-n" aria-hidden="true">
+                      {step.num}
+                    </span>
+                    <div class="cs-stop-body" data-cs-reveal>
+                      <p class="cs-stop-k" aria-hidden="true">
+                        Step {step.num} of {String(study.approach.length).padStart(2, "0")}
+                      </p>
+                      <h3 class="cs-h3">
+                        <span class="cs-sr">Step {step.num}: </span>
+                        {step.phase}
+                      </h3>
+                      <p class="cs-body">{step.description}</p>
+                      <ul class="cs-arrows">
+                        {step.details.map((d) => (
+                          <li>{d}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
         </div>
       </div>
     </section>
@@ -208,12 +236,12 @@ const toc = [
               </div>
             </>
           ) : (
-            <div class="cs-two">
+            <>
               <div data-cs-reveal>
                 <h2 class="cs-kicker cs-kicker-h">{study.evidenceLabel}</h2>
-                <div class="cs-signals">
+                <div class="cs-cards">
                   {study.evidence.map((e) => (
-                    <div>
+                    <div class="cs-card">
                       <h3 class="cs-card-t">{e.signal}</h3>
                       <p>{e.description}</p>
                     </div>
@@ -221,16 +249,22 @@ const toc = [
                 </div>
               </div>
               {study.aiDecisions && (
-                <div data-cs-reveal>
+                <div class="cs-flow-wrap" data-cs-reveal>
                   <h2 class="cs-kicker cs-kicker-h">{study.aiDecisionsLabel}</h2>
-                  <ul class="cs-diamonds">
-                    {study.aiDecisions.map((d) => (
-                      <li>{d}</li>
+                  {/* The rules run in order, so they are drawn as a flow. */}
+                  <ol class="cs-flow" style={`--k: ${study.aiDecisions.length};`}>
+                    {study.aiDecisions.map((d, i) => (
+                      <li>
+                        <span class="cs-flow-n" aria-hidden="true">
+                          {i + 1}
+                        </span>
+                        <p>{d}</p>
+                      </li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
               )}
-            </div>
+            </>
           )
         }
       </div>
@@ -293,7 +327,7 @@ const toc = [
     </section>
 
     <!-- LEARNINGS -->
-    <section id="learnings" class="cs-sec cs-paper">
+    <section id="learnings" class="cs-sec cs-night cs-joined">
       <div class="cs-wrap">
         <div class="cs-head" data-cs-reveal>
           <p class="cs-kicker">{study.learningsHead.eyebrow}</p>
@@ -524,6 +558,19 @@ const toc = [
   .cs-night .cs-lead {
     color: var(--cream);
   }
+  /* Problem / Challenge: the bold lead is the skim layer, the paragraph the
+     read layer (lighter, narrower). */
+  #problem .cs-lead {
+    font-size: clamp(19px, 1.6vw, 23px);
+    line-height: 1.45;
+    margin-bottom: 20px;
+  }
+  #problem .cs-body {
+    max-width: 62ch;
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(245, 241, 232, 0.66);
+  }
   main {
     position: relative;
     z-index: 1;
@@ -736,6 +783,159 @@ const toc = [
     background: var(--navy);
     border-color: var(--navy);
   }
+  .cs-stop-k {
+    display: none;
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue-ink);
+  }
+
+  /* Approach as a stepper (wide screens, motion on; the script sets
+     data-step). The section is tall so scrolling walks the steps while the
+     content holds still. */
+  .cs-ap-nav,
+  .cs-ap-navwrap {
+    display: none;
+  }
+  .cs-approach[data-step] {
+    height: calc(100vh + (var(--steps) - 1) * 75vh);
+    padding: 0;
+  }
+  .cs-approach[data-step] .cs-ap-stick {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+  }
+  .cs-approach[data-step] .cs-ap-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(300px, 0.9fr) 1.1fr;
+    gap: 72px;
+    align-items: center;
+    padding-top: 40px;
+  }
+  .cs-approach[data-step] .cs-head {
+    margin-bottom: 36px;
+  }
+  .cs-approach[data-step] .cs-h2-lg {
+    font-size: clamp(32px, 3.4vw, 50px);
+  }
+  .cs-approach[data-step] .cs-ap-navwrap {
+    display: block;
+    position: relative;
+  }
+  .cs-approach[data-step] .cs-ap-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-ap-line {
+    position: absolute;
+    left: 21px;
+    top: 22px;
+    bottom: 22px;
+    width: 2px;
+    background: var(--line-dark);
+  }
+  .cs-ap-line span {
+    position: absolute;
+    inset: 0;
+    background: var(--blue);
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 0.4s ease;
+  }
+  .cs-ap-nav button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 52px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    color: var(--muted-dark);
+    cursor: pointer;
+  }
+  .cs-ap-n {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-family: "Caprasimo", serif;
+    font-size: 16px;
+    color: var(--navy);
+    background: var(--paper2);
+    border: 2px solid var(--line-dark);
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .cs-ap-t {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .cs-ap-nav button[data-done] .cs-ap-n {
+    border-color: var(--navy);
+  }
+  .cs-ap-nav button[aria-current="step"] {
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .cs-ap-nav button[aria-current="step"] .cs-ap-n {
+    color: var(--cream);
+    background: var(--navy);
+    border-color: var(--navy);
+  }
+  .cs-approach[data-step] .cs-route-wrap {
+    padding-left: 0;
+  }
+  .cs-approach[data-step] .cs-route-line,
+  .cs-approach[data-step] .cs-stop-n {
+    display: none;
+  }
+  .cs-approach[data-step] .cs-stop-k {
+    display: block;
+  }
+  .cs-approach[data-step] .cs-route {
+    display: grid;
+  }
+  .cs-approach[data-step] .cs-stop {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.45s ease,
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .cs-approach[data-step] .cs-stop[data-active] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .cs-approach[data-step] .cs-stop-body {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .cs-approach[data-step] .cs-h3 {
+    font-size: clamp(26px, 2.4vw, 34px);
+  }
+
   .cs-arrows {
     margin: 18px 0 0;
     padding: 0;
@@ -812,6 +1012,85 @@ const toc = [
     border-radius: 18px;
     background: #fff;
     border: 1px solid var(--line-dark);
+  }
+  /* AI behaviour as a flow */
+  .cs-flow-wrap {
+    margin-top: 72px;
+  }
+  .cs-flow {
+    display: grid;
+    grid-template-columns: repeat(var(--k), 1fr);
+    gap: 30px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-flow li {
+    position: relative;
+    padding: 22px 20px 20px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--line-dark);
+  }
+  .cs-flow li:not(:last-child)::after {
+    content: "\2192";
+    position: absolute;
+    top: 30px;
+    right: -24px;
+    font-size: 18px;
+    color: var(--blue-ink);
+  }
+  .cs-flow li:last-child {
+    background: var(--navy);
+    color: var(--cream);
+    border-color: var(--navy);
+  }
+  .cs-flow-n {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    font-family: "Caprasimo", serif;
+    font-size: 14px;
+    background: var(--navy);
+    color: var(--cream);
+  }
+  .cs-flow li:last-child .cs-flow-n {
+    background: var(--blue-hi);
+    color: var(--navy);
+  }
+  .cs-flow p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .cs-flow li:last-child p {
+    color: rgba(245, 241, 232, 0.85);
+  }
+  @media (max-width: 1100px) {
+    .cs-flow {
+      grid-template-columns: 1fr;
+      gap: 26px;
+    }
+    .cs-flow li {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .cs-flow-n {
+      margin: 0;
+    }
+    .cs-flow li:not(:last-child)::after {
+      content: "\2193";
+      top: auto;
+      bottom: -25px;
+      right: auto;
+      left: 26px;
+    }
   }
   .cs-diamonds {
     margin: 0;
@@ -945,30 +1224,32 @@ const toc = [
     color: var(--muted-light);
   }
 
-  /* Learnings */
+  /* Learnings: four notes in a row on the night sky */
   .cs-learn {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .cs-learn li {
-    display: grid;
-    grid-template-columns: 64px 1fr;
-    gap: 16px;
-    padding: 26px 0;
-    border-top: 1px solid var(--line-dark);
+    padding-top: 20px;
+    border-top: 1px solid var(--line-light);
   }
   .cs-learn span {
+    display: block;
+    margin-bottom: 14px;
     font-family: "Caprasimo", serif;
-    font-size: 22px;
-    color: var(--blue-ink);
+    font-size: 40px;
+    line-height: 1;
+    color: var(--blue-hi);
   }
   .cs-learn p {
     margin: 0;
-    max-width: 780px;
-    font-size: 18px;
-    line-height: 1.6;
-    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--muted-light);
   }
 
   /* Next stop: the next project's screen peeks out behind the card */
@@ -1252,9 +1533,6 @@ const toc = [
   @media (max-width: 520px) {
     .cs-meta {
       grid-template-columns: 1fr;
-    }
-    .cs-learn li {
-      grid-template-columns: 44px 1fr;
     }
   }
 </style>

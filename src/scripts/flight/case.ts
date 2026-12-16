@@ -28,6 +28,11 @@ export function initCase(): void {
   const route = document.querySelector<HTMLElement>("[data-cs-route]");
   const routeFill = document.querySelector<HTMLElement>("[data-cs-route-fill]");
   const stops = [...document.querySelectorAll<HTMLElement>("[data-cs-stop]")];
+  const approach = document.querySelector<HTMLElement>("[data-cs-approach]");
+  const apFill = document.querySelector<HTMLElement>("[data-cs-ap-fill]");
+  const apBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-cs-go]")];
+  // The approach is a stepper only where it has room and motion is on.
+  const stepMode = () => !still && innerWidth >= 901 && innerHeight >= 600;
   const reveals = [...document.querySelectorAll<HTMLElement>("[data-cs-reveal]")];
   const motionBtn = document.querySelector<HTMLButtonElement>("[data-fl-motion]");
   const nights = [...document.querySelectorAll<HTMLElement>(".cs-night")];
@@ -64,8 +69,22 @@ export function initCase(): void {
       heroShot.style.opacity = p ? String(1 - p * 0.45) : "";
     }
 
-    // Approach route.
-    if (route && routeFill) {
+    // Approach: stepper (one step at a time while the section holds), or the
+    // route list.
+    approach?.toggleAttribute("data-step", stepMode());
+    if (approach?.hasAttribute("data-step")) {
+      const r = approach.getBoundingClientRect();
+      const n = stops.length;
+      const p = clamp(-r.top / Math.max(1, r.height - vh));
+      const idx = Math.min(n - 1, Math.floor(p * n));
+      stops.forEach((s, i) => s.toggleAttribute("data-active", i === idx));
+      apBtns.forEach((b, i) => {
+        if (i === idx) b.setAttribute("aria-current", "step");
+        else b.removeAttribute("aria-current");
+        b.toggleAttribute("data-done", i < idx);
+      });
+      if (apFill) apFill.style.transform = `scaleY(${(n > 1 ? idx / (n - 1) : 1).toFixed(3)})`;
+    } else if (route && routeFill) {
       const r = route.getBoundingClientRect();
       const at = vh * 0.62;
       const p = still ? 1 : clamp((at - r.top) / Math.max(1, r.height));
@@ -123,6 +142,16 @@ export function initCase(): void {
     setStill(!still);
   });
   setStill(still);
+
+  // ---- Approach stepper: a step's button scrolls to that step ----
+  apBtns.forEach((b, i) =>
+    b.addEventListener("click", () => {
+      if (!approach?.hasAttribute("data-step")) return;
+      const top = approach.getBoundingClientRect().top + scrollY;
+      const span = approach.offsetHeight - innerHeight;
+      scrollTo({ top: top + ((i + 0.5) / apBtns.length) * span, behavior: "smooth" });
+    }),
+  );
 
   // ---- DJ's dot head (the insight, and the contact block) ----
   document.querySelectorAll<HTMLCanvasElement>("[data-cs-head]").forEach(drawHead);
