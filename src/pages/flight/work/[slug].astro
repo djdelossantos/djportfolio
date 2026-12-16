@@ -15,6 +15,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { caseStudies, nextCaseStudy } from "../../../data/caseStudies";
 import { slotFrameStyle, HERO_ASPECT, GALLERY_ASPECT } from "../../../lib/slotFrame";
 import { withBase } from "../../../lib/paths";
+import FlightHeader from "../../../components/FlightHeader.astro";
 
 export function getStaticPaths() {
   return caseStudies.map((c) => ({ params: { slug: c.slug }, props: { study: c } }));
@@ -46,16 +47,20 @@ const toc = [
       } catch (e) {}
       var off = s === "off" || (s !== "on" && matchMedia("(prefers-reduced-motion: reduce)").matches);
       if (off) document.documentElement.classList.add("cs-still");
+      // The page opens on the night sky: dark header from the first paint.
+      document.documentElement.setAttribute("data-fl-inside", "");
     })();
   </script>
 
   <div class="cs-progress" aria-hidden="true"><span data-cs-bar></span></div>
 
-  <header class="cs-top">
-    <a class="cs-mark" href={home}>DJ Delos Santos</a>
-    <a class="cs-back" href={`${home}#work`}><span aria-hidden="true">&larr;</span> All case studies</a>
-    <button class="cs-chip" type="button" data-cs-motion aria-pressed="true">Motion on</button>
-  </header>
+  <!-- The homepage's header, so both read as one site. -->
+  <FlightHeader home={home} />
+  <p class="fl-sr" aria-live="polite" data-fl-status></p>
+
+  <!-- The night sky behind the dark sections: a light 2D star layer that
+       drifts as you scroll (the homepage's is 3D). -->
+  <canvas class="cs-sky" data-cs-sky aria-hidden="true"></canvas>
 
   <nav class="cs-toc" aria-label="On this page" data-cs-toc>
     <ol>
@@ -101,7 +106,7 @@ const toc = [
     </section>
 
     <!-- PROBLEM + CHALLENGE -->
-    <section id="problem" class="cs-sec cs-paper">
+    <section id="problem" class="cs-sec cs-night cs-joined-top">
       <div class="cs-wrap cs-two">
         {
           [study.problem, study.challenge].map((col) => (
@@ -319,9 +324,39 @@ const toc = [
           <a href={`${home}#work`}><span aria-hidden="true">&larr;</span> All case studies</a>
         </p>
       </div>
+    </section>
+
+    <!-- CONTACT: the homepage's ending, on every case -->
+    <section id="contact" class="cs-sec cs-paper cs-contact">
+      <div class="cs-wrap cs-contact-grid">
+        <div data-cs-reveal>
+          <p class="cs-kicker">Contact</p>
+          <h2 class="cs-cta-line">
+            <span class="cs-l">I design</span>{" "}
+            <span class="cs-l">what can</span>{" "}
+            <span class="cs-blue"><span class="cs-l">actually</span>{" "}<span class="cs-l">get built.</span></span>
+          </h2>
+          <div class="cs-contact-row">
+            <a class="cs-email" href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
+            <button class="fl-chip cs-copy" type="button" data-cs-copy="djdelossantos@gmail.com"><span>Copy</span></button>
+          </div>
+          <div class="cs-links">
+            <a href="https://www.linkedin.com/in/djdelossantos" target="_blank" rel="noopener noreferrer"
+              >LinkedIn <span aria-hidden="true">&#8599;</span><span class="fl-sr"> (opens in a new tab)</span></a
+            >
+            <a href="https://calendly.com/djdelossantos" target="_blank" rel="noopener noreferrer"
+              >Book a call <span aria-hidden="true">&#8599;</span><span class="fl-sr"> (opens in a new tab)</span></a
+            >
+          </div>
+        </div>
+        <div class="cs-contact-head" aria-hidden="true">
+          <span class="cs-hi">Hi again. Let's talk?</span>
+          <canvas class="cs-head-dots cs-head-big" data-cs-head width="300" height="384"></canvas>
+        </div>
+      </div>
       <footer class="cs-wrap cs-foot">
-        <span>&copy; 2026 DJ Delos Santos</span>
-        <span>Designed by DJ &middot; Built with Astro and Claude Code</span>
+        <span>Based in the Philippines, full-time, remote, or relocation</span>
+        <span>&copy; 2026 DJ Delos Santos &nbsp;&middot;&nbsp; Designed by DJ &middot; Built with Astro and Claude Code</span>
       </footer>
     </section>
   </main>
@@ -378,65 +413,6 @@ const toc = [
     background: var(--blue);
     transform-origin: left;
     transform: scaleX(0);
-  }
-  .cs-top {
-    position: fixed;
-    z-index: 20;
-    top: 0;
-    left: 0;
-    right: 0;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 32px;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--cream);
-    background: rgba(11, 18, 38, 0.82);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line-light);
-  }
-  .cs-mark {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin: -6px 0;
-    font-family: "Caprasimo", serif;
-    font-size: 20px;
-    letter-spacing: 0;
-    text-transform: none;
-    color: inherit;
-    text-decoration: none;
-  }
-  .cs-back {
-    color: inherit;
-    text-decoration: none;
-    padding: 9px 16px;
-    border: 1px solid var(--line-light);
-    border-radius: 999px;
-    background: rgba(11, 18, 38, 0.55);
-  }
-  .cs-back:hover {
-    background: rgba(38, 131, 198, 0.22);
-  }
-  .cs-chip {
-    justify-self: end;
-    font: inherit;
-    letter-spacing: inherit;
-    text-transform: inherit;
-    color: inherit;
-    background: transparent;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    padding: 7px 13px;
-    cursor: pointer;
-  }
-  .cs-chip[aria-pressed="false"] {
-    opacity: 0.75;
   }
 
   /* "On this page": a column of dots on the left. The current section's
@@ -528,17 +504,32 @@ const toc = [
     padding: 120px 0;
   }
   .cs-night {
-    background-color: var(--night);
-    /* A few fixed stars, as on the homepage's inside. */
-    background-image:
-      radial-gradient(1.2px 1.2px at 12% 18%, rgba(245, 241, 232, 0.5), transparent),
-      radial-gradient(1px 1px at 72% 34%, rgba(245, 241, 232, 0.4), transparent),
-      radial-gradient(1.4px 1.4px at 38% 76%, rgba(245, 241, 232, 0.45), transparent),
-      radial-gradient(1px 1px at 88% 82%, rgba(245, 241, 232, 0.35), transparent),
-      radial-gradient(1px 1px at 55% 10%, rgba(245, 241, 232, 0.35), transparent),
-      radial-gradient(1.2px 1.2px at 22% 52%, rgba(95, 178, 240, 0.5), transparent);
-    background-size: 640px 520px;
+    background: transparent;
     color: var(--cream);
+  }
+  .cs-joined-top {
+    padding-top: 40px;
+  }
+  .cs-night .cs-body {
+    color: var(--muted-light);
+  }
+  .cs-night .cs-body strong {
+    color: var(--cream);
+  }
+  .cs-night .cs-lead {
+    color: var(--cream);
+  }
+  main {
+    position: relative;
+    z-index: 1;
+  }
+  .cs-sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
   }
   .cs-paper {
     background: var(--paper);
@@ -739,7 +730,6 @@ const toc = [
     color: var(--cream);
     background: var(--navy);
     border-color: var(--navy);
-    box-shadow: 4px 4px 0 var(--blue);
   }
   .cs-arrows {
     margin: 18px 0 0;
@@ -816,8 +806,7 @@ const toc = [
     padding: 28px 26px;
     border-radius: 18px;
     background: #fff;
-    border: 1.5px solid var(--navy);
-    box-shadow: 4px 4px 0 var(--navy);
+    border: 1px solid var(--line-dark);
   }
   .cs-diamonds {
     margin: 0;
@@ -1059,6 +1048,92 @@ const toc = [
     color: var(--cream);
   }
 
+  /* Contact (as on the homepage) */
+  .cs-contact {
+    padding-bottom: 28px;
+  }
+  .cs-contact-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: end;
+  }
+  .cs-cta-line {
+    margin: 0 0 30px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(48px, 6.6vw, 104px);
+    line-height: 0.95;
+  }
+  .cs-cta-line .cs-l {
+    display: block;
+  }
+  .cs-cta-line .cs-blue {
+    color: var(--blue);
+  }
+  .cs-contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+  .cs-email {
+    font-size: clamp(20px, 2.2vw, 28px);
+    color: var(--navy);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--navy);
+  }
+  .cs-copy {
+    color: var(--navy);
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cs-links {
+    display: flex;
+    gap: 26px;
+    margin-top: 22px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .cs-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -13px 0;
+    color: var(--muted-dark);
+    text-decoration: none;
+  }
+  .cs-links a:hover {
+    color: var(--navy);
+  }
+  .cs-contact-head {
+    position: relative;
+    padding-top: 60px;
+  }
+  .cs-head-big {
+    width: 240px;
+  }
+  .cs-hi {
+    position: absolute;
+    top: 0;
+    right: 150px;
+    white-space: nowrap;
+    padding: 12px 18px;
+    border-radius: 18px 18px 4px 18px;
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+    box-shadow: -4px 4px 0 var(--navy);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .cs-paper .cs-foot {
+    border-top-color: var(--line-dark);
+    color: var(--muted-dark);
+  }
   .cs-foot {
     display: flex;
     flex-wrap: wrap;
@@ -1095,13 +1170,6 @@ const toc = [
   }
 
   @media (max-width: 900px) {
-    .cs-top {
-      grid-template-columns: 1fr auto;
-      padding: 12px 16px;
-    }
-    .cs-back {
-      display: none;
-    }
     .cs-wrap {
       padding: 0 20px;
     }
@@ -1160,6 +1228,20 @@ const toc = [
     .cs-next-peek {
       right: -10px;
       width: 70%;
+    }
+  }
+  @media (max-width: 900px) {
+    .cs-contact-grid {
+      grid-template-columns: 1fr;
+    }
+    .cs-cta-line {
+      font-size: clamp(38px, 11vw, 56px);
+    }
+    .cs-cta-line .cs-l {
+      display: inline;
+    }
+    .cs-contact-head {
+      display: none;
     }
   }
   @media (max-width: 520px) {

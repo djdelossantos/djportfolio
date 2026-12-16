@@ -12,6 +12,7 @@
  */
 import { arrivedByDive, diveTo, motionAllowed } from "./dive";
 import { withBase } from "../../lib/paths";
+import { initMenu } from "./menu";
 
 const MOTION_KEY = "fl-motion";
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -28,7 +29,10 @@ export function initCase(): void {
   const routeFill = document.querySelector<HTMLElement>("[data-cs-route-fill]");
   const stops = [...document.querySelectorAll<HTMLElement>("[data-cs-stop]")];
   const reveals = [...document.querySelectorAll<HTMLElement>("[data-cs-reveal]")];
-  const motionBtn = document.querySelector<HTMLButtonElement>("[data-cs-motion]");
+  const motionBtn = document.querySelector<HTMLButtonElement>("[data-fl-motion]");
+  const nights = [...document.querySelectorAll<HTMLElement>(".cs-night")];
+  initMenu();
+  initCopy();
 
   let still = !motionAllowed();
 
@@ -68,6 +72,16 @@ export function initCase(): void {
       routeFill.style.transform = `scaleY(${p.toFixed(4)})`;
       stops.forEach((s) => s.toggleAttribute("data-on", still || s.getBoundingClientRect().top < at));
     }
+
+    // The shared header goes dark over the night sky, light over paper.
+    const y = 36;
+    root.toggleAttribute(
+      "data-fl-inside",
+      nights.some((n) => {
+        const r = n.getBoundingClientRect();
+        return r.top <= y && r.bottom > y;
+      }),
+    );
 
     // "On this page": shown once past the hero; marks the current section.
     if (toc) {
@@ -110,8 +124,11 @@ export function initCase(): void {
   });
   setStill(still);
 
-  // ---- DJ's dot head ----
-  drawHead(document.querySelector<HTMLCanvasElement>("[data-cs-head]"));
+  // ---- DJ's dot head (the insight, and the contact block) ----
+  document.querySelectorAll<HTMLCanvasElement>("[data-cs-head]").forEach(drawHead);
+
+  // ---- Night sky ----
+  initSky(document.querySelector<HTMLCanvasElement>("[data-cs-sky]"), () => still);
 
   // ---- Arrival: the hero screen lands from full screen ----
   if (arrivedByDive()) land(heroShot, document.querySelector<HTMLElement>("[data-cs-hero-copy]"));
@@ -190,4 +207,92 @@ function drawHead(canvas: HTMLCanvasElement | null): void {
     }
   };
   img.src = withBase("/assets/portrait-head.png");
+}
+
+/** Copy the email, and say so to screen readers. */
+function initCopy(): void {
+  const status = document.querySelector<HTMLElement>("[data-fl-status]");
+  document.querySelectorAll<HTMLButtonElement>("[data-cs-copy]").forEach((btn) => {
+    const label = btn.querySelector("span") ?? btn;
+    const original = label.textContent;
+    btn.addEventListener("click", async () => {
+      const email = btn.dataset.csCopy!;
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch {
+        location.href = `mailto:${email}`;
+        return;
+      }
+      label.textContent = "Copied!";
+      if (status) {
+        status.textContent = "";
+        setTimeout(() => (status.textContent = "Email address copied."), 50);
+      }
+      setTimeout(() => (label.textContent = original), 1600);
+    });
+  });
+}
+
+/**
+ * Stars behind the dark sections: three depths that drift at different
+ * speeds as you scroll, with a slow twinkle. 2D and small, so the case study
+ * stays light; when still, it draws once per scroll and does not twinkle.
+ */
+function initSky(canvas: HTMLCanvasElement | null, isStill: () => boolean): void {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  let w = 0;
+  let h = 0;
+  let dpr = 1;
+  type Star = { x: number; y: number; z: number; r: number; p: number; c: string };
+  let stars: Star[] = [];
+  let seed = 11;
+  const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const size = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth;
+    h = innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const n = Math.min(320, Math.round((w * h) / 7000));
+    seed = 11;
+    stars = Array.from({ length: n }, () => {
+      const z = 0.25 + rand() * 0.75;
+      const k = rand();
+      return {
+        x: rand(),
+        y: rand(),
+        z,
+        r: 0.5 + z * 1.1,
+        p: rand() * Math.PI * 2,
+        c: k < 0.08 ? "95,178,240" : k < 0.12 ? "255,243,121" : "245,241,232",
+      };
+    });
+  };
+  const draw = (t: number) => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const still = isStill();
+    for (const s of stars) {
+      let y = (s.y * h - scrollY * s.z * 0.25) % h;
+      if (y < 0) y += h;
+      const tw = still ? 1 : 0.65 + 0.35 * Math.sin(t * 0.0012 * (0.6 + s.z) + s.p);
+      ctx.fillStyle = `rgba(${s.c},${(0.18 + 0.55 * s.z) * tw})`;
+      ctx.beginPath();
+      ctx.arc(s.x * w, y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  size();
+  addEventListener("resize", size);
+  let last = 0;
+  const loop = (t: number) => {
+    requestAnimationFrame(loop);
+    if (isStill() && t - last < 1000 / 20) return;
+    if (t - last < 1000 / 40) return;
+    last = t;
+    draw(t);
+  };
+  requestAnimationFrame(loop);
 }
