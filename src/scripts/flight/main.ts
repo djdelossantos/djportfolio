@@ -538,6 +538,10 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
   // "Throw me" rides on the Illustrator sticker until any sticker is picked up.
   const tip = box.querySelector<HTMLElement>("[data-fl-tip]");
   const tipOn = els.find((el) => el.getAttribute("alt") === "Illustrator") ?? els[0];
+  // It waits until the visitor has been on the section for a while.
+  const TIP_DELAY = 5;
+  const fadeEl = box.closest<HTMLElement>("[data-fl-fade]");
+  let tipSeen = 0;
   const place = (s: (typeof st)[number]) => {
     s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`;
     if (tip && s.el === tipOn) {
@@ -651,6 +655,14 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
     clamp: () => (touched ? clampAll() : layoutStart()),
     step(dt) {
       const b = bounds();
+      if (tip && !touched && !tip.hasAttribute("data-show")) {
+        // On the section: its middle is on screen and its copy has faded in.
+        const r = box.getBoundingClientRect();
+        const op = fadeEl && fadeEl.style.opacity !== "" ? Number(fadeEl.style.opacity) : 1;
+        const here = r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5 && op > 0.9;
+        tipSeen = here ? tipSeen + dt : 0;
+        if (tipSeen >= TIP_DELAY) tip.setAttribute("data-show", "");
+      }
       const now = performance.now();
       for (const s of st) {
         if (s.drag) {

@@ -773,7 +773,12 @@ const tools = [
     left: 0;
     top: 0;
     pointer-events: none;
-    transition: opacity 0.25s ease;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  /* Shown after a few seconds on the section (see main.ts). */
+  .fl-tip[data-show] {
+    opacity: 1;
   }
   .fl-tip[data-gone] {
     opacity: 0;
