@@ -539,7 +539,7 @@ function initStickers(): { step(dt: number): void; clamp(): void } | null {
   const tip = box.querySelector<HTMLElement>("[data-fl-tip]");
   const tipOn = els.find((el) => el.getAttribute("alt") === "Illustrator") ?? els[0];
   // It waits until the visitor has been on the section for a while.
-  const TIP_DELAY = 5;
+  const TIP_DELAY = 1;
   const fadeEl = box.closest<HTMLElement>("[data-fl-fade]");
   let tipSeen = 0;
   const place = (s: (typeof st)[number]) => {
