@@ -1,8 +1,21 @@
 ---
+/**
+ * Case study, in the Flight Plan design (the 3D homepage's look).
+ *
+ * The homepage is the trip; this is a stop to read at. Same copy and order as
+ * the classic case-study pages (all of it from caseStudies.ts), with the
+ * homepage's palette, type and header, and a few quiet moments:
+ *   - arriving from the homepage, you fly into the project's screen (dive.ts)
+ *   - the approach is a route of numbered stops that draws as you scroll
+ *   - the key insight is said by DJ's dot head, in a speech bubble
+ *   - the next project peeks out behind the "next stop" card
+ * Motion off (toggle or OS setting) keeps all of it static.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { caseStudies, nextCaseStudy } from "../../data/caseStudies";
 import { slotFrameStyle, HERO_ASPECT, GALLERY_ASPECT } from "../../lib/slotFrame";
 import { withBase } from "../../lib/paths";
+import FlightHeader from "../../components/FlightHeader.astro";
 
 export function getStaticPaths() {
   return caseStudies.map((c) => ({ params: { slug: c.slug }, props: { study: c } }));
@@ -10,234 +23,191 @@ export function getStaticPaths() {
 
 const { study } = Astro.props;
 const next = nextCaseStudy(study.slug);
+const caseHref = (slug: string) => withBase(`/work/${slug}/`);
+const home = withBase("/");
+
+// The "on this page" index. Labels are short; ids match the sections below.
+const toc = [
+  { id: "problem", label: "Problem" },
+  { id: "approach", label: "Approach" },
+  { id: "screens", label: "Screens" },
+  { id: "signals", label: "Signals" },
+  { id: "solution", label: "Solution" },
+  { id: "outcomes", label: "Outcomes" },
+  { id: "learnings", label: "Reflections" },
+];
 ---
 
-<BaseLayout
-  title={`${study.title} — DJ Delos Santos`}
-  description={study.tagline}
-  background="#1B1916"
-  selectionBg="#2683C6"
-  selectionColor="#F5F1E8"
->
-  <div style="background: #1B1916; color: #F5F1E8; font-family: 'Roboto Slab', serif; overflow-x: clip;">
-    <div
-      aria-hidden="true"
-      style="position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; pointer-events: none;"
-    >
-      <div
-        data-progress
-        style="height: 100%; width: 100%; background: #2683C6; transform: scaleX(0); transform-origin: 0 50%;"
-      >
-      </div>
-    </div>
+<BaseLayout title={`${study.title}, a case study by DJ Delos Santos`} description={study.tagline} background="#0b1226" selectionBg="#2683C6" selectionColor="#F5F1E8">
+  <script is:inline>
+    (function () {
+      var s = null;
+      try {
+        s = localStorage.getItem("fl-motion");
+      } catch (e) {}
+      var off = s === "off" || (s !== "on" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (off) document.documentElement.classList.add("cs-still");
+      // The page opens on the night sky: dark header from the first paint.
+      document.documentElement.setAttribute("data-fl-inside", "");
+    })();
+  </script>
 
-    <header
-      data-cu-pad
-      style="position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: rgba(27,25,22,0.82); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(245,241,232,0.12);"
-    >
-      <a
-        href={withBase("/#work")}
-        style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; color: #F5F1E8; text-decoration: none; text-transform: uppercase;"
-        >&#8592; Case Studies</a
-      >
-      <span style="font-family: 'Caprasimo', serif; font-size: 18px; letter-spacing: -0.01em;">DJ Delos Santos</span>
-    </header>
+  <div class="cs-progress" aria-hidden="true"><span data-cs-bar></span></div>
 
+  <!-- The homepage's header, so both read as one site. -->
+  <FlightHeader home={home} />
+  <p class="fl-sr" aria-live="polite" data-fl-status></p>
+
+  <!-- The night sky behind the dark sections: a light 2D star layer that
+       drifts as you scroll (the homepage's is 3D). -->
+  <canvas
+    class="cs-sky"
+    data-cs-sky
+    aria-hidden="true"
+    style="position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;"
+  ></canvas>
+
+  <nav class="cs-toc" aria-label="On this page" data-cs-toc>
+    <ol>
+      {
+        toc.map((t) => (
+          <li>
+            <a href={`#${t.id}`} data-cs-toc-link={t.id} aria-label={t.label}>
+              <span>{t.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  <main id="top">
     <!-- HERO -->
-    <section data-cu-pad style="padding: 88px 48px 72px; border-bottom: 1px solid rgba(245,241,232,0.12);">
-      <div style="max-width: 1220px; margin: 0 auto;">
-        <div data-cu-hero style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 72px; align-items: end;">
-          <div>
-            <p
-              style="margin: 0 0 22px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: #2683C6; font-weight: 600;"
-            >
-              {study.eyebrow}
-            </p>
-            <h1
-              style="margin: 0 0 24px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(52px, 8vw, 116px); line-height: 0.92; letter-spacing: -0.02em;"
-            >
-              {study.title}
-            </h1>
-            <p
-              style={`margin: 0; max-width: ${study.taglineMaxWidth}; font-size: 20px; line-height: 1.5; color: rgba(245,241,232,0.82);`}
-            >
-              {study.tagline}
-            </p>
-          </div>
-          <div style="position: relative;">
-            {/* A button, not a div with a click handler: the screens are the
-                substance of the page, so reaching them by keyboard matters. */}
-            <button
-              type="button"
-              data-zoom
-              data-zoom-src={withBase(study.heroImage.src)}
-              data-zoom-caption={study.title}
-              aria-label={`Enlarge ${study.title}`}
-              style="display: block; width: 100%; padding: 0; border: 2px solid #F5F1E8; border-radius: 16px; overflow: hidden; box-shadow: 14px 14px 0 rgba(38,131,198,0.9); background: #12110F;"
-            >
-              <div data-zoom-frame style="position: relative; width: 100%; aspect-ratio: 16/11; overflow: hidden;">
-                <img
-                  src={withBase(study.heroImage.src)}
-                  alt={study.title}
-                  style={slotFrameStyle(study.heroImage.frame, HERO_ASPECT)}
-                />
-                {/* Decorative: the button's aria-label already says "Enlarge
-                    <screen>", so the icon is hidden from assistive tech rather
-                    than announced a second time. */}
-                <span data-zoom-hint aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                    <path d="M15.4 15.4 L21 21"></path>
-                    <path d="M10.5 7.6 v5.8 M7.6 10.5 h5.8"></path>
-                  </svg>
-                </span>
-              </div>
-            </button>
-          </div>
+    <section class="cs-hero cs-night">
+      <div class="cs-wrap cs-hero-grid">
+        <div class="cs-hero-copy" data-cs-hero-copy>
+          <p class="cs-kicker">{study.eyebrow}</p>
+          <h1 class="cs-title">{study.title}</h1>
+          <p class="cs-tagline">{study.tagline}</p>
         </div>
-
-        <div
-          data-cu-meta
-          style="margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(245,241,232,0.14); border: 1px solid rgba(245,241,232,0.14);"
-        >
-          {
-            study.meta.map((m) => (
-              <div style="background: #1B1916; padding: 24px 26px;">
-                <p style="margin: 0 0 8px; font-size: 11px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);">
-                  {m.label}
-                </p>
-                <p style="margin: 0; font-size: 15px; color: #F5F1E8;">{m.value}</p>
-              </div>
-            ))
-          }
+        <div class="cs-hero-shot" data-cs-hero-shot>
+          <button type="button" class="cs-shot" data-zoom data-zoom-src={withBase(study.heroImage.src)} data-zoom-caption={study.title} aria-label={`Enlarge ${study.title}`}>
+            <span class="cs-frame" style={`aspect-ratio: ${HERO_ASPECT};`} data-zoom-frame>
+              <img src={withBase(study.heroImage.src)} alt={study.title} style={slotFrameStyle(study.heroImage.frame, HERO_ASPECT)} />
+            </span>
+          </button>
         </div>
       </div>
+      <dl class="cs-wrap cs-meta" data-cs-reveal>
+        {
+          study.meta.map((m) => (
+            <div>
+              <dt>{m.label}</dt>
+              <dd>{m.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </section>
 
     <!-- PROBLEM + CHALLENGE -->
-    <section data-cu-pad data-cursor-theme="light" style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
-      <div style="max-width: 1220px; margin: 0 auto;">
-        <div data-cu-two style="display: grid; grid-template-columns: 1fr 1fr; gap: 72px;">
-          {
-            [study.problem, study.challenge].map((col) => (
-              <div data-cu-reveal>
-                <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">
-                  {col.eyebrow}
-                </p>
-                <h2 style="margin: 0 0 20px; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -0.01em;">
-                  {col.heading}
-                </h2>
-                <p style="margin: 0 0 16px; font-size: 18px; line-height: 1.5; color: #192A51; font-weight: 600;">
-                  {col.lead}
-                </p>
-                <p
-                  style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #454039;"
-                  set:html={col.body}
-                />
-              </div>
-            ))
-          }
-        </div>
+    <section id="problem" class="cs-sec cs-night cs-joined-top">
+      <div class="cs-wrap cs-two">
+        {
+          [study.problem, study.challenge].map((col) => (
+            <div data-cs-reveal>
+              <p class="cs-kicker">{col.eyebrow}</p>
+              <h2 class="cs-h2">{col.heading}</h2>
+              <p class="cs-lead">{col.lead}</p>
+              <p class="cs-body" set:html={col.body} />
+            </div>
+          ))
+        }
       </div>
     </section>
 
-    <!-- APPROACH -->
-    <section
-      data-cu-pad
-      data-cursor-theme="light"
-      style="padding: 96px 48px; background: #FDFBF7; color: #192A51; border-top: 1px solid rgba(25,22,19,0.14);"
-    >
-      <div style="max-width: 1220px; margin: 0 auto;">
-        <div data-cu-reveal style="margin: 0 0 64px;">
-          <p
-            style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;"
-          >
-            {study.approachHead.eyebrow}
-          </p>
-          <h2
-            style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1.02; letter-spacing: -0.02em;"
-          >
-            {study.approachHead.heading}
-          </h2>
-        </div>
-        <div data-cu-approach style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
-          {
-            study.approach.map((step) => (
-              <div
-                data-cu-reveal
-                style="background: #FFFFFF; border: 1px solid rgba(25,22,19,0.14); border-radius: 18px; padding: 36px 34px;"
-              >
-                <div style="display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px;">
-                  <span style="font-family: 'Caprasimo', serif; font-size: 22px; color: #2683C6;">{step.num}</span>
-                  <h3 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: 25px; line-height: 1.1; letter-spacing: -0.01em;">
-                    {step.phase}
-                  </h3>
-                </div>
-                <p style="margin: 0 0 22px; font-size: 15.5px; line-height: 1.6; color: #454039;">{step.description}</p>
-                <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px;">
-                  {step.details.map((d) => (
-                    <li style="position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.5; color: #5C564B;">
-                      <span style="position: absolute; left: 0; top: 1px; color: #2683C6;">&#8594;</span>
-                      {d}
+    <!-- APPROACH: on wide screens a stepper that holds while you scroll
+         (one step at a time beside the route); otherwise a route list. -->
+    <section id="approach" class="cs-sec cs-paper2 cs-approach" data-cs-approach style={`--steps: ${study.approach.length};`}>
+      <div class="cs-ap-stick">
+        <div class="cs-wrap cs-ap-grid">
+          <div class="cs-ap-side">
+            <div class="cs-head" data-cs-reveal>
+              <p class="cs-kicker">{study.approachHead.eyebrow}</p>
+              <h2 class="cs-h2 cs-h2-lg">{study.approachHead.heading}</h2>
+            </div>
+            <div class="cs-ap-navwrap">
+              <span class="cs-ap-line" aria-hidden="true"><span data-cs-ap-fill></span></span>
+              <ol class="cs-ap-nav" aria-label="Steps">
+                {
+                  study.approach.map((step, i) => (
+                    <li>
+                      <button type="button" data-cs-go={i}>
+                        <span class="cs-ap-n" aria-hidden="true">
+                          {step.num}
+                        </span>
+                        <span class="cs-ap-t">
+                          <span class="cs-sr">Step {step.num}: </span>
+                          {step.phase}
+                        </span>
+                      </button>
                     </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          }
+                  ))
+                }
+              </ol>
+            </div>
+          </div>
+          <div class="cs-route-wrap" data-cs-route>
+            <span class="cs-route-line" aria-hidden="true"><span data-cs-route-fill></span></span>
+            <ol class="cs-route">
+              {
+                study.approach.map((step) => (
+                  <li class="cs-stop" data-cs-stop>
+                    <span class="cs-stop-n" aria-hidden="true">
+                      {step.num}
+                    </span>
+                    <div class="cs-stop-body" data-cs-reveal>
+                      <p class="cs-stop-k" aria-hidden="true">
+                        Step {step.num} of {String(study.approach.length).padStart(2, "0")}
+                      </p>
+                      <h3 class="cs-h3">
+                        <span class="cs-sr">Step {step.num}: </span>
+                        {step.phase}
+                      </h3>
+                      <p class="cs-body">{step.description}</p>
+                      <ul class="cs-arrows">
+                        {step.details.map((d) => (
+                          <li>{d}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- KEY SCREENS GALLERY -->
-    <section data-cu-pad style="padding: 96px 48px; background: #1B1916; color: #F5F1E8;">
-      <div style="max-width: 1220px; margin: 0 auto;">
-        <div data-cu-reveal style="max-width: 640px; margin: 0 0 56px;">
-          <p
-            style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #2683C6; font-weight: 600;"
-          >
-            {study.galleryHead.eyebrow}
-          </p>
-          <h2
-            style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;"
-          >
-            {study.galleryHead.heading}
-          </h2>
+    <!-- KEY SCREENS -->
+    <section id="screens" class="cs-sec cs-night">
+      <div class="cs-wrap">
+        <div class="cs-head" data-cs-reveal>
+          <p class="cs-kicker">{study.galleryHead.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.galleryHead.heading}</h2>
         </div>
-        <div data-cu-gallery style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+        <div class="cs-gallery">
           {
             study.gallery.map((g) => (
-              <figure data-cu-reveal style="margin: 0;">
-                <button
-                  type="button"
-                  data-zoom
-                  data-zoom-src={withBase(g.src)}
-                  data-zoom-caption={`${g.phase} — ${g.caption}`}
-                  aria-label={`Enlarge ${study.title} — ${g.phase}`}
-                  style="display: block; width: 100%; padding: 0; border: 2px solid rgba(245,241,232,0.85); border-radius: 14px; overflow: hidden; background: #12110F;"
-                >
-                  <div data-zoom-frame style="position: relative; width: 100%; aspect-ratio: 16/10; overflow: hidden;">
-                    <img
-                      src={withBase(g.src)}
-                      alt={`${study.title} — ${g.phase}`}
-                      loading="lazy"
-                      style={slotFrameStyle(g.frame, GALLERY_ASPECT)}
-                    />
-                    {/* Decorative: the button's aria-label already says "Enlarge
-                    <screen>", so the icon is hidden from assistive tech rather
-                    than announced a second time. */}
-                <span data-zoom-hint aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                    <path d="M15.4 15.4 L21 21"></path>
-                    <path d="M10.5 7.6 v5.8 M7.6 10.5 h5.8"></path>
-                  </svg>
-                </span>
-                  </div>
+              <figure data-cs-reveal>
+                <button type="button" class="cs-shot" data-zoom data-zoom-src={withBase(g.src)} data-zoom-caption={`${g.phase}: ${g.caption}`} aria-label={`Enlarge ${g.phase}`}>
+                  <span class="cs-frame" style={`aspect-ratio: ${GALLERY_ASPECT};`} data-zoom-frame>
+                    <img src={withBase(g.src)} alt={`${study.title}, ${g.phase}`} loading="lazy" style={slotFrameStyle(g.frame, GALLERY_ASPECT)} />
+                  </span>
                 </button>
-                <figcaption style="margin-top: 14px; font-size: 14px; line-height: 1.5; color: rgba(245,241,232,0.65);">
-                  <span style="color: #2683C6; font-weight: 600;">{g.phase}, </span>
-                  {g.caption}
+                <figcaption>
+                  <strong>{g.phase}.</strong> {g.caption}
                 </figcaption>
               </figure>
             ))
@@ -246,153 +216,109 @@ const next = nextCaseStudy(study.slug);
       </div>
     </section>
 
-    {/* SIGNALS & FEEDBACK — two presentations in the source design:
-        a card grid (most studies), or a two-column split alongside the
-        AI-behaviour list (Hey Uli only). */}
-    <section data-cu-pad data-cursor-theme="light" style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
-      <div style="max-width: 1220px; margin: 0 auto;">
+    <!-- SIGNALS (+ AI behaviour on Hey Uli) -->
+    <section id="signals" class="cs-sec cs-paper">
+      <div class="cs-wrap">
         {
           study.evidenceHeading ? (
-            <Fragment>
-              <div data-cu-reveal style="margin: 0 0 48px;">
-                <p style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">
-                  {study.evidenceLabel}
-                </p>
-                <h2 style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: -0.02em;">
-                  {study.evidenceHeading}
-                </h2>
+            <>
+              <div class="cs-head" data-cs-reveal>
+                <p class="cs-kicker">{study.evidenceLabel}</p>
+                <h2 class="cs-h2">{study.evidenceHeading}</h2>
               </div>
-              <div data-cu-outcomes style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+              <div class="cs-cards">
                 {study.evidence.map((e) => (
-                  <div
-                    data-cu-reveal
-                    style="background: #FFFFFF; border: 1px solid rgba(25,22,19,0.14); border-left: 3px solid #2683C6; border-radius: 14px; padding: 30px 28px;"
-                  >
-                    <p style="margin: 0 0 12px; font-family: 'Caprasimo', serif; font-size: 20px; line-height: 1.1;">
-                      {e.signal}
-                    </p>
-                    <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #5C564B;">{e.description}</p>
+                  <div class="cs-card" data-cs-reveal>
+                    <h3 class="cs-card-t">{e.signal}</h3>
+                    <p>{e.description}</p>
                   </div>
                 ))}
               </div>
-            </Fragment>
+            </>
           ) : (
-            <div data-cu-two style="display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 72px;">
-              <div data-cu-reveal>
-                <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">
-                  {study.evidenceLabel}
-                </p>
-                <div style="display: flex; flex-direction: column; gap: 22px;">
+            <>
+              <div data-cs-reveal>
+                <h2 class="cs-kicker cs-kicker-h">{study.evidenceLabel}</h2>
+                <div class="cs-cards">
                   {study.evidence.map((e) => (
-                    <div style="border-left: 3px solid #2683C6; padding: 4px 0 4px 20px;">
-                      <p style="margin: 0 0 6px; font-family: 'Caprasimo', serif; font-size: 18px;">{e.signal}</p>
-                      <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5C564B;">{e.description}</p>
+                    <div class="cs-card">
+                      <h3 class="cs-card-t">{e.signal}</h3>
+                      <p>{e.description}</p>
                     </div>
                   ))}
                 </div>
               </div>
               {study.aiDecisions && (
-                <div data-cu-reveal>
-                  <p style="margin: 0 0 20px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;">
-                    {study.aiDecisionsLabel}
-                  </p>
-                  <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px;">
-                    {study.aiDecisions.map((d) => (
-                      <li style="position: relative; padding-left: 28px; font-size: 16px; line-height: 1.55; color: #454039;">
-                        <span style="position: absolute; left: 0; top: 0; font-family: 'Caprasimo', serif; color: #2683C6;">
-                          &#9670;
+                <div class="cs-flow-wrap" data-cs-reveal>
+                  <h2 class="cs-kicker cs-kicker-h">{study.aiDecisionsLabel}</h2>
+                  {/* The rules run in order, so they are drawn as a flow. */}
+                  <ol class="cs-flow" style={`--k: ${study.aiDecisions.length};`}>
+                    {study.aiDecisions.map((d, i) => (
+                      <li>
+                        <span class="cs-flow-n" aria-hidden="true">
+                          {i + 1}
                         </span>
-                        {d}
+                        <p>{d}</p>
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
               )}
+            </>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- KEY INSIGHT, said by DJ -->
+    <section class="cs-sec cs-paper2 cs-insight">
+      <div class="cs-wrap cs-say" data-cs-reveal>
+        <canvas class="cs-head-dots" data-cs-head width="300" height="384" aria-hidden="true"></canvas>
+        <figure class="cs-bubble">
+          <figcaption class="cs-kicker">{study.insight.eyebrow}</figcaption>
+          <blockquote set:html={study.insight.text} />
+        </figure>
+      </div>
+    </section>
+
+    <!-- SOLUTION -->
+    <section id="solution" class="cs-sec cs-night">
+      <div class="cs-wrap cs-solution">
+        <div data-cs-reveal>
+          <p class="cs-kicker">{study.solution.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.solution.heading}</h2>
+          <div class="cs-prose">
+            {study.solution.paragraphs.map((p) => <p set:html={p.html} />)}
+          </div>
+        </div>
+        {
+          study.solution.listLabel && study.handoff && (
+            <div class="cs-ticket" data-cs-reveal>
+              <h3 class="cs-kicker cs-kicker-h">{study.solution.listLabel}</h3>
+              <ul>
+                {study.handoff.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
             </div>
           )
         }
       </div>
     </section>
 
-    <!-- KEY INSIGHT -->
-    <section data-cu-pad style="padding: 120px 48px; background: #192A51; color: #F5F1E8;">
-      <div data-cu-reveal style="max-width: 1220px; margin: 0 auto; text-align: center;">
-        <p
-          style="margin: 0 0 32px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.22em; color: #7FB4DE; font-weight: 600;"
-        >
-          {study.insight.eyebrow}
-        </p>
-        <p style={study.insight.style} set:html={study.insight.text} />
-      </div>
-    </section>
-
-    <!-- SOLUTION -->
-    <section data-cu-pad data-cursor-theme="light" style="padding: 96px 48px; background: #FDFBF7; color: #192A51;">
-      <div style="max-width: 1220px; margin: 0 auto;">
-        <div data-cu-reveal style={`margin: ${study.solution.wrapperMargin};`}>
-          <p
-            style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;"
-          >
-            {study.solution.eyebrow}
-          </p>
-          <h2
-            style={`margin: ${study.solution.headingMargin}; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;`}
-          >
-            {study.solution.heading}
-          </h2>
-          {study.solution.paragraphs.map((p) => <p style={p.style} set:html={p.html} />)}
-          {
-            study.solution.listLabel && study.handoff && (
-              <>
-                <p style="margin: 0 0 12px; font-size: 13px; letter-spacing: 0.14em; color: #9A3B22; font-weight: 600;">
-                  {study.solution.listLabel}
-                </p>
-                <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px;">
-                  {study.handoff.map((h) => (
-                    <li style="position: relative; padding-left: 22px; font-size: 15.5px; line-height: 1.5; color: #454039;">
-                      <span style="position: absolute; left: 0; top: 0; color: #2683C6;">&#8594;</span>
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )
-          }
-        </div>
-      </div>
-    </section>
-
     <!-- OUTCOMES -->
-    <section
-      data-cu-pad
-      style="padding: 96px 48px; background: #1B1916; color: #F5F1E8; border-top: 1px solid rgba(245,241,232,0.12);"
-    >
-      <div style="max-width: 1220px; margin: 0 auto;">
-        <div data-cu-reveal style="margin: 0 0 56px;">
-          <p
-            style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #2683C6; font-weight: 600;"
-          >
-            {study.outcomesHead.eyebrow}
-          </p>
-          <h2
-            style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;"
-          >
-            {study.outcomesHead.heading}
-          </h2>
+    <section id="outcomes" class="cs-sec cs-night cs-joined">
+      <div class="cs-wrap">
+        <div class="cs-head" data-cs-reveal>
+          <p class="cs-kicker">{study.outcomesHead.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.outcomesHead.heading}</h2>
         </div>
-        <div data-cu-outcomes style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;">
+        <div class="cs-outcomes">
           {
             study.outcomes.map((o) => (
-              <div
-                data-cu-reveal
-                style="background: rgba(245,241,232,0.04); border: 1px solid rgba(245,241,232,0.14); border-radius: 16px; padding: 32px 26px;"
-              >
-                <p style="margin: 0 0 14px; font-family: 'Caprasimo', serif; font-size: 21px; line-height: 1.1; color: #F5F1E8;">
-                  {o.metric}
-                </p>
-                <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(245,241,232,0.6);">
-                  {o.description}
-                </p>
+              <div class="cs-outcome" data-cs-reveal>
+                <h3 class="cs-card-t">{o.metric}</h3>
+                <p>{o.description}</p>
               </div>
             ))
           }
@@ -401,33 +327,18 @@ const next = nextCaseStudy(study.slug);
     </section>
 
     <!-- LEARNINGS -->
-    <section data-cu-pad data-cursor-theme="light" style="padding: 96px 48px; background: #F5F1E8; color: #192A51;">
-      <div style="max-width: 1220px; margin: 0 auto;">
-        <div data-cu-reveal style="margin: 0 0 48px;">
-          <p
-            style="margin: 0 0 18px; font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.2em; color: #9A3B22; font-weight: 600;"
-          >
-            {study.learningsHead.eyebrow}
-          </p>
-          <h2
-            style="margin: 0; font-family: 'Caprasimo', serif; font-weight: 400; font-size: clamp(34px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em;"
-          >
-            {study.learningsHead.heading}
-          </h2>
+    <section id="learnings" class="cs-sec cs-night cs-joined">
+      <div class="cs-wrap">
+        <div class="cs-head" data-cs-reveal>
+          <p class="cs-kicker">{study.learningsHead.eyebrow}</p>
+          <h2 class="cs-h2 cs-h2-lg">{study.learningsHead.heading}</h2>
         </div>
-        <ol
-          style="margin: 0; padding: 0; list-style: none; counter-reset: cu; display: flex; flex-direction: column; gap: 4px;"
-        >
+        <ol class="cs-learn">
           {
             study.learnings.map((l) => (
-              <li
-                data-cu-reveal
-                style="counter-increment: cu; display: flex; gap: 24px; padding: 24px 0; border-top: 1px solid rgba(25,22,19,0.15); align-items: baseline;"
-              >
-                <span style="font-family: 'Caprasimo', serif; font-size: 22px; color: #2683C6; min-width: 40px;">
-                  {l.n}
-                </span>
-                <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #454039;">{l.text}</p>
+              <li data-cs-reveal>
+                <span aria-hidden="true">{l.n}</span>
+                <p>{l.text}</p>
               </li>
             ))
           }
@@ -435,146 +346,1200 @@ const next = nextCaseStudy(study.slug);
       </div>
     </section>
 
-    <!-- NEXT / BACK -->
-    <section
-      data-cu-pad
-      style="padding: 80px 48px 96px; background: #1B1916; color: #F5F1E8; border-top: 1px solid rgba(245,241,232,0.12);"
-    >
-      <div
-        style="max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;"
-      >
-        <a
-          href={withBase("/#work")}
-          style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Roboto Slab', serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #F5F1E8; text-decoration: none;"
-          >&#8592; All case studies</a
-        >
-        <a
-          href={withBase(`/work/${next.slug}/`)}
-          style="display: inline-flex; align-items: baseline; gap: 16px; text-decoration: none; color: #F5F1E8;"
-        >
-          <span style="font-family: 'Roboto Slab', serif; font-size: 12px; letter-spacing: 0.14em; color: rgba(245,241,232,0.5);"
-            >NEXT PROJECT</span
-          >
-          <span style="font-family: 'Caprasimo', serif; font-size: clamp(28px, 4vw, 48px);">{next.title} &#8594;</span>
+    <!-- NEXT STOP -->
+    <section class="cs-sec cs-night cs-next">
+      <div class="cs-wrap">
+        <a class="cs-next-link" href={caseHref(next.slug)} data-cs-next data-img={withBase(next.heroImage.src)}>
+          <span class="cs-next-peek" aria-hidden="true">
+            <img src={withBase(next.heroImage.src)} alt="" loading="lazy" />
+          </span>
+          <span class="cs-next-card">
+            <span class="cs-kicker">Next stop &middot; {next.number}</span>
+            <span class="cs-next-title">{next.title}</span>
+            <span class="cs-next-go">Fly in <span aria-hidden="true">&rarr;</span></span>
+          </span>
         </a>
+        <p class="cs-next-back">
+          <a href={`${home}#work`}><span aria-hidden="true">&larr;</span> All case studies</a>
+        </p>
       </div>
     </section>
-  </div>
+
+    <!-- CONTACT: the homepage's ending, on every case -->
+    <section id="contact" class="cs-sec cs-paper cs-contact">
+      <div class="cs-wrap cs-contact-grid">
+        <div data-cs-reveal>
+          <p class="cs-kicker">Contact</p>
+          <h2 class="cs-cta-line">
+            <span class="cs-l">I design</span>{" "}
+            <span class="cs-l">what can</span>{" "}
+            <span class="cs-blue"><span class="cs-l">actually</span>{" "}<span class="cs-l">get built.</span></span>
+          </h2>
+          <div class="cs-contact-row">
+            <a class="cs-email" href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
+            <button class="fl-chip cs-copy" type="button" data-cs-copy="djdelossantos@gmail.com"><span>Copy</span></button>
+          </div>
+          <div class="cs-links">
+            <a href="https://www.linkedin.com/in/djdelossantos" target="_blank" rel="noopener noreferrer"
+              >LinkedIn <span aria-hidden="true">&#8599;</span><span class="fl-sr"> (opens in a new tab)</span></a
+            >
+            <a href="https://calendly.com/djdelossantos" target="_blank" rel="noopener noreferrer"
+              >Book a call <span aria-hidden="true">&#8599;</span><span class="fl-sr"> (opens in a new tab)</span></a
+            >
+          </div>
+        </div>
+        <div class="cs-contact-head" aria-hidden="true">
+          <span class="cs-hi">Hi again. Let's talk?</span>
+          <canvas class="cs-head-dots cs-head-big" data-cs-head width="300" height="384"></canvas>
+        </div>
+      </div>
+      <footer class="cs-wrap cs-foot">
+        <span>Based in the Philippines, full-time, remote, or relocation</span>
+        <span>&copy; 2026 DJ Delos Santos &nbsp;&middot;&nbsp; Designed by DJ &middot; Built with Astro and Claude Code</span>
+      </footer>
+    </section>
+  </main>
 </BaseLayout>
 
 <style is:global>
-  /* Zoom affordance. The hint is always in the DOM for screen readers and for
-     the no-JavaScript case, but only shown on hover or keyboard focus so it
-     never sits on top of the screen it is describing. */
-  [data-zoom] {
-    position: relative;
-    cursor: inherit;
+  :root {
+    --paper: #f3eee4;
+    --paper2: #ebe4d6;
+    --navy: #192a51;
+    --night: #0b1226;
+    --cream: #f5f1e8;
+    --blue: #2683c6;
+    --blue-hi: #5fb2f0;
+    --blue-ink: #1d6aa5;
+    --ink-soft: #454039;
+    --muted-dark: rgba(25, 42, 81, 0.72);
+    --muted-light: rgba(245, 241, 232, 0.72);
+    --line-light: rgba(245, 241, 232, 0.16);
+    --line-dark: rgba(25, 42, 81, 0.16);
   }
-  [data-zoom-hint] {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: rgba(27, 25, 22, 0.82);
-    color: #fff379;
-    opacity: 0;
-    transform: scale(0.86);
-    transition:
-      opacity 0.25s ease,
-      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
+  body {
+    font-family: "Roboto Slab", Georgia, serif;
+    color: var(--cream);
+    background: var(--night);
   }
-  [data-zoom]:hover [data-zoom-hint],
-  [data-zoom]:focus-visible [data-zoom-hint] {
-    opacity: 1;
-    transform: scale(1);
-  }
-  [data-zoom]:focus-visible {
-    outline: 3px solid #fff379;
+  :focus-visible {
+    outline: 2px solid var(--blue-hi);
     outline-offset: 3px;
   }
-  /* The image lifts slightly, so it reads as a control rather than a picture. */
-  [data-zoom] img {
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  .cs-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
-  [data-zoom]:hover img {
-    transform: translate(-50%, -50%) scale(1.03);
+
+  /* Progress + header (the homepage's, simplified) */
+  .cs-progress {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    pointer-events: none;
   }
-  @media (prefers-reduced-motion: reduce) {
-    [data-zoom] img,
-    [data-zoom-hint] {
-      transition: none;
-    }
-    [data-zoom]:hover img {
-      transform: translate(-50%, -50%);
+  .cs-progress span {
+    display: block;
+    height: 100%;
+    background: var(--blue);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  /* "On this page": a column of dots on the left. The current section's
+     label shows where there is room; all labels show on hover or focus. */
+  .cs-toc {
+    position: fixed;
+    z-index: 15;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    padding: 8px 6px;
+    border-radius: 18px;
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      background 0.2s ease;
+  }
+  .cs-toc[data-show] {
+    opacity: 1;
+  }
+  .cs-toc:hover,
+  .cs-toc:focus-within {
+    background: rgba(11, 18, 38, 0.9);
+    border-color: var(--line-light);
+  }
+  .cs-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-toc a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    border-radius: 999px;
+    mix-blend-mode: normal;
+  }
+  .cs-toc a::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(140, 150, 170, 0.75);
+    box-shadow: 0 0 0 2px rgba(11, 18, 38, 0.35);
+  }
+  .cs-toc a span {
+    display: none;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(11, 18, 38, 0.85);
+  }
+  .cs-toc:hover a span,
+  .cs-toc:focus-within a span {
+    display: inline;
+    background: none;
+    padding: 0;
+  }
+  .cs-toc a[aria-current="true"]::before {
+    background: var(--blue-hi);
+    box-shadow: 0 0 0 4px rgba(95, 178, 240, 0.25);
+  }
+  @media (min-width: 1100px) {
+    .cs-toc {
+      display: block;
     }
   }
-  a {
-    color: #2683c6;
-  }
-  a:hover {
-    color: #4d9bd4;
-  }
-  header a:hover,
-  section a:hover {
-    color: #2683c6;
-  }
-  @keyframes cuRise {
-    from {
-      opacity: 0;
-      transform: translateY(40px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
+  @media (min-width: 1440px) {
+    .cs-toc a[aria-current="true"] span {
+      display: inline;
     }
   }
-  @media (max-width: 860px) {
-    [data-cu-pad] {
-      padding-left: 24px !important;
-      padding-right: 24px !important;
+
+  /* Sections */
+  .cs-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .cs-sec {
+    padding: 120px 0;
+  }
+  .cs-night {
+    background: transparent;
+    color: var(--cream);
+  }
+  .cs-joined-top {
+    padding-top: 40px;
+  }
+  .cs-night .cs-body {
+    color: var(--muted-light);
+  }
+  .cs-night .cs-body strong {
+    color: var(--cream);
+  }
+  .cs-night .cs-lead {
+    color: var(--cream);
+  }
+  /* Problem / Challenge: the bold lead is the skim layer, the paragraph the
+     read layer (lighter, narrower). */
+  #problem .cs-lead {
+    font-size: clamp(19px, 1.6vw, 23px);
+    line-height: 1.45;
+    margin-bottom: 20px;
+  }
+  #problem .cs-body {
+    max-width: 62ch;
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(245, 241, 232, 0.66);
+  }
+  main {
+    position: relative;
+    z-index: 1;
+  }
+  .cs-sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .cs-paper {
+    background: var(--paper);
+    color: var(--navy);
+  }
+  .cs-paper2 {
+    background: var(--paper2);
+    color: var(--navy);
+  }
+  .cs-joined {
+    padding-top: 0;
+  }
+  .cs-kicker {
+    margin: 0 0 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blue-ink);
+  }
+  .cs-night .cs-kicker {
+    color: var(--blue-hi);
+  }
+  .cs-kicker-h {
+    font-family: inherit;
+  }
+  .cs-h2 {
+    margin: 0 0 22px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(30px, 3.4vw, 46px);
+    line-height: 1.06;
+  }
+  .cs-h2-lg {
+    font-size: clamp(36px, 4.4vw, 62px);
+    line-height: 1.02;
+  }
+  .cs-h3 {
+    margin: 0 0 12px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.12;
+  }
+  .cs-head {
+    max-width: 760px;
+    margin-bottom: 56px;
+  }
+  .cs-lead {
+    margin: 0 0 16px;
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .cs-body {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .cs-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+  }
+
+  /* Hero */
+  .cs-hero {
+    padding: 150px 0 90px;
+    overflow: hidden;
+  }
+  .cs-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .cs-title {
+    margin: 0 0 24px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(56px, 7.4vw, 112px);
+    line-height: 0.94;
+  }
+  .cs-tagline {
+    margin: 0;
+    max-width: 520px;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--muted-light);
+  }
+  .cs-hero-shot {
+    perspective: 1400px;
+  }
+  .cs-shot {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    border-radius: 8px;
+  }
+  .cs-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #10172e;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-paper .cs-frame,
+  .cs-paper2 .cs-frame {
+    box-shadow: 0 24px 50px rgba(25, 42, 81, 0.22);
+  }
+  .cs-shot:hover .cs-frame {
+    transform: translateY(-4px);
+  }
+  .cs-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 72px;
+    margin-bottom: 0;
+  }
+  .cs-meta div {
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: rgba(11, 18, 38, 0.7);
+    border: 1px solid var(--line-light);
+  }
+  .cs-meta dt {
+    margin: 0 0 8px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--muted-light);
+  }
+  .cs-meta dd {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  /* Approach route */
+  .cs-route-wrap {
+    position: relative;
+    padding-left: 92px;
+  }
+  .cs-route {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+  }
+  .cs-route-line {
+    position: absolute;
+    left: 27px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: var(--line-dark);
+  }
+  .cs-route-line span {
+    position: absolute;
+    inset: 0;
+    background: var(--blue);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+  .cs-stop {
+    position: relative;
+    max-width: 760px;
+  }
+  .cs-stop-n {
+    position: absolute;
+    left: -92px;
+    top: -6px;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-family: "Caprasimo", serif;
+    font-size: 20px;
+    color: var(--navy);
+    background: var(--paper2);
+    border: 2px solid var(--line-dark);
+    transition:
+      background 0.35s ease,
+      color 0.35s ease,
+      border-color 0.35s ease;
+  }
+  .cs-stop[data-on] .cs-stop-n {
+    color: var(--cream);
+    background: var(--navy);
+    border-color: var(--navy);
+  }
+  .cs-stop-k {
+    display: none;
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue-ink);
+  }
+
+  /* Approach as a stepper (wide screens, motion on; the script sets
+     data-step). The section is tall so scrolling walks the steps while the
+     content holds still. */
+  .cs-ap-nav,
+  .cs-ap-navwrap {
+    display: none;
+  }
+  .cs-approach[data-step] {
+    height: calc(100vh + (var(--steps) - 1) * 75vh);
+    padding: 0;
+  }
+  .cs-approach[data-step] .cs-ap-stick {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+  }
+  .cs-approach[data-step] .cs-ap-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(300px, 0.9fr) 1.1fr;
+    gap: 72px;
+    align-items: center;
+    padding-top: 40px;
+  }
+  .cs-approach[data-step] .cs-head {
+    margin-bottom: 36px;
+  }
+  .cs-approach[data-step] .cs-h2-lg {
+    font-size: clamp(32px, 3.4vw, 50px);
+  }
+  .cs-approach[data-step] .cs-ap-navwrap {
+    display: block;
+    position: relative;
+  }
+  .cs-approach[data-step] .cs-ap-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-ap-line {
+    position: absolute;
+    left: 21px;
+    top: 22px;
+    bottom: 22px;
+    width: 2px;
+    background: var(--line-dark);
+  }
+  .cs-ap-line span {
+    position: absolute;
+    inset: 0;
+    background: var(--blue);
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 0.4s ease;
+  }
+  .cs-ap-nav button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 52px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    color: var(--muted-dark);
+    cursor: pointer;
+  }
+  .cs-ap-n {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-family: "Caprasimo", serif;
+    font-size: 16px;
+    color: var(--navy);
+    background: var(--paper2);
+    border: 2px solid var(--line-dark);
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .cs-ap-t {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .cs-ap-nav button[data-done] .cs-ap-n {
+    border-color: var(--navy);
+  }
+  .cs-ap-nav button[aria-current="step"] {
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .cs-ap-nav button[aria-current="step"] .cs-ap-n {
+    color: var(--cream);
+    background: var(--navy);
+    border-color: var(--navy);
+  }
+  .cs-approach[data-step] .cs-route-wrap {
+    padding-left: 0;
+  }
+  .cs-approach[data-step] .cs-route-line,
+  .cs-approach[data-step] .cs-stop-n {
+    display: none;
+  }
+  .cs-approach[data-step] .cs-stop-k {
+    display: block;
+  }
+  .cs-approach[data-step] .cs-route {
+    display: grid;
+  }
+  .cs-approach[data-step] .cs-stop {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.45s ease,
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .cs-approach[data-step] .cs-stop[data-active] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .cs-approach[data-step] .cs-stop-body {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .cs-approach[data-step] .cs-h3 {
+    font-size: clamp(26px, 2.4vw, 34px);
+  }
+
+  .cs-arrows {
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cs-arrows li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .cs-arrows li::before {
+    content: "\2192";
+    position: absolute;
+    left: 0;
+    color: var(--blue-ink);
+  }
+
+  /* Screens */
+  .cs-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px 40px;
+  }
+  .cs-gallery figure {
+    margin: 0;
+  }
+  .cs-gallery figcaption {
+    margin-top: 16px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted-light);
+  }
+  .cs-gallery figcaption strong {
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  /* Signals */
+  .cs-card-t {
+    margin: 0 0 8px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.15;
+  }
+  .cs-signals {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .cs-signals > div {
+    padding-left: 20px;
+    border-left: 3px solid var(--blue);
+  }
+  .cs-signals p,
+  .cs-cards p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .cs-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+  }
+  .cs-card {
+    padding: 28px 26px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--line-dark);
+  }
+  /* AI behaviour as a flow */
+  .cs-flow-wrap {
+    margin-top: 72px;
+  }
+  .cs-flow {
+    display: grid;
+    grid-template-columns: repeat(var(--k), 1fr);
+    gap: 30px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-flow li {
+    position: relative;
+    padding: 22px 20px 20px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--line-dark);
+  }
+  .cs-flow li:not(:last-child)::after {
+    content: "\2192";
+    position: absolute;
+    top: 30px;
+    right: -24px;
+    font-size: 18px;
+    color: var(--blue-ink);
+  }
+  .cs-flow li:last-child {
+    background: var(--navy);
+    color: var(--cream);
+    border-color: var(--navy);
+  }
+  .cs-flow-n {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    font-family: "Caprasimo", serif;
+    font-size: 14px;
+    background: var(--navy);
+    color: var(--cream);
+  }
+  .cs-flow li:last-child .cs-flow-n {
+    background: var(--blue-hi);
+    color: var(--navy);
+  }
+  .cs-flow p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .cs-flow li:last-child p {
+    color: rgba(245, 241, 232, 0.85);
+  }
+  @media (max-width: 1100px) {
+    .cs-flow {
+      grid-template-columns: 1fr;
+      gap: 26px;
     }
-    [data-cu-hero] {
-      grid-template-columns: 1fr !important;
-      gap: 40px !important;
+    .cs-flow li {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 16px;
+      align-items: start;
     }
-    [data-cu-meta] {
-      grid-template-columns: 1fr 1fr !important;
+    .cs-flow-n {
+      margin: 0;
     }
-    [data-cu-two] {
-      grid-template-columns: 1fr !important;
-      gap: 40px !important;
+    .cs-flow li:not(:last-child)::after {
+      content: "\2193";
+      top: auto;
+      bottom: -25px;
+      right: auto;
+      left: 26px;
     }
-    [data-cu-gallery] {
-      grid-template-columns: 1fr !important;
+  }
+  .cs-diamonds {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .cs-diamonds li {
+    position: relative;
+    padding-left: 28px;
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .cs-diamonds li::before {
+    content: "\25C6";
+    position: absolute;
+    left: 0;
+    color: var(--blue-ink);
+  }
+
+  /* Insight: DJ says it */
+  .cs-say {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 34px;
+    align-items: end;
+  }
+  .cs-head-dots {
+    width: 170px;
+    height: auto;
+    aspect-ratio: 300 / 384;
+    animation: csBob 3.4s ease-in-out infinite;
+  }
+  @keyframes csBob {
+    50% {
+      transform: translateY(-6px) rotate(-1.5deg);
     }
-    [data-cu-approach] {
-      grid-template-columns: 1fr !important;
+  }
+  .cs-bubble {
+    position: relative;
+    margin: 0 0 70px;
+    padding: 40px 44px;
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+    border-radius: 28px 28px 28px 6px;
+    box-shadow: 6px 6px 0 var(--blue);
+  }
+  .cs-bubble blockquote {
+    margin: 0;
+    font-family: "Caprasimo", serif;
+    font-size: clamp(22px, 2.5vw, 34px);
+    line-height: 1.3;
+  }
+  .cs-bubble blockquote em {
+    color: var(--blue-ink) !important;
+  }
+
+  /* Solution */
+  .cs-solution {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .cs-prose p {
+    margin: 0 0 22px !important;
+    font-size: 17.5px !important;
+    line-height: 1.7 !important;
+    color: var(--muted-light) !important;
+  }
+  .cs-prose strong {
+    color: var(--cream);
+  }
+  .cs-ticket {
+    padding: 28px 28px 24px;
+    border-radius: 18px;
+    background: var(--cream);
+    color: var(--navy);
+    box-shadow: 6px 6px 0 var(--blue);
+  }
+  .cs-ticket .cs-kicker {
+    color: var(--blue-ink);
+    letter-spacing: 0.16em;
+  }
+  .cs-ticket ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-ticket li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px dashed var(--line-dark);
+    font-size: 16px;
+  }
+  .cs-ticket li::before {
+    content: "\2713";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--cream);
+    font-size: 12px;
+  }
+
+  /* Outcomes */
+  .cs-outcomes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .cs-outcome {
+    padding: 30px 26px;
+    border-radius: 18px;
+    background: rgba(245, 241, 232, 0.05);
+    border: 1px solid var(--line-light);
+  }
+  .cs-outcome p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted-light);
+  }
+
+  /* Learnings: four notes in a row on the night sky */
+  .cs-learn {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cs-learn li {
+    padding-top: 20px;
+    border-top: 1px solid var(--line-light);
+  }
+  .cs-learn span {
+    display: block;
+    margin-bottom: 14px;
+    font-family: "Caprasimo", serif;
+    font-size: 40px;
+    line-height: 1;
+    color: var(--blue-hi);
+  }
+  .cs-learn p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--muted-light);
+  }
+
+  /* Next stop: the next project's screen peeks out behind the card */
+  .cs-next {
+    padding: 110px 0 90px;
+  }
+  .cs-next-link {
+    position: relative;
+    display: block;
+    max-width: 720px;
+    margin: 0 auto;
+    padding-top: 70px;
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .cs-next-peek {
+    position: absolute;
+    top: 0;
+    right: -40px;
+    width: 62%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    transform: rotate(4deg);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-next-peek img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+  .cs-next-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 460px;
+    padding: 30px 32px;
+    border-radius: 22px;
+    background: rgba(11, 18, 38, 0.86);
+    border: 1px solid var(--line-light);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .cs-next-card .cs-kicker {
+    margin: 0;
+  }
+  .cs-next-title {
+    font-family: "Caprasimo", serif;
+    font-size: clamp(36px, 5vw, 60px);
+    line-height: 1;
+  }
+  .cs-next-go {
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue-hi);
+  }
+  .cs-next-link:hover .cs-next-peek {
+    transform: rotate(1deg) translate(-12px, -10px);
+  }
+  .cs-next-back {
+    margin: 60px 0 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .cs-next-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--muted-light);
+    text-decoration: none;
+  }
+  .cs-next-back a:hover {
+    color: var(--cream);
+  }
+
+  /* Contact (as on the homepage) */
+  .cs-contact {
+    padding-bottom: 28px;
+  }
+  .cs-contact-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: end;
+  }
+  .cs-cta-line {
+    margin: 0 0 30px;
+    font-family: "Caprasimo", serif;
+    font-weight: 400;
+    font-size: clamp(48px, 6.6vw, 104px);
+    line-height: 0.95;
+  }
+  .cs-cta-line .cs-l {
+    display: block;
+  }
+  .cs-cta-line .cs-blue {
+    color: var(--blue);
+  }
+  .cs-contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+  .cs-email {
+    font-size: clamp(20px, 2.2vw, 28px);
+    color: var(--navy);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--navy);
+  }
+  .cs-copy {
+    color: var(--navy);
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cs-links {
+    display: flex;
+    gap: 26px;
+    margin-top: 22px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .cs-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -13px 0;
+    color: var(--muted-dark);
+    text-decoration: none;
+  }
+  .cs-links a:hover {
+    color: var(--navy);
+  }
+  .cs-contact-head {
+    position: relative;
+    padding-top: 60px;
+  }
+  .cs-head-big {
+    width: 240px;
+  }
+  .cs-hi {
+    position: absolute;
+    top: 0;
+    right: 150px;
+    white-space: nowrap;
+    padding: 12px 18px;
+    border-radius: 18px 18px 4px 18px;
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+    box-shadow: -4px 4px 0 var(--navy);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .cs-paper .cs-foot {
+    border-top-color: var(--line-dark);
+    color: var(--muted-dark);
+  }
+  .cs-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 24px;
+    margin-top: 70px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-light);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+  }
+
+  /* Reveal on scroll (the script sets data-cs-in) */
+  html:not(.cs-still) [data-cs-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html:not(.cs-still) [data-cs-reveal][data-cs-in] {
+    opacity: 1;
+    transform: none;
+  }
+  html.cs-still .cs-head-dots {
+    animation: none;
+  }
+
+  /* Zoom hint, as on the classic pages */
+  [data-zoom] {
+    position: relative;
+  }
+
+  @media (max-width: 900px) {
+    .cs-wrap {
+      padding: 0 20px;
     }
-    [data-cu-outcomes] {
-      grid-template-columns: 1fr 1fr !important;
+    .cs-sec {
+      padding: 84px 0;
+    }
+    .cs-joined {
+      padding-top: 0;
+    }
+    .cs-hero {
+      padding: 110px 0 64px;
+    }
+    .cs-hero-grid,
+    .cs-two,
+    .cs-solution {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .cs-meta {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 48px;
+    }
+    .cs-gallery {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .cs-route-wrap {
+      padding-left: 64px;
+    }
+    .cs-route {
+      gap: 48px;
+    }
+    .cs-route-line {
+      left: 19px;
+    }
+    .cs-stop-n {
+      left: -64px;
+      width: 40px;
+      height: 40px;
+      font-size: 15px;
+      top: -2px;
+    }
+    .cs-say {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .cs-head-dots {
+      order: 2;
+      width: 120px;
+      margin-top: -8px;
+    }
+    .cs-bubble {
+      margin: 0;
+      padding: 28px 24px;
+    }
+    .cs-next-peek {
+      right: -10px;
+      width: 70%;
+    }
+  }
+  @media (max-width: 900px) {
+    .cs-contact-grid {
+      grid-template-columns: 1fr;
+    }
+    .cs-cta-line {
+      font-size: clamp(38px, 11vw, 56px);
+    }
+    .cs-cta-line .cs-l {
+      display: inline;
+    }
+    .cs-contact-head {
+      display: none;
     }
   }
   @media (max-width: 520px) {
-    [data-cu-meta] {
-      grid-template-columns: 1fr !important;
-    }
-    [data-cu-outcomes] {
-      grid-template-columns: 1fr !important;
+    .cs-meta {
+      grid-template-columns: 1fr;
     }
   }
 </style>
 
 <script>
-  import { initCaseStudy } from "../../scripts/case-study";
-  import { initCursorTheme } from "../../scripts/cursor";
+  import { initCase } from "../../scripts/flight/case";
   import { initLightbox } from "../../scripts/lightbox";
-  initCaseStudy();
-  initCursorTheme();
+  initCase();
   initLightbox();
 </script>
