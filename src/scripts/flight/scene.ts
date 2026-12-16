@@ -151,7 +151,7 @@ export class Scene3D {
     return p.z < 1;
   }
 
-  frame(dt: number, time: number, u: number, ndc: THREE.Vector2 | null, local: THREE.Vector3 | null, burst: number): void {
+  frame(dt: number, time: number, u: number, ndc: THREE.Vector2 | null, local: THREE.Vector3 | null, burst: number, intro = 0): void {
     const L = this.layout;
 
     // Outside -> inside -> outside again.
@@ -193,7 +193,9 @@ export class Scene3D {
     this.portrait.group.lookAt(rest.x, this.portrait.group.position.y, rest.z);
     const sc = atEnd ? L.portraitEndScale : L.portraitScale;
     if (this.portrait.group.scale.x !== sc) this.portrait.setGroupScale(sc);
-    const explode = atEnd ? 1 - smooth(8.1, 8.9, u) : smooth(0.08, 0.75, u);
+    // intro: on arrival the dots fly in and form the portrait (the scroll
+    // explosion, played backwards).
+    const explode = atEnd ? 1 - smooth(8.1, 8.9, u) : Math.max(smooth(0.08, 0.75, u), intro);
     this.portrait.group.visible = explode < 0.999;
     if (this.portrait.group.visible) {
       this.ink.copy(INK_OUT).lerp(INK_IN, this.inside);

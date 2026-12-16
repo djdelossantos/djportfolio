@@ -52,6 +52,24 @@ const tools = [
 >
   {/* Start in the static layout; the scene script lifts it once WebGL is up. */}
   <script is:inline>document.documentElement.classList.add("fl-static");</script>
+  {/* Arrival animation: hide the hero copy before first paint, so it can drop in
+      after the dots form the portrait. The scene script removes this; the
+      timeout is a safety net if it never runs. */}
+  <script is:inline>
+    (function () {
+      var s = null;
+      try {
+        s = localStorage.getItem("fl-motion");
+      } catch (e) {}
+      var on = s === "on" || (s !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (!on || location.hash) return;
+      var r = document.documentElement;
+      r.classList.add("fl-intro");
+      setTimeout(function () {
+        r.classList.remove("fl-intro");
+      }, 5000);
+    })();
+  </script>
   <script type="application/json" data-fl-data set:html={sceneData} />
   <canvas class="fl-canvas" data-fl-canvas aria-hidden="true"></canvas>
 
@@ -416,6 +434,9 @@ const tools = [
   }
   .fl-menu-btn {
     display: none;
+  }
+  .fl-intro .fl-hero-copy {
+    opacity: 0;
   }
   .fl-top-right {
     display: flex;

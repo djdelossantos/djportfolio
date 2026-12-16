@@ -96,6 +96,11 @@ export function initFlight(): void {
   let greet = 0;
   let wasOver = false;
   let hoveredHref: string | null = null;
+  // Arrival: scattered dots gather into the portrait, then the hero copy
+  // drops in from above. Plays once, only when the page opens at the top.
+  let intro = -1; // seconds since it started, or -1 when not playing
+  let introPlayed = false;
+  let introCopy = 1; // 0..1, how far the hero copy has come in
 
   // ---- Pointer --------------------------------------------------------
   const ndc = new THREE.Vector2();
@@ -163,9 +168,15 @@ export function initFlight(): void {
   function copy(u: number, inside: number): void {
     for (const el of fades) {
       const k = Number(el.dataset.flFade);
-      const vis = k === S.hello ? 1 - smooth(0.06, 0.32, u) : k === S.contact ? smooth(8.55, 8.95, u) : 1 - smooth(0.2, 0.46, Math.abs(u - k));
+      let vis = k === S.hello ? 1 - smooth(0.06, 0.32, u) : k === S.contact ? smooth(8.55, 8.95, u) : 1 - smooth(0.2, 0.46, Math.abs(u - k));
       el.style.opacity = String(vis);
       el.style.transform = `translateY(${(u < k ? 1 : -1) * (1 - vis) * 26}px)`;
+      if (k === S.hello && introCopy < 1) {
+        // Arrival: the copy comes down from the top, as when scrolling back up.
+        vis *= introCopy;
+        el.style.opacity = String(vis);
+        el.style.transform = `translateY(${-(1 - introCopy) * 26}px)`;
+      }
       // Faded-out copy stays in the page for keyboards and screen readers;
       // it only stops catching the mouse.
       el.style.pointerEvents = vis < 0.05 ? "none" : "";
@@ -185,7 +196,7 @@ export function initFlight(): void {
     if (!bubble || !bubbleText || !world) return;
     const outsideStart = u < 0.12;
     const outsideEnd = u > 8.9;
-    const show = outsideStart || outsideEnd;
+    const show = (outsideStart && introCopy >= 1) || outsideEnd;
     bubble.toggleAttribute("data-show", show);
     bubble.toggleAttribute("data-left", world.portrait.headOnly);
     if (!show) return;
@@ -235,7 +246,23 @@ export function initFlight(): void {
     if (over && !wasOver && u < 0.12) greet++;
     wasOver = over;
 
-    world.frame(dt, time, u, hasPointer ? ndc : null, hasPointer && outside ? local : null, burst);
+    let introExplode = 0;
+    if (intro >= 0) {
+      // Wait for the portrait artwork before starting the clock.
+      if (world.portrait.ready) intro += dt;
+      // Scrolling away cuts it short.
+      if (scrollY > innerHeight * 0.3) intro = 99;
+      const t = clamp(intro / 1.9);
+      introExplode = (1 - t) ** 3;
+      introCopy = smooth(1.35, 2.15, intro);
+      if (intro > 2.2) {
+        intro = -1;
+        introCopy = 1;
+        introExplode = 0;
+      }
+    }
+
+    world.frame(dt, time, u, hasPointer ? ndc : null, hasPointer && outside ? local : null, burst, introExplode);
 
     let hovered: ReturnType<Scene3D["pick"]> = null;
     if (hasPointer && !mobile) hovered = world.pick(ndc, u);
@@ -244,6 +271,8 @@ export function initFlight(): void {
     root.toggleAttribute("data-fl-hover", !!hovered || over);
 
     copy(u, world.inside);
+    // The inline styles have taken over from the pre-paint hiding class.
+    root.classList.remove("fl-intro");
     speech(u);
   }
 
@@ -304,6 +333,11 @@ export function initFlight(): void {
     size();
     measure();
     uSmooth = scrollToU(scrollY);
+    if (!introPlayed && scrollY < 20 && !location.hash) {
+      intro = 0;
+      introCopy = 0;
+    }
+    introPlayed = true;
     lenis ??= new Lenis({ lerp: 0.09, smoothWheel: true });
     last = performance.now();
     cancelAnimationFrame(raf);
@@ -319,6 +353,9 @@ export function initFlight(): void {
     root.classList.add("fl-static");
     root.removeAttribute("data-fl-hover");
     root.removeAttribute("data-fl-inside");
+    root.classList.remove("fl-intro");
+    intro = -1;
+    introCopy = 1;
     for (const el of fades) {
       el.style.opacity = "";
       el.style.transform = "";
