@@ -60,7 +60,12 @@ const toc = [
 
   <!-- The night sky behind the dark sections: a light 2D star layer that
        drifts as you scroll (the homepage's is 3D). -->
-  <canvas class="cs-sky" data-cs-sky aria-hidden="true"></canvas>
+  <canvas
+    class="cs-sky"
+    data-cs-sky
+    aria-hidden="true"
+    style="position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;"
+  ></canvas>
 
   <nav class="cs-toc" aria-label="On this page" data-cs-toc>
     <ol>
