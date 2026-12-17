@@ -243,7 +243,7 @@ const tools = [
         </h2>
         <div class="fl-contact-row">
           <a class="fl-email" href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
-          <button class="fl-chip fl-copy" type="button" data-fl-copy="djdelossantos@gmail.com"><span>Copy</span></button>
+          <button class="fl-chip fl-copy" type="button" data-fl-copy="djdelossantos@gmail.com" aria-label="Copy email address"><span>Copy</span><svg class="fl-copy-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg></button>
         </div>
         <div class="fl-links">
           <a href="https://www.linkedin.com/in/djdelossantos" target="_blank" rel="noopener noreferrer"
@@ -258,7 +258,7 @@ const tools = [
         <span>BASED IN THE PHILIPPINES, FULL-TIME, REMOTE, OR RELOCATION</span>
         <span class="fl-meta-right">
           <span>&copy; 2026 DJ DELOS SANTOS</span>
-          <span>DESIGNED BY DJ &middot; BUILT WITH ASTRO AND CLAUDE CODE</span>
+          <span>DESIGNED BY DJ &middot; BUILT WITH ASTRO AND CLAUDE</span>
         </span>
       </div>
     </section>
@@ -1009,10 +1009,62 @@ const tools = [
   }
 
   /* ---- Narrow screens ---------------------------------------------------- */
+  .fl-copy-ico {
+    display: none;
+  }
   @media (max-width: 860px) {
+    /* The head fills the top half; the copy sits in the bottom half. */
     .fl-hero {
       align-items: flex-end;
-      padding: 0 20px 18vh;
+      padding: 0 20px 7vh;
+    }
+    .fl-hero-cta {
+      margin-top: 22px;
+    }
+    /* "Hello, I'm DJ" stops in the middle of the screen, clear of the header. */
+    #about .fl-stick {
+      align-items: center;
+      padding: 76px 14px 20px;
+    }
+    #about .fl-statement {
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+    #about .fl-body {
+      line-height: 1.6;
+    }
+    #about .fl-pills {
+      margin-top: 18px;
+    }
+    /* Copy as an icon beside the email. */
+    .fl-contact-row {
+      flex-wrap: nowrap;
+      gap: 10px;
+    }
+    .fl-email {
+      font-size: 20px;
+    }
+    .fl-copy {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+    }
+    .fl-copy span {
+      display: none;
+    }
+    .fl-copy-ico {
+      display: block;
+    }
+    /* Keep the footer text clear of the back-to-top button. */
+    .fl-meta {
+      padding-right: 52px;
+    }
+    .fl-copy[data-copied] {
+      background: var(--navy);
+      color: var(--cream);
     }
     .fl-name {
       font-size: clamp(54px, 15vw, 88px);
@@ -1069,9 +1121,9 @@ const tools = [
       padding: 20vh 16px 26vh;
     }
     .fl-contact {
-      padding: 14vh 20px 22px;
+      padding: 50vh 20px 12px;
       justify-content: flex-end;
-      gap: 6vh;
+      gap: 3.5vh;
     }
     .fl-static .fl-stick {
       padding: 8vh 16px;

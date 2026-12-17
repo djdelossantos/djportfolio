@@ -206,15 +206,15 @@ export function initFlight(): void {
     const outsideEnd = u > 8.9;
     const show = (outsideStart && introCopy >= 1) || outsideEnd;
     bubble.toggleAttribute("data-show", show);
-    bubble.toggleAttribute("data-left", world.portrait.headOnly);
+    bubble.toggleAttribute("data-left", world.bubbleLeft);
     if (!show) return;
     const at = new THREE.Vector2();
     world.bubbleAnchor(at, innerWidth, innerHeight);
     // Keep the bubble on screen on narrow viewports.
     const bw = bubbleText.offsetWidth;
-    const left = world.portrait.headOnly;
+    const left = world.bubbleLeft;
     const x = left ? Math.max(at.x, bw + 12) : Math.min(Math.max(at.x, 12 + bw * 0.1), innerWidth - bw * 0.9 - 12);
-    bubble.style.transform = `translate(${x.toFixed(1)}px, ${Math.max(at.y, 70).toFixed(1)}px)`;
+    bubble.style.transform = `translate(${x.toFixed(1)}px, ${Math.max(at.y, 66 + bubbleText.offsetHeight).toFixed(1)}px)`;
     if (burst > 0.05) bubbleText.textContent = "Whoa. Give me a second.";
     else if (outsideEnd) bubbleText.textContent = "Hi again. Let's talk?";
     else bubbleText.textContent = GREETINGS[greet % GREETINGS.length]!;
@@ -449,6 +449,8 @@ function initCopyEmail(): void {
       try {
         await navigator.clipboard.writeText(email);
         label.textContent = "Copied!";
+        btn.setAttribute("data-copied", "");
+        setTimeout(() => btn.removeAttribute("data-copied"), 1600);
         announce("Email address copied.");
       } catch {
         location.href = `mailto:${email}`;

@@ -139,13 +139,22 @@ export class Scene3D {
   }
 
   /** Screen position (px) of a point just above the portrait's head, for the speech bubble. */
+  /** The bubble sits left of the head on desktop (the head is on the right). */
+  get bubbleLeft(): boolean {
+    return this.portrait.headOnly && !this.layout.mobile;
+  }
+
   bubbleAnchor(out: THREE.Vector2, w: number, h: number): boolean {
     const P = this.portrait;
     // Beside the head, at eye level.
     // Head-only: the bubble goes on the left, toward the copy, since the
     // head runs off the right edge of the screen.
-    const x = P.headOnly ? -P.halfW * 0.98 : P.halfW * (this.layout.mobile ? 1.05 : 0.92);
-    const p = this.tmp.set(x, P.eyeY, 0.9);
+    // Phones: the head fills the width, so the bubble sits on its forehead,
+    // to the right.
+    const phone = this.layout.mobile;
+    const x = phone ? P.halfW * 0.3 : P.headOnly ? -P.halfW * 0.98 : P.halfW * 0.92;
+    const y = phone ? P.eyeY + P.halfH * 0.55 : P.eyeY;
+    const p = this.tmp.set(x, y, 0.9);
     this.portrait.points.localToWorld(p).project(this.camera);
     out.set(((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h);
     return p.z < 1;

@@ -11,7 +11,9 @@ export function initMenu(): void {
   const set = (open: boolean, refocus = false) => {
     top.toggleAttribute("data-open", open);
     btn.setAttribute("aria-expanded", String(open));
-    btn.textContent = open ? "Close" : "Menu";
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    // Full screen on phones: hold the page still behind it.
+    document.documentElement.style.overflow = open ? "hidden" : "";
     if (open) nav.querySelector<HTMLElement>("a")?.focus();
     else if (refocus) btn.focus();
   };

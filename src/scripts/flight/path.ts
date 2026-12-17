@@ -74,16 +74,18 @@ export function buildLayout(mobile: boolean): Layout {
     return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 1.7, portraitEndScale: 1.4, headOnly: true, windows, nda, keys };
   }
 
-  // Phone: one column. The scene lives in the top half, copy in the bottom.
-  const P0 = v(0, 2.2, 0);
-  const PE = v(0, 2.2, -190);
+  // Phone: one column. The head (on its own, as on desktop) fills the top
+  // half, the copy sits in the bottom half.
+  const P0 = v(0, 2.6, 0);
+  const PE = v(0, 2.6, -190);
   const windows = [v(0, 1.4, -40), v(0, 1.4, -64), v(0, 1.4, -88), v(0, 1.4, -112)];
   const nda = v(0, 1.4, -138);
   key(S.hello, v(0, 0.2, 11), v(0, 0.2, 0));
-  key(0.55, v(0, 1.6, 3.4), v(0, 1.6, -6));
+  key(0.55, v(0, 2.2, 3.4), v(0, 2.2, -6));
   key(S.about, v(0, 0.6, -9), v(0, 0.2, -30));
-  // Above and to the right, so Invoisure peeks out behind Hey Uli.
-  key(S.work, v(1.25, 3.25, -22), v(0, 0.22, -40));
+  // Hey Uli fills the space above the "Case Studies" card, with Invoisure
+  // peeking out behind its top right corner.
+  key(S.work, v(1.5, 2.75, -29.5), v(-2.86, -7.76, -60));
   windows.forEach((w, i) => {
     const k = S.first + i;
     key(k, v(0, 0.2, w.z + 10.5), v(0, -1.0, w.z));
@@ -95,7 +97,7 @@ export function buildLayout(mobile: boolean): Layout {
   key(7.55, v(0, 5, nda.z - 0.5), v(0, 1, nda.z - 20));
   key(S.voices, v(0, 2.2, -158), v(0, 0.8, -175));
   key(S.contact, v(0, 0.2, PE.z + 11), v(0, 0.2, PE.z));
-  return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 0.7, portraitEndScale: 0.7, headOnly: false, windows, nda, keys };
+  return { mobile, portraitStart: P0, portraitEnd: PE, portraitScale: 1.38, portraitEndScale: 1.38, headOnly: true, windows, nda, keys };
 }
 
 /** Smooth camera curve through the keyframes, addressed by section index u. */

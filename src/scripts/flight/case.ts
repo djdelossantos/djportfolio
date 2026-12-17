@@ -276,6 +276,8 @@ function initCopy(): void {
         return;
       }
       label.textContent = "Copied!";
+      btn.setAttribute("data-copied", "");
+      setTimeout(() => btn.removeAttribute("data-copied"), 1600);
       if (status) {
         status.textContent = "";
         setTimeout(() => (status.textContent = "Email address copied."), 50);

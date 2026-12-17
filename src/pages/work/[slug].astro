@@ -377,7 +377,7 @@ const toc = [
           </h2>
           <div class="cs-contact-row">
             <a class="cs-email" href="mailto:djdelossantos@gmail.com">djdelossantos@gmail.com</a>
-            <button class="fl-chip cs-copy" type="button" data-cs-copy="djdelossantos@gmail.com"><span>Copy</span></button>
+            <button class="fl-chip cs-copy" type="button" data-cs-copy="djdelossantos@gmail.com" aria-label="Copy email address"><span>Copy</span><svg class="fl-copy-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg></button>
           </div>
           <div class="cs-links">
             <a href="https://www.linkedin.com/in/djdelossantos" target="_blank" rel="noopener noreferrer"
@@ -395,7 +395,7 @@ const toc = [
       </div>
       <footer class="cs-wrap cs-foot">
         <span>Based in the Philippines, full-time, remote, or relocation</span>
-        <span>&copy; 2026 DJ Delos Santos &nbsp;&middot;&nbsp; Designed by DJ &middot; Built with Astro and Claude Code</span>
+        <span>&copy; 2026 DJ Delos Santos &nbsp;&middot;&nbsp; Designed by DJ &middot; Built with Astro and Claude</span>
       </footer>
     </section>
   </main>
@@ -1516,7 +1516,41 @@ const toc = [
       width: 70%;
     }
   }
+  .fl-copy-ico {
+    display: none;
+  }
   @media (max-width: 900px) {
+    .cs-contact-row {
+      flex-wrap: nowrap;
+      gap: 10px;
+    }
+    .cs-email {
+      font-size: 20px;
+    }
+    .cs-copy {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+    }
+    .cs-copy span {
+      display: none;
+    }
+    .cs-copy .fl-copy-ico {
+      display: block;
+    }
+    .cs-copy[data-copied] {
+      background: var(--navy);
+      color: var(--cream);
+    }
+    .cs-contact {
+      padding-bottom: 12px;
+    }
+    .cs-foot {
+      padding-right: 52px;
+    }
     .cs-contact-grid {
       grid-template-columns: 1fr;
     }
